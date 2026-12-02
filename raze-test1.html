@@ -1,64 +1,480 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RAZE - Field Test</title>
+<title>RAZE</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block;width:100vw;height:100vh;background:#555}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 3px #000}
-.top{display:flex;justify-content:space-between;padding:14px;font-weight:800;letter-spacing:1px}
-#hint{position:absolute;top:52px;left:0;right:0;text-align:center;font-size:11px;color:#ddd}
-#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
-#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
-#cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
-#controls{position:fixed;inset:0;pointer-events:none}
-#stick{position:absolute;left:24px;bottom:28px;width:116px;height:116px;border:2px solid #ffffff66;border-radius:50%;background:#ffffff12;pointer-events:auto}
-#nub{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#ffffff66}
-.btn{position:absolute;right:22px;border:1px solid #ffffff99;background:#202a30bb;color:white;border-radius:50%;width:70px;height:70px;font-weight:bold;pointer-events:auto}
-#fire{bottom:34px;width:82px;height:82px;background:#8b2525cc}
-#reload{bottom:126px;right:30px;width:58px;height:58px}
-#restart{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);pointer-events:auto;border:0;border-radius:8px;padding:12px 20px;background:#c43b2f;color:white;font-weight:bold;display:none}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c12;color:white;font-family:Arial,sans-serif;touch-action:none}
+canvas{width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{display:flex;justify-content:space-between;padding:12px;font-weight:bold;text-shadow:0 2px 5px black}
+#logo{font-size:24px;letter-spacing:5px}
+#stats{display:flex;gap:8px}
+.stat{background:#101923dd;border:1px solid #66717b;padding:7px;border-radius:8px;text-align:center}
+.stat b{display:block;font-size:17px}
+.stat small{font-size:9px;color:#aaa}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px}
+#bottom{position:absolute;bottom:20px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end}
+#joy{width:110px;height:110px;border:2px solid #aaa;border-radius:50%;background:#ffffff22;pointer-events:auto;position:relative}
+#knob{position:absolute;width:45px;height:45px;left:31px;top:31px;border-radius:50%;background:#ffffff77}
+#buttons{display:grid;grid-template-columns:65px 65px;gap:7px;pointer-events:auto}
+button{height:48px;border:1px solid #888;border-radius:10px;background:#172431;color:white;font-weight:bold;touch-action:none}
+button.on{background:#a22}
+#fire{grid-row:span 2;height:103px;background:#a22}
+#overlay{position:fixed;inset:0;background:#05090fee;display:grid;place-items:center;text-align:center}
+#panel{padding:25px}
+#panel h1{font-size:48px;letter-spacing:9px;margin:0}
+#panel p{color:#aaa;font-size:13px;line-height:1.8}
+#start{background:#a22;padding:15px 35px;height:auto;font-size:15px}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div class="top"><span>RAZE / FIELD TEST</span><span id="stats">KILLS 0　HP 100</span></div><div id="hint">左スティック：移動　右側をスワイプ：視点　FIRE：射撃</div><div id="cross"></div></div>
-<div id="controls"><div id="stick"><div id="nub"></div></div><button class="btn" id="fire">FIRE</button><button class="btn" id="reload">RELOAD</button><button id="restart">RESTART</button></div>
+
+<div id="hud">
+ <div id="top">
+  <div><div id="logo">RAZE</div><small>NIGHT FACILITY</small></div>
+  <div id="stats">
+   <div class="stat"><b id="hp">100</b><small>HP</small></div>
+   <div class="stat"><b id="ammo">24/96</b><small>AMMO</small></div>
+   <div class="stat"><b id="kills">0</b><small>KILLS</small></div>
+  </div>
+ </div>
+ <div id="cross">+</div>
+ <div id="bottom">
+  <div id="joy"><div id="knob"></div></div>
+  <div id="buttons">
+   <button id="jump">JUMP</button>
+   <button id="crouch">CROUCH</button>
+   <button id="sprint">SPRINT</button>
+   <button id="reload">RELOAD</button>
+   <button id="fire">FIRE</button>
+  </div>
+ </div>
+</div>
+
+<div id="overlay">
+ <div id="panel">
+  <h1>RAZE</h1>
+  <p>TACTICAL FPS<br>
+  敵を倒して施設から生き残れ。<br>
+  敵は追いかけて攻撃してくる。</p>
+  <button id="start">MISSION START</button>
+ </div>
+</div>
+
 <script>
-(()=>{
-const c=document.getElementById('game'),ctx=c.getContext('2d'),stats=document.getElementById('stats');
-let w,h,player={x:0,y:0,a:0,hp:100},kills=0,ammo=30,reloading=false,last=0,fireFlash=0;
-let enemies=[{x:3,y:7,alive:true},{x:-4,y:10,alive:true},{x:1,y:14,alive:true},{x:6,y:17,alive:true}];
-const keys={};let move={x:0,y:0},stickOn=false,lastTouch=null;
-function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}
-addEventListener('resize',resize);resize();
-function wallDist(a){let dx=Math.cos(a),dy=Math.sin(a),d=0;for(;d<22;d+=.035){let x=player.x+dx*d,y=player.y+dy*d;if(Math.abs(x)>9||y< -2||y>22)return d;}return 22}
-function draw(){
-ctx.fillStyle='#78818a';ctx.fillRect(0,0,w,h/2);ctx.fillStyle='#383b3d';ctx.fillRect(0,h/2,w,h/2);
-let horizon=h*.49;
-for(let x=0;x<w;x+=3){let a=player.a+(x/w-.5)*1.15,d=wallDist(a),correct=d*Math.cos(a-player.a),wallH=Math.min(h*1.5,h*1.05/(correct+.12));let shade=Math.max(35,125-correct*4);ctx.fillStyle=`rgb(${shade*.8},${shade*.85},${shade*.9})`;ctx.fillRect(x,horizon-wallH/2,3,wallH);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x,horizon+wallH/2,3,2)}
-enemies.forEach(e=>{if(!e.alive)return;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>.65)return;let sx=w/2+ang/1.15*w,sz=Math.min(h*.55,h*.8/(dist+.3));ctx.fillStyle='#202629';ctx.fillRect(sx-sz*.18,horizon-sz*.45,sz*.36,sz*.75);ctx.fillStyle='#b5a28a';ctx.beginPath();ctx.arc(sx,horizon-sz*.55,sz*.13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9d3028';ctx.fillRect(sx-sz*.17,horizon-sz*.18,sz*.34,sz*.08)});
-if(fireFlash>0){ctx.fillStyle='rgba(255,210,120,.15)';ctx.fillRect(0,0,w,h);fireFlash--}
-ctx.fillStyle='#171b1e';ctx.fillRect(w*.39,h*.82,w*.22,h*.18);ctx.fillStyle='#30383d';ctx.fillRect(w*.455,h*.77,w*.09,h*.12);
-stats.textContent=`KILLS ${kills}　HP ${player.hp}　AMMO ${ammo}`;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W,H,last=0,active=false;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
 }
-function update(dt){let speed=3.2*dt,fx=Math.cos(player.a),fy=Math.sin(player.a),sx=-fy,sy=fx;let vx=move.x,vy=move.y;let nx=player.x+(fx*(-vy)+sx*vx)*speed,ny=player.y+(fy*(-vy)+sy*vx)*speed;if(Math.abs(nx)<8.5&&ny>-.5&&ny<21) {player.x=nx;player.y=ny}}
-function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-function shoot(){if(ammo<=0||player.hp<=0)return;ammo--;fireFlash=3;let target=enemies.filter(e=>e.alive).map(e=>({e,dx:e.x-player.x,dy:e.y-player.y,d:Math.hypot(e.x-player.x,e.y-player.y),a:Math.atan2(e.y-player.y,e.x-player.x)-player.a})).filter(o=>Math.abs(Math.atan2(Math.sin(o.a),Math.cos(o.a)))<.09).sort((a,b)=>a.d-b.d)[0];if(target&&target.d<18){target.e.alive=false;kills++;if(enemies.every(e=>!e.alive))enemies.forEach(e=>e.alive=true)}}
-document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
-document.getElementById('reload').addEventListener('pointerdown',e=>{e.preventDefault();if(!reloading){reloading=true;setTimeout(()=>{ammo=30;reloading=false},900)}});
-const stick=document.getElementById('stick'),nub=document.getElementById('nub');
-stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId);moveStick(e)});
-stick.addEventListener('pointermove',e=>{if(stickOn)moveStick(e)});
-function moveStick(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),len=Math.hypot(x,y),m=Math.min(1,len/42);if(len){move.x=x/len*m;move.y=y/len*m}nub.style.transform=`translate(${move.x*35}px,${move.y*35}px)`}
-function endStick(){stickOn=false;move={x:0,y:0};nub.style.transform=''}
-stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
-c.addEventListener('pointerdown',e=>{if(e.clientX>w*.38){lastTouch={x:e.clientX,y:e.clientY}}});
-c.addEventListener('pointermove',e=>{if(lastTouch){player.a+=(e.clientX-lastTouch.x)*.006;lastTouch={x:e.clientX,y:e.clientY}}});
-c.addEventListener('pointerup',()=>lastTouch=null);c.addEventListener('pointercancel',()=>lastTouch=null);
-document.getElementById('restart').onclick=()=>{player={x:0,y:0,a:0,hp:100};kills=0;ammo=30;enemies.forEach(e=>e.alive=true);document.getElementById('restart').style.display='none'};
-})();
+resize();
+onresize=resize;
+
+const map=[
+"1111111111111111",
+"1000000000000001",
+"1011100111011001",
+"1000100000010001",
+"1000101111010001",
+"1000001000010001",
+"1110101001011101",
+"1000100001000001",
+"1011101101110101",
+"1000000000000101",
+"1001110111000001",
+"1001000000011101",
+"1001001100000001",
+"1000000000000001",
+"1111111111111111"
+];
+
+const player={
+ x:2.5,y:2.5,angle:0,
+ hp:100,ammo:24,reserve:96,kills:0,
+ jump:0,jumpSpeed:0,
+ crouch:false,sprint:false,
+ reload:0,flash:0
+};
+
+const enemies=[
+ [11.5,2.5],[7.5,5.5],[13.5,7.5],
+ [3.5,11.5],[10.5,12.5],[6.5,9.5]
+].map(([x,y])=>({x,y,hp:100,attack:1,bob:Math.random()*6}));
+
+function wall(x,y){
+ return map[Math.floor(y)]?.[Math.floor(x)]!=="0";
+}
+
+function cast(angle){
+ let d=0;
+ while(d<20){
+  d+=0.025;
+  if(wall(
+   player.x+Math.cos(angle)*d,
+   player.y+Math.sin(angle)*d
+  ))break;
+ }
+ return d;
+}
+
+let movement={x:0,y:0};
+
+function draw(){
+ const horizon=H*.5+player.jump*H*.12+
+ (player.crouch?H*.06:0);
+
+ let sky=ctx.createLinearGradient(0,0,0,horizon);
+ sky.addColorStop(0,"#080e19");
+ sky.addColorStop(1,"#303941");
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,W,horizon);
+
+ let floor=ctx.createLinearGradient(0,horizon,0,H);
+ floor.addColorStop(0,"#41484a");
+ floor.addColorStop(1,"#10151a");
+ ctx.fillStyle=floor;
+ ctx.fillRect(0,horizon,W,H-horizon);
+
+ const fov=1.05;
+ const step=Math.max(1,Math.floor(W/500));
+ let depth=[];
+
+ for(let x=0;x<W;x+=step){
+  let angle=player.angle+(x/W-.5)*fov;
+  let distance=cast(angle)*Math.cos(angle-player.angle);
+  depth[x]=distance;
+
+  let height=Math.min(H,H/(distance*.78));
+  let shade=Math.max(18,135-distance*12);
+
+  ctx.fillStyle=`rgb(${shade*.72},${shade*.82},${shade})`;
+  ctx.fillRect(x,horizon-height/2,step+1,height);
+
+  if(distance<5){
+   ctx.fillStyle="rgba(180,25,25,.12)";
+   ctx.fillRect(x,horizon-height/2,step+1,height);
+  }
+ }
+
+ // 赤い警告灯
+ for(let i=0;i<4;i++){
+  let x=W*(.13+i*.25);
+  ctx.fillStyle="#ff3434";
+  ctx.fillRect(x-3,horizon*.12,6,9);
+ }
+
+ // 敵を遠い順に描画
+ const visible=enemies.filter(e=>e.hp>0)
+ .sort((a,b)=>
+ Math.hypot(b.x-player.x,b.y-player.y)-
+ Math.hypot(a.x-player.x,a.y-player.y)
+ );
+
+ for(const e of visible){
+  let dx=e.x-player.x;
+  let dy=e.y-player.y;
+  let distance=Math.hypot(dx,dy);
+  let angle=Math.atan2(dy,dx)-player.angle;
+
+  while(angle>Math.PI)angle-=Math.PI*2;
+  while(angle< -Math.PI)angle+=Math.PI*2;
+
+  if(Math.abs(angle)>.65)continue;
+
+  let sx=(.5+angle/fov)*W;
+  let size=Math.min(H*.65,H/(distance*.85));
+  if(depth[Math.floor(sx)]&&depth[Math.floor(sx)]<distance*.92)continue;
+
+  let bob=Math.sin(e.bob)*size*.015;
+
+  // 体
+  ctx.fillStyle="#18232b";
+  ctx.fillRect(sx-size*.13,horizon-size*.55+bob,size*.26,size*.53);
+
+  // 頭
+  ctx.fillStyle="#aaa69b";
+  ctx.beginPath();
+  ctx.arc(sx,horizon-size*.61+bob,size*.105,0,Math.PI*2);
+  ctx.fill();
+
+  // 赤い装備
+  ctx.fillStyle="#8d2424";
+  ctx.fillRect(sx-size*.15,horizon-size*.72,size*.3,4*devicePixelRatio);
+
+  // HPバー
+  ctx.fillStyle="#333";
+  ctx.fillRect(sx-size*.15,horizon-size*.8,size*.3,4);
+  ctx.fillStyle="#e44";
+  ctx.fillRect(sx-size*.15,horizon-size*.8,size*.3*e.hp/100,4);
+ }
+
+ // 武器
+ let gunY=H-(player.crouch?H*.14:H*.21)+player.jump*H*.1;
+ ctx.fillStyle="#101820";
+ ctx.beginPath();
+ ctx.moveTo(W*.43,H);
+ ctx.lineTo(W*.47,gunY);
+ ctx.lineTo(W*.56,gunY);
+ ctx.lineTo(W*.62,H);
+ ctx.fill();
+
+ ctx.fillStyle="#35414a";
+ ctx.fillRect(W*.49,gunY-10,W*.07,H*.2);
+
+ if(player.flash>0){
+  ctx.fillStyle=`rgba(255,220,140,${player.flash*3})`;
+  ctx.beginPath();
+  ctx.arc(W*.53,gunY-22,25*devicePixelRatio,0,Math.PI*2);
+  ctx.fill();
+ }
+}
+
+function update(dt){
+ if(!active)return;
+
+ player.flash=Math.max(0,player.flash-dt);
+
+ if(player.reload>0){
+  player.reload-=dt;
+  if(player.reload<=0){
+   let amount=Math.min(24-player.ammo,player.reserve);
+   player.ammo+=amount;
+   player.reserve-=amount;
+  }
+ }
+
+ let speed=(player.sprint?3.6:2.2)*
+ (player.crouch?.48:1)*dt;
+
+ let forward=-movement.y;
+ let side=movement.x;
+
+ let nx=player.x+
+ Math.cos(player.angle)*forward*speed+
+ Math.cos(player.angle+Math.PI/2)*side*speed;
+
+ let ny=player.y+
+ Math.sin(player.angle)*forward*speed+
+ Math.sin(player.angle+Math.PI/2)*side*speed;
+
+ if(!wall(nx,player.y))player.x=nx;
+ if(!wall(player.x,ny))player.y=ny;
+
+ // ジャンプ
+ if(player.jump>0){
+  player.jump+=player.jumpSpeed*dt;
+  player.jumpSpeed-=2.8*dt;
+  if(player.jump<=0){
+   player.jump=0;
+   player.jumpSpeed=0;
+  }
+ }
+
+ // 敵の追跡と攻撃
+ for(const e of enemies){
+  if(e.hp<=0)continue;
+
+  e.bob+=dt*5;
+
+  let dx=player.x-e.x;
+  let dy=player.y-e.y;
+  let distance=Math.hypot(dx,dy);
+
+  if(distance>.72){
+   let speed=1.05*dt;
+   let nx=e.x+dx/distance*speed;
+   let ny=e.y+dy/distance*speed;
+
+   if(!wall(nx,e.y))e.x=nx;
+   if(!wall(e.x,ny))e.y=ny;
+  }else{
+   e.attack-=dt;
+   if(e.attack<=0){
+    player.hp=Math.max(0,player.hp-
+     (player.crouch?4:8));
+    e.attack=1.1;
+    document.getElementById("hp").textContent=player.hp;
+
+    if(player.hp<=0){
+     active=false;
+     document.getElementById("hint")?.remove();
+     alert("MISSION FAILED");
+    }
+   }
+  }
+ }
+
+ document.getElementById("ammo").textContent=
+ player.ammo+"/"+player.reserve;
+ document.getElementById("kills").textContent=player.kills;
+}
+
+function loop(t){
+ let dt=Math.min(.04,(t-last)/1000||0);
+ last=t;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function shoot(){
+ if(!active||player.reload>0||player.ammo<=0)return;
+
+ player.ammo--;
+ player.flash=.12;
+
+ let target=null,best=99;
+
+ for(const e of enemies){
+  if(e.hp<=0)continue;
+
+  let dx=e.x-player.x;
+  let dy=e.y-player.y;
+  let distance=Math.hypot(dx,dy);
+  let angle=Math.atan2(dy,dx)-player.angle;
+
+  while(angle>Math.PI)angle-=Math.PI*2;
+  while(angle< -Math.PI)angle+=Math.PI*2;
+
+  if(Math.abs(angle)<.075&&distance<best&&
+  cast(player.angle)>distance-.2){
+   target=e;
+   best=distance;
+  }
+ }
+
+ if(target){
+  target.hp-=55;
+  if(target.hp<=0)player.kills++;
+ }
+}
+
+function bind(id,fn){
+ document.getElementById(id).addEventListener(
+  "pointerdown",e=>{e.preventDefault();fn();}
+ );
+}
+
+bind("fire",shoot);
+
+bind("jump",()=>{
+ if(player.jump===0){
+  player.jump=.01;
+  player.jumpSpeed=1.7;
+ }
+});
+
+bind("reload",()=>{
+ if(player.ammo<24&&player.reserve>0&&player.reload<=0){
+  player.reload=1.15;
+ }
+});
+
+for(const [id,key] of [
+ ["crouch","crouch"],["sprint","sprint"]
+]){
+ document.getElementById(id).addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  player[key]=!player[key];
+  e.currentTarget.classList.toggle("on",player[key]);
+ });
+}
+
+// 移動スティック
+const joy=document.getElementById("joy");
+const knob=document.getElementById("knob");
+let joyId=null;
+
+joy.addEventListener("pointerdown",e=>{
+ joyId=e.pointerId;
+ joy.setPointerCapture(joyId);
+ joyMove(e);
+});
+
+joy.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyId)joyMove(e);
+});
+
+function joyMove(e){
+ let r=joy.getBoundingClientRect();
+ let dx=e.clientX-r.left-r.width/2;
+ let dy=e.clientY-r.top-r.height/2;
+ let mag=Math.min(38,Math.hypot(dx,dy));
+ let angle=Math.atan2(dy,dx);
+
+ movement.x=Math.cos(angle)*mag/38;
+ movement.y=Math.sin(angle)*mag/38;
+
+ knob.style.transform=
+ `translate(${movement.x*38}px,${movement.y*38}px)`;
+}
+
+function joyEnd(e){
+ if(e.pointerId===joyId){
+  joyId=null;
+  movement={x:0,y:0};
+  knob.style.transform="translate(0,0)";
+ }
+}
+joy.addEventListener("pointerup",joyEnd);
+joy.addEventListener("pointercancel",joyEnd);
+
+// 視点操作
+let look=null;
+
+canvas.addEventListener("pointerdown",e=>{
+ if(e.clientX<innerWidth*.34&&
+ e.clientY>innerHeight*.55)return;
+
+ look={id:e.pointerId,x:e.clientX};
+ canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(look&&e.pointerId===look.id){
+  player.angle+=(e.clientX-look.x)*.006;
+  look.x=e.clientX;
+ }
+});
+
+canvas.addEventListener("pointerup",e=>{
+ if(look&&e.pointerId===look.id)look=null;
+});
+
+document.getElementById("start").onclick=()=>{
+ document.getElementById("overlay").style.display="none";
+ active=true;
+ last=performance.now();
+};
+
+// PCキーボード操作
+addEventListener("keydown",e=>{
+ if(e.key==="w")movement.y=-1;
+ if(e.key==="s")movement.y=1;
+ if(e.key==="a")movement.x=-1;
+ if(e.key==="d")movement.x=1;
+ if(e.key===" ")player.jumpSpeed=1.7;
+ if(e.key==="Shift")player.sprint=true;
+ if(e.key==="Control")player.crouch=true;
+ if(e.key==="r")player.reload=1.15;
+ if(e.key==="Enter")shoot();
+});
+
+addEventListener("keyup",e=>{
+ if(e.key==="w"||e.key==="s")movement.y=0;
+ if(e.key==="a"||e.key==="d")movement.x=0;
+ if(e.key==="Shift")player.sprint=false;
+ if(e.key==="Control")player.crouch=false;
+});
 </script>
-</body></html>
+</body>
+</html>
