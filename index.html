@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RAZE - Field Test</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;background:#555}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 3px #000}
+.top{display:flex;justify-content:space-between;padding:14px;font-weight:800;letter-spacing:1px}
+#hint{position:absolute;top:52px;left:0;right:0;text-align:center;font-size:11px;color:#ddd}
+#cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
+#controls{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:24px;bottom:28px;width:116px;height:116px;border:2px solid #ffffff66;border-radius:50%;background:#ffffff12;pointer-events:auto}
+#nub{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#ffffff66}
+.btn{position:absolute;right:22px;border:1px solid #ffffff99;background:#202a30bb;color:white;border-radius:50%;width:70px;height:70px;font-weight:bold;pointer-events:auto}
+#fire{bottom:34px;width:82px;height:82px;background:#8b2525cc}
+#reload{bottom:126px;right:30px;width:58px;height:58px}
+#restart{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);pointer-events:auto;border:0;border-radius:8px;padding:12px 20px;background:#c43b2f;color:white;font-weight:bold;display:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="top"><span>RAZE / FIELD TEST</span><span id="stats">KILLS 0　HP 100</span></div><div id="hint">左スティック：移動　右側をスワイプ：視点　FIRE：射撃</div><div id="cross"></div></div>
+<div id="controls"><div id="stick"><div id="nub"></div></div><button class="btn" id="fire">FIRE</button><button class="btn" id="reload">RELOAD</button><button id="restart">RESTART</button></div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),stats=document.getElementById('stats');
+let w,h,player={x:0,y:0,a:0,hp:100},kills=0,ammo=30,reloading=false,last=0,fireFlash=0;
+let enemies=[{x:3,y:7,alive:true},{x:-4,y:10,alive:true},{x:1,y:14,alive:true},{x:6,y:17,alive:true}];
+const keys={};let move={x:0,y:0},stickOn=false,lastTouch=null;
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}
+addEventListener('resize',resize);resize();
+function wallDist(a){let dx=Math.cos(a),dy=Math.sin(a),d=0;for(;d<22;d+=.035){let x=player.x+dx*d,y=player.y+dy*d;if(Math.abs(x)>9||y< -2||y>22)return d;}return 22}
+function draw(){
+ctx.fillStyle='#78818a';ctx.fillRect(0,0,w,h/2);ctx.fillStyle='#383b3d';ctx.fillRect(0,h/2,w,h/2);
+let horizon=h*.49;
+for(let x=0;x<w;x+=3){let a=player.a+(x/w-.5)*1.15,d=wallDist(a),correct=d*Math.cos(a-player.a),wallH=Math.min(h*1.5,h*1.05/(correct+.12));let shade=Math.max(35,125-correct*4);ctx.fillStyle=`rgb(${shade*.8},${shade*.85},${shade*.9})`;ctx.fillRect(x,horizon-wallH/2,3,wallH);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x,horizon+wallH/2,3,2)}
+enemies.forEach(e=>{if(!e.alive)return;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>.65)return;let sx=w/2+ang/1.15*w,sz=Math.min(h*.55,h*.8/(dist+.3));ctx.fillStyle='#202629';ctx.fillRect(sx-sz*.18,horizon-sz*.45,sz*.36,sz*.75);ctx.fillStyle='#b5a28a';ctx.beginPath();ctx.arc(sx,horizon-sz*.55,sz*.13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9d3028';ctx.fillRect(sx-sz*.17,horizon-sz*.18,sz*.34,sz*.08)});
+if(fireFlash>0){ctx.fillStyle='rgba(255,210,120,.15)';ctx.fillRect(0,0,w,h);fireFlash--}
+ctx.fillStyle='#171b1e';ctx.fillRect(w*.39,h*.82,w*.22,h*.18);ctx.fillStyle='#30383d';ctx.fillRect(w*.455,h*.77,w*.09,h*.12);
+stats.textContent=`KILLS ${kills}　HP ${player.hp}　AMMO ${ammo}`;
+}
+function update(dt){let speed=3.2*dt,fx=Math.cos(player.a),fy=Math.sin(player.a),sx=-fy,sy=fx;let vx=move.x,vy=move.y;let nx=player.x+(fx*(-vy)+sx*vx)*speed,ny=player.y+(fy*(-vy)+sy*vx)*speed;if(Math.abs(nx)<8.5&&ny>-.5&&ny<21) {player.x=nx;player.y=ny}}
+function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function shoot(){if(ammo<=0||player.hp<=0)return;ammo--;fireFlash=3;let target=enemies.filter(e=>e.alive).map(e=>({e,dx:e.x-player.x,dy:e.y-player.y,d:Math.hypot(e.x-player.x,e.y-player.y),a:Math.atan2(e.y-player.y,e.x-player.x)-player.a})).filter(o=>Math.abs(Math.atan2(Math.sin(o.a),Math.cos(o.a)))<.09).sort((a,b)=>a.d-b.d)[0];if(target&&target.d<18){target.e.alive=false;kills++;if(enemies.every(e=>!e.alive))enemies.forEach(e=>e.alive=true)}}
+document.getElementById('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
+document.getElementById('reload').addEventListener('pointerdown',e=>{e.preventDefault();if(!reloading){reloading=true;setTimeout(()=>{ammo=30;reloading=false},900)}});
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');
+stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(stickOn)moveStick(e)});
+function moveStick(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),len=Math.hypot(x,y),m=Math.min(1,len/42);if(len){move.x=x/len*m;move.y=y/len*m}nub.style.transform=`translate(${move.x*35}px,${move.y*35}px)`}
+function endStick(){stickOn=false;move={x:0,y:0};nub.style.transform=''}
+stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
+c.addEventListener('pointerdown',e=>{if(e.clientX>w*.38){lastTouch={x:e.clientX,y:e.clientY}}});
+c.addEventListener('pointermove',e=>{if(lastTouch){player.a+=(e.clientX-lastTouch.x)*.006;lastTouch={x:e.clientX,y:e.clientY}}});
+c.addEventListener('pointerup',()=>lastTouch=null);c.addEventListener('pointercancel',()=>lastTouch=null);
+document.getElementById('restart').onclick=()=>{player={x:0,y:0,a:0,hp:100};kills=0;ammo=30;enemies.forEach(e=>e.alive=true);document.getElementById('restart').style.display='none'};
+})();
+</script>
+</body></html>
