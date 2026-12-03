@@ -39,7 +39,6 @@ canvas{display:block;width:100%;height:100%}
 #sensitivity{width:100%;accent-color:#45bd91;touch-action:pan-x;margin:6px 0 10px}
 #hint{position:absolute;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 144px);left:50%;transform:translateX(-50%);font-size:11px;color:rgba(240,246,250,.85);background:rgba(12,18,24,.45);padding:3px 10px;border-radius:999px;white-space:nowrap}
 
-/* ホーム画面（スタート画面） */
 #start,#gameOver{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,rgba(26,38,50,.88),rgba(8,12,16,.97));color:#fff;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
 #gameOver{display:none;background:radial-gradient(circle at center,rgba(45,14,14,.86),rgba(14,8,8,.96));z-index:30}
 .homeCard{width:min(420px,94vw);background:rgba(15,22,29,.88);border:1px solid rgba(175,196,214,.28);border-radius:16px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.65);backdrop-filter:blur(6px)}
@@ -97,7 +96,6 @@ canvas{display:block;width:100%;height:100%}
  </div>
 </div>
 
-<!-- 最初のホーム画面 -->
 <div id="start" class="overlay">
  <div class="homeCard">
   <div class="homeTag">TACTICAL CQB SIMULATOR</div>
@@ -337,7 +335,7 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  }else if(type==='glockGrip'){
   ctx.fillStyle='#191c20';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#dfdfdf';rctx.fillRect(0,0,S,S);
-  bctx.fillStyle='#787878';bctx.fillRect(0,0,S,S);
+  bctx.fillStyle='#787878';ctx.fillRect(0,0,S,S);
   for(let x=0;x<S;x+=6){
    for(let y=0;y<S;y+=6){
     const diag=((x+y)/6)%2===0;
@@ -370,7 +368,7 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    const kx=rand()*S,ky=rand()*S;
    ctx.beginPath();ctx.moveTo(kx-8,ky);ctx.lineTo(kx+8,ky+2);ctx.stroke();
    bctx.strokeStyle='#5a5a5a';bctx.lineWidth=1.2;
-   bctx.beginPath();bctx.moveTo(kx-8,ky);bctx.lineTo(kx+8,ky+2);bctx.stroke();
+   bctx.beginPath();ctx.moveTo(kx-8,ky);bctx.lineTo(kx+8,ky+2);bctx.stroke();
   }
  }else if(type==='enemyCloth'){
   ctx.fillStyle='#8c2924';ctx.fillRect(0,0,S,S);
@@ -630,7 +628,7 @@ slideBevelL.position.set(-.0345,.0725,-.085);slideBevelL.rotation.z=.38;slideGro
 const slideBevelR=slideBevelL.clone();
 slideBevelR.position.x=.0345;slideBevelR.rotation.z=-.38;slideGroup.add(slideBevelR);
 
-// スライドフロント＆リアの縦セレーション（滑り止め溝）
+// スライドフロント＆リアの縦セレーション（滑り止め溝）＆レバー類
 for(const side of [-1,1]){
  for(let i=0;i<7;i++){
   const rearSer=new THREE.Mesh(new THREE.BoxGeometry(.003,.032,.005),grooveMat);
@@ -638,15 +636,12 @@ for(const side of [-1,1]){
   const frontSer=new THREE.Mesh(new THREE.BoxGeometry(.003,.032,.005),grooveMat);
   frontSer.position.set(side*.0395,.046,-.285+i*.014);slideGroup.add(frontSer);
  }
- // テイクダウンレバー（スライドロック）
  const takedown=new THREE.Mesh(new THREE.BoxGeometry(.012,.010,.020),darkMetal);
  takedown.position.set(side*.041,.008,-.195);pistol.add(takedown);
- // スライドストップレバー（左側）
  if(side===-1){
   const slideStop=new THREE.Mesh(new THREE.BoxGeometry(.006,.009,.052),darkMetal);
   slideStop.position.set(-.041,.016,-.065);pistol.add(slideStop);
  }
- // マガジンキャッチ（右側／両手対応）
  if(side===1){
   const magCatch=new THREE.Mesh(new THREE.BoxGeometry(.008,.016,.022),darkMetal);
   magCatch.position.set(.041,.002,.038);pistol.add(magCatch);
@@ -686,7 +681,7 @@ triggerShoe.position.set(0,-.018,-.072);triggerShoe.rotation.x=-.14;pistol.add(t
 const triggerSafety=new THREE.Mesh(new THREE.BoxGeometry(.009,.018,.004),detailMetal);
 triggerSafety.position.set(0,-.016,-.079);triggerSafety.rotation.x=-.14;pistol.add(triggerSafety);
 
-// グロック特有のグリップ角度（約22度）＆チェッカリング＆ビーバーテイル
+// グロック特有のグリップ角度＆チェッカリング＆ビーバーテイル
 const gripGroup=new THREE.Group();
 gripGroup.position.set(0,-.006,.048);
 gripGroup.rotation.x=.36;
@@ -699,7 +694,7 @@ beavertail.position.set(0,.005,.046);beavertail.rotation.x=.45;gripGroup.add(bea
 const magwellFlare=new THREE.Mesh(new THREE.BoxGeometry(.074,.014,.094),darkMetal);
 magwellFlare.position.set(0,-.184,0);gripGroup.add(magwellFlare);
 
-// グロックアイアンサイト（白枠リアサイト＆ドットフロントサイト、低背で狙いやすい構成）
+// グロックアイアンサイト（白枠リアサイト＆ドットフロントサイト）
 const sightMat=new THREE.MeshStandardMaterial({color:0x0a0d10,metalness:.6,roughness:.26});
 const rearLeft=new THREE.Mesh(new THREE.BoxGeometry(.012,.010,.014),sightMat);
 rearLeft.position.set(-.019,.079,-.005);slideGroup.add(rearLeft);
@@ -722,7 +717,7 @@ magBase.position.set(0,-.174,0);gripGroup.add(magBase);
 const freshMagazine=new THREE.Mesh(new THREE.BoxGeometry(.052,.135,.072),darkMetal);
 freshMagazine.position.set(0,-.34,.085);pistol.add(freshMagazine);freshMagazine.visible=false;
 
-// リアルな手・指・前腕パーツ（左右の手＋リロード用左手）
+// リアルな手・指・前腕パーツ（関節のつながりと握り込み形状）
 function createDetailedHand(isLeft,scale=1){
  const g=new THREE.Group();
  const palm=new THREE.Mesh(new THREE.BoxGeometry(.076*scale,.052*scale,.092*scale),gloveMat);
@@ -779,7 +774,6 @@ const flash=new THREE.Mesh(new THREE.SphereGeometry(.048,10,10),new THREE.MeshBa
 flash.position.set(0,.042,-.46);slideGroup.add(flash);flash.visible=false;
 const muzzleLight=new THREE.PointLight(0xffa642,0,4.5);muzzleLight.position.set(0,.05,-.50);slideGroup.add(muzzleLight);
 
-/* ADS時に銃が高くなりすぎないよう y を下げてサイトラインを自然に合わせる */
 const normalPosition=new THREE.Vector3(.25,-.245,-.64),aimPosition=new THREE.Vector3(0,-.136,-.45);
 weapon.position.copy(normalPosition);
 let slideTimer=0,moveBob=0,weaponSwayX=0,weaponSwayY=0,weaponRollSway=0;
@@ -824,15 +818,16 @@ function ejectCasing(){
  });
 }
 
+/* サイトで合わせた位置に素直に飛ぶよう、カメラ中心（サイトライン）基準で弾道を飛ばす */
 function shoot(){
  if(!fireHeld||!aiming||reloading||ammo<=0||camera.fov>ADS_READY_FOV)return;
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
  lastShotTime=now;ammo--;updateHUD();
- recoil=Math.min(.32,recoil+.20);aimKick=Math.min(.095,aimKick+.03);
+ recoil=Math.min(.26,recoil+.16);aimKick=Math.min(.065,aimKick+.022);
  slideTimer=.12;flash.visible=true;muzzleLight.intensity=5.2;flashTime=.045;ejectCasing();
  camera.updateMatrixWorld(true);
  shotRaycaster.near=.04;shotRaycaster.far=120;
- shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*.002,(Math.random()-.5)*.002),camera);
+ shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*.001,(Math.random()-.5)*.001),camera);
  const botMeshes=bots.filter(b=>b.alive).flatMap(b=>b.hitMeshes);
  const hits=shotRaycaster.intersectObjects([...botMeshes,...worldTargets],false);
  let end=camera.position.clone(),dir=new THREE.Vector3();
@@ -1072,7 +1067,6 @@ function botSeesPlayer(b){
  const to=new THREE.Vector3(player.x,1.2+player.jump,player.z);
  return Math.hypot(player.x-b.group.position.x,player.z-b.group.position.z)<19&&lineOfSight(from,to);
 }
-/* プレイヤーから敵が見えているか（遮蔽物なし＆有効視認距離内）を判定 */
 function playerSeesBot(b){
  if(!b.alive)return false;
  const eyeH=player.posture===1?1.05:player.posture===2?.48:player.posture===3?.62:1.65;
@@ -1572,7 +1566,6 @@ function drawMinimap(){
    ctx.strokeStyle='rgba(15,20,23,.8)';ctx.lineWidth=1.5;
   }
  }
- /* 見えている（遮蔽物なし・視認範囲内の）敵のみミニマップに表示 */
  for(const b of bots){
   if(!b.alive||!playerSeesBot(b))continue;
   const p=mapPoint(b.group.position.x,b.group.position.z,c,s,cx,cy,scale);
@@ -1734,7 +1727,7 @@ function animate(){
  weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX+(moving&&!aiming?Math.cos(moveBob)*.007:0),12,dt);
  weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:.0015)+weaponSwayY-recoil*.028-reloadDip,12,dt);
  weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoil*.085+reloadZ,12,dt);
- weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoil*.085+reloadTilt,12,dt);
+ weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoil*.065+reloadTilt,12,dt);
  weapon.rotation.z=THREE.MathUtils.damp(weapon.rotation.z,reloadRoll+weaponRollSway,12,dt);
  document.getElementById('crosshair').style.opacity=aiming?'0':'1';
  updateCamera();
