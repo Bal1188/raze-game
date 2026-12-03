@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>RAZE 3D TEST31 // INDOOR CQB</title>
+<title>RAZE 3D TEST32 // SYMMETRIC CQB ARENA</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090c0f;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -11,7 +11,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090c0f;tou
 canvas{display:block;width:100%;height:100%}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 54%,rgba(0,0,0,0.55) 100%);transition:opacity .15s ease}
 #damageFlash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle at center,rgba(180,18,18,0) 38%,rgba(215,24,24,0.62) 100%);transition:opacity .08s ease-out}
-#hud{position:fixed;inset:0;color:#f3f6f8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:4}
+#hud{position:fixed;inset:0;color:#f3f6f8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:4;display:none}
 #title{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));font-size:14px;font-weight:800;letter-spacing:3px;color:#e6edf2}
 #status{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:12px;line-height:1.55;background:rgba(13,19,25,.62);padding:6px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(4px)}
 #minimap{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 76px);width:124px;height:124px;border:2px solid rgba(220,228,234,.75);border-radius:10px;background:rgba(12,18,24,.88);overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -39,22 +39,37 @@ canvas{display:block;width:100%;height:100%}
 #sensitivity{width:100%;accent-color:#45bd91;touch-action:pan-x;margin:6px 0 10px}
 #hint{position:absolute;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 144px);left:50%;transform:translateX(-50%);font-size:11px;color:rgba(240,246,250,.85);background:rgba(12,18,24,.5);padding:3px 10px;border-radius:999px;white-space:nowrap}
 
-#start,#gameOver{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,rgba(26,38,50,.90),rgba(8,12,16,.98));color:#fff;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
-#gameOver{display:none;background:radial-gradient(circle at center,rgba(45,14,14,.88),rgba(14,8,8,.97));z-index:30}
-.homeCard{width:min(420px,94vw);background:rgba(15,22,29,.90);border:1px solid rgba(175,196,214,.28);border-radius:16px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.7);backdrop-filter:blur(6px)}
-.homeTag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:2.5px;color:#74e3ad;background:rgba(23,107,73,.28);border:1px solid rgba(104,224,173,.4);padding:3px 10px;border-radius:999px;margin-bottom:8px}
-.overlay h1{margin:0 0 4px;letter-spacing:4px;font-size:28px}
-.overlay .subTitle{margin:0 0 14px;color:#9eb0c0;font-size:12px;letter-spacing:1.2px}
-.homeBox{background:rgba(9,13,18,.65);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px;margin:10px 0;text-align:left}
-.homeBoxLabel{font-size:11px;font-weight:700;color:#b9c8d6;letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.screenOverlay{position:fixed;inset:0;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+#titleScreen{z-index:40;background:radial-gradient(circle at 50% 30%,rgba(28,42,56,.96),rgba(7,10,14,.99))}
+#loadingScreen{display:none;z-index:35;background:radial-gradient(circle at 50% 45%,rgba(20,30,40,.98),rgba(6,9,13,1))}
+#homeScreen{display:none;z-index:25;background:radial-gradient(circle at 50% 35%,rgba(26,38,50,.92),rgba(8,12,16,.98))}
+#resultScreen{display:none;z-index:30;background:radial-gradient(circle at center,rgba(45,16,16,.90),rgba(12,8,8,.98))}
+
+.panelCard{width:min(420px,94vw);background:rgba(15,22,29,.92);border:1px solid rgba(175,196,214,.28);border-radius:16px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.72);backdrop-filter:blur(8px)}
+.badgeTag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:2.4px;color:#74e3ad;background:rgba(23,107,73,.28);border:1px solid rgba(104,224,173,.4);padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.panelCard h1{margin:0 0 4px;letter-spacing:4px;font-size:30px}
+.panelCard h2{margin:0 0 6px;letter-spacing:2px;font-size:22px}
+.subTitle{margin:0 0 14px;color:#9eb0c0;font-size:12px;letter-spacing:1.2px}
+.configBox{background:rgba(9,13,18,.68);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px;margin:10px 0;text-align:left}
+.configLabel{font-size:11px;font-weight:700;color:#b9c8d6;letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .modeRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.homeModeBtn{padding:9px 8px;border-radius:8px;border:1px solid rgba(150,170,190,.35);background:#223140;color:#eef4f8;font-size:12px;font-weight:700}
-.homeModeBtn.selected{background:#176b49;border-color:#68e0ad;color:#fff}
+.modeSelectBtn{padding:9px 8px;border-radius:8px;border:1px solid rgba(150,170,190,.35);background:#223140;color:#eef4f8;font-size:12px;font-weight:700}
+.modeSelectBtn.selected{background:#176b49;border-color:#68e0ad;color:#fff}
 #homeSens{width:100%;accent-color:#45bd91;touch-action:pan-x;margin:4px 0 0}
-.homeBrief{font-size:11.5px;line-height:1.55;color:#cbd6e0;margin:10px 0 14px}
-.overlay button.primaryBtn{width:100%;padding:14px 28px;border:0;border-radius:11px;background:linear-gradient(180deg,#df4938,#a82619);color:#fff;font-size:16px;font-weight:800;letter-spacing:2px;box-shadow:0 8px 24px rgba(185,42,26,.48)}
-.overlay button.primaryBtn:active{transform:scale(.98)}
-#finalStats{margin:8px 0 14px;color:#e5edf4;font-size:14px;font-weight:700}
+.briefText{font-size:11.5px;line-height:1.55;color:#cbd6e0;margin:10px 0 14px}
+.primaryBtn{width:100%;padding:14px 24px;border:0;border-radius:11px;background:linear-gradient(180deg,#df4938,#a82619);color:#fff;font-size:15px;font-weight:800;letter-spacing:1.8px;box-shadow:0 8px 24px rgba(185,42,26,.48)}
+.primaryBtn:active{transform:scale(.98)}
+.secondaryBtn{width:100%;padding:11px 20px;margin-top:8px;border:1px solid rgba(165,185,205,.38);border-radius:11px;background:rgba(34,48,63,.88);color:#e6eef5;font-size:13px;font-weight:700;letter-spacing:1px}
+.secondaryBtn:active{transform:scale(.98)}
+
+.loadTrack{width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);overflow:hidden;margin:14px 0 8px}
+#loadBar{height:100%;width:0%;background:linear-gradient(90deg,#26a675,#74e3ad);transition:width .08s linear}
+#loadPercent{font-size:12px;font-weight:800;color:#9ee8c4;letter-spacing:1px}
+
+.resultGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+.resultStat{background:rgba(9,13,18,.72);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px}
+.resultStatLabel{font-size:10px;color:#9eb0c0;letter-spacing:1px}
+.resultStatVal{font-size:20px;font-weight:800;color:#fff;margin-top:2px}
 
 .hpWrap{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);width:156px;text-align:center;font-size:11px;font-weight:700;letter-spacing:1px}
 .hpBack{height:9px;background:rgba(36,18,18,.85);border:1px solid rgba(255,255,255,.55);border-radius:8px;overflow:hidden;margin-top:4px}
@@ -67,14 +82,86 @@ canvas{display:block;width:100%;height:100%}
 <div id="game"></div>
 <div id="vignette"></div>
 <div id="damageFlash"></div>
+
+<!-- 1. タイトル画面 -->
+<div id="titleScreen" class="screenOverlay">
+ <div class="panelCard">
+  <div class="badgeTag">MOBILE TACTICAL CQB</div>
+  <h1>RAZE 3D</h1>
+  <div class="subTitle">SYMMETRIC ARENA // INDOOR AIRSOFT</div>
+  <p class="briefText">
+   左右対称の屋内サバゲーフィールドで戦う縦画面FPS。<br>遮蔽物・階段・ハシゴを使いこなし、前線を突破しよう。
+  </p>
+  <button id="goHomeBtn" class="primaryBtn">TAP TO START</button>
+ </div>
+</div>
+
+<!-- 2. ロード画面 -->
+<div id="loadingScreen" class="screenOverlay">
+ <div class="panelCard">
+  <div class="badgeTag">LOADING ARENA</div>
+  <h2>DEPLOYING FIELD...</h2>
+  <div class="subTitle" id="loadStageText">コンクリート床・木製バリケードを構築中</div>
+  <div class="loadTrack"><div id="loadBar"></div></div>
+  <div id="loadPercent">0%</div>
+ </div>
+</div>
+
+<!-- 3. ホーム画面（出撃準備・設定） -->
+<div id="homeScreen" class="screenOverlay">
+ <div class="panelCard">
+  <div class="badgeTag">HOME // MATCH PREP</div>
+  <h2>FIELD BRIEFING</h2>
+  <div class="subTitle">SYMMETRIC CQB STADIUM</div>
+  <div class="configBox">
+   <div class="configLabel">射撃操作モード</div>
+   <div class="modeRow">
+    <button class="modeSelectBtn" id="homeModeA">A：ボタン型</button>
+    <button class="modeSelectBtn" id="homeModeB">B：スティック型</button>
+   </div>
+  </div>
+  <div class="configBox">
+   <div class="configLabel"><span>視点感度</span><b id="homeSensVal">50</b></div>
+   <input id="homeSens" type="range" min="10" max="100" step="5" value="50">
+  </div>
+  <p class="briefText">
+   中央に大型木製カバーと左右対称の階段・ハシゴデッキを配置。FIRE長押しでADS後に連射します。
+  </p>
+  <button id="deployBtn" class="primaryBtn">DEPLOY（出撃）</button>
+  <button id="backTitleBtn" class="secondaryBtn">タイトルへ戻る</button>
+ </div>
+</div>
+
+<!-- 4. リザルト画面 -->
+<div id="resultScreen" class="screenOverlay">
+ <div class="panelCard">
+  <div class="badgeTag" id="resultTag" style="color:#ff8a80;background:rgba(166,40,28,.28);border-color:rgba(255,138,128,.4)">MATCH RESULT</div>
+  <h2 id="resultTitle">GAME OVER</h2>
+  <div class="subTitle" id="resultSub">INDOOR CQB SUMMARY</div>
+  <div class="resultGrid">
+   <div class="resultStat">
+    <div class="resultStatLabel">KILLS</div>
+    <div class="resultStatVal" id="resKills">0</div>
+   </div>
+   <div class="resultStat">
+    <div class="resultStatLabel">TIME</div>
+    <div class="resultStatVal" id="resTime">00:00</div>
+   </div>
+  </div>
+  <button id="retryBtn" class="primaryBtn">PLAY AGAIN</button>
+  <button id="resultHomeBtn" class="secondaryBtn">ホーム画面へ</button>
+ </div>
+</div>
+
+<!-- プレイ中HUD -->
 <div id="hud">
- <div id="title">RAZE / 3D TEST 31</div>
+ <div id="title">RAZE / 3D CQB</div>
  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 3</div>
  <div class="hpWrap">PLAYER HP<div class="hpBack"><div id="hpBar"></div></div></div>
  <div id="minimap"><canvas id="minimapCanvas" width="250" height="250"></canvas></div>
  <div id="crosshair"></div><div id="look"></div>
  <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
- <div id="hint">左：移動・ハシゴ昇降 / 右：視点 / FIRE長押し：ADS連射</div>
+ <div id="hint">左：移動・ハシゴ / 右：視点 / FIRE長押し：ADS連射</div>
  <div class="btn movable" id="crouch">CROUCH</div>
  <div class="btn movable" id="jump">JUMP</div>
  <div class="btn movable" id="reload">RELOAD</div>
@@ -92,39 +179,8 @@ canvas{display:block;width:100%;height:100%}
   <button class="panelBtn" id="editLayout">配置を変更する</button>
   <button class="panelBtn" id="saveLayout">配置を保存</button>
   <button class="panelBtn" id="resetLayout">配置を初期状態に戻す</button>
+  <button class="panelBtn" id="toHomeFromPause">ホーム画面へ</button>
   <button class="panelBtn" id="closeSettings">閉じる</button>
- </div>
-</div>
-
-<div id="start" class="overlay">
- <div class="homeCard">
-  <div class="homeTag">INDOOR AIRSOFT CQB ARENA</div>
-  <h1>RAZE 3D</h1>
-  <div class="subTitle">TEST 31 // WOODEN COVER, STAIRS &amp; LADDERS</div>
-  <div class="homeBox">
-   <div class="homeBoxLabel">射撃操作モード</div>
-   <div class="modeRow">
-    <button class="homeModeBtn" id="homeModeA">A：ボタン型</button>
-    <button class="homeModeBtn" id="homeModeB">B：スティック型</button>
-   </div>
-  </div>
-  <div class="homeBox">
-   <div class="homeBoxLabel"><span>視点感度</span><b id="homeSensVal">50</b></div>
-   <input id="homeSens" type="range" min="10" max="100" step="5" value="50">
-  </div>
-  <p class="homeBrief">
-   コンクリート床の屋内サバゲーフィールド。木製バリケードで射線を切り、階段やハシゴで高低差を取って敵を制圧しよう。
-  </p>
-  <button id="startBtn" class="primaryBtn">DEPLOY（出撃）</button>
- </div>
-</div>
-
-<div id="gameOver" class="overlay">
- <div class="homeCard">
-  <div class="homeTag" style="color:#ff8a80;background:rgba(166,40,28,.28);border-color:rgba(255,138,128,.4)">K.I.A.</div>
-  <h1>GAME OVER</h1>
-  <p id="finalStats"></p>
-  <button id="restartBtn" class="primaryBtn">RESTART</button>
  </div>
 </div>
 
@@ -134,7 +190,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x3f464d);
-scene.fog=new THREE.FogExp2(0x3f464d,0.018);
+scene.fog=new THREE.FogExp2(0x3f464d,0.017);
 
 const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,100);
 camera.rotation.order='YXZ';
@@ -151,8 +207,8 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xe4eef7,0x26221e,1.45));
-const sun=new THREE.DirectionalLight(0xffe4be,2.4);
-sun.position.set(-10,17,9);
+const sun=new THREE.DirectionalLight(0xffe4be,2.35);
+sun.position.set(0,18,0);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.near=1;
@@ -163,8 +219,8 @@ sun.shadow.camera.top=dCam;sun.shadow.camera.bottom=-dCam;
 sun.shadow.bias=-0.0005;
 scene.add(sun);
 
-const rimLight=new THREE.DirectionalLight(0x88b2d8,.62);
-rimLight.position.set(12,8,-12);
+const rimLight=new THREE.DirectionalLight(0x88b2d8,.55);
+rimLight.position.set(0,9,-16);
 scene.add(rimLight);
 
 function createDetailedMaps(type,repeatX=1,repeatY=1){
@@ -186,34 +242,22 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  if(type==='concreteFloor'){
   ctx.fillStyle='#565550';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#c4c4c4';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<70;i++){
-   const x=rand()*S,y=rand()*S,rad=24+rand()*95;
+  for(let i=0;i<55;i++){
+   const x=rand()*S,y=rand()*S,rad=24+rand()*85;
    const g=ctx.createRadialGradient(x,y,2,x,y,rad);
    const dark=rand()>.42;
-   g.addColorStop(0,dark?'rgba(26,25,22,0.26)':'rgba(138,136,128,0.13)');
+   g.addColorStop(0,dark?'rgba(26,25,22,0.22)':'rgba(138,136,128,0.11)');
    g.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
   }
-  for(let c=0;c<7;c++){
-   let cx=rand()*S,cy=rand()*S,ang=rand()*Math.PI*2;
-   ctx.strokeStyle='rgba(20,19,17,0.48)';ctx.lineWidth=1.4;
-   bctx.strokeStyle='#2c2c2c';bctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(cx,cy);bctx.beginPath();ctx.moveTo(cx,cy);
-   for(let step=0;step<14;step++){
-    ang+=(rand()-.5)*.65;
-    cx+=Math.cos(ang)*14;cy+=Math.sin(ang)*14;
-    ctx.lineTo(cx,cy);bctx.lineTo(cx,cy);
-   }
-   ctx.stroke();bctx.stroke();
-  }
-  ctx.strokeStyle='rgba(22,21,18,0.65)';ctx.lineWidth=3;
+  ctx.strokeStyle='rgba(22,21,18,0.62)';ctx.lineWidth=3;
   bctx.strokeStyle='#2e2e2e';bctx.lineWidth=4;
   for(let i=0;i<=4;i++){
    const p=(S/4)*i;
    ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,S);ctx.stroke();
    ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(S,p);ctx.stroke();
-   bctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,S);bctx.stroke();
-   bctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(S,p);bctx.stroke();
+   bctx.beginPath();ctx.moveTo(p,0);bctx.lineTo(p,S);bctx.stroke();
+   bctx.beginPath();ctx.moveTo(0,p);bctx.lineTo(S,p);bctx.stroke();
   }
  }else if(type==='concreteWall'){
   ctx.fillStyle='#6d6c66';ctx.fillRect(0,0,S,S);
@@ -222,17 +266,10 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
   for(let gx=0;gx<cols;gx++){
    for(let gy=0;gy<rows;gy++){
     const x=gx*(S/cols),y=gy*(S/rows),w=S/cols,h=S/rows;
-    const tone=(rand()-.5)*10;
-    ctx.fillStyle=`rgba(${110+tone},${108+tone},${102+tone},0.35)`;
-    ctx.fillRect(x+2,y+2,w-4,h-4);
-    ctx.strokeStyle='rgba(28,27,25,0.6)';ctx.lineWidth=2.5;
+    ctx.strokeStyle='rgba(28,27,25,0.58)';ctx.lineWidth=2.5;
     ctx.strokeRect(x,y,w,h);
     bctx.strokeStyle='#343434';bctx.lineWidth=3.5;
     bctx.strokeRect(x,y,w,h);
-    for(const [bx,by] of [[x+10,y+10],[x+w-10,y+10],[x+10,y+h-10],[x+w-10,y+h-10]]){
-     ctx.fillStyle='rgba(32,31,28,0.55)';ctx.beginPath();ctx.arc(bx,by,2.5,0,Math.PI*2);ctx.fill();
-     bctx.fillStyle='#282828';ctx.beginPath();ctx.arc(bx,by,3,0,Math.PI*2);ctx.fill();
-    }
    }
   }
  }else if(type==='ceiling'){
@@ -241,37 +278,26 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    const y=(S/16)*i;
    ctx.fillStyle=i%2===0?'rgba(22,25,29,0.55)':'rgba(98,104,110,0.22)';
    ctx.fillRect(0,y,S,S/16);
-   bctx.fillStyle=i%2===0?'#585858':'#9a9a9a';
-   bctx.fillRect(0,y,S,S/16);
   }
  }else if(type==='plywood'){
-  // サバゲーフィールド定番の合板・木製バリケード
   ctx.fillStyle='#7c5834';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#d4d4d4';rctx.fillRect(0,0,S,S);
   const planks=6,ph=S/planks;
   for(let p=0;p<planks;p++){
    const y=p*ph;
-   const shade=p%2===0?'rgba(132,94,54,0.95)':'rgba(116,81,46,0.95)';
-   ctx.fillStyle=shade;ctx.fillRect(0,y,S,ph-2);
-   ctx.strokeStyle='rgba(45,27,12,0.32)';ctx.lineWidth=1.5;
-   bctx.strokeStyle='#5e5e5e';bctx.lineWidth=1.5;
-   for(let g=0;g<4;g++){
-    const gy=y+6+g*((ph-10)/3);
+   ctx.fillStyle=p%2===0?'rgba(132,94,54,0.95)':'rgba(116,81,46,0.95)';
+   ctx.fillRect(0,y,S,ph-2);
+   ctx.strokeStyle='rgba(45,27,12,0.3)';ctx.lineWidth=1.4;
+   for(let g=0;g<3;g++){
+    const gy=y+7+g*((ph-12)/2);
     ctx.beginPath();ctx.moveTo(0,gy);
-    ctx.bezierCurveTo(S*.33,gy+(rand()-.5)*6,S*.66,gy+(rand()-.5)*6,S,gy);
+    ctx.bezierCurveTo(S*.33,gy+(rand()-.5)*5,S*.66,gy+(rand()-.5)*5,S,gy);
     ctx.stroke();
-   }
-   // ビス（木ネジ）跡
-   for(const nx of [18,S/2,S-18]){
-    ctx.fillStyle='rgba(28,20,12,0.55)';
-    ctx.beginPath();ctx.arc(nx,y+8,2.2,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(nx,y+ph-10,2.2,0,Math.PI*2);ctx.fill();
    }
    ctx.fillStyle='#211408';ctx.fillRect(0,y+ph-2,S,2);
    bctx.fillStyle='#2a2a2a';bctx.fillRect(0,y+ph-2,S,2);
   }
  }else if(type==='timber'){
-  // 角材・デッキ材
   ctx.fillStyle='#5a3e23';ctx.fillRect(0,0,S,S);
   const planks=5,ph=S/planks;
   for(let p=0;p<planks;p++){
@@ -283,12 +309,10 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  }else if(type==='metal'){
   ctx.fillStyle='#3b4147';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#626262';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<140;i++){
+  for(let i=0;i<120;i++){
    const y=rand()*S;
    ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.08)';
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(S,y);ctx.stroke();
-   bctx.strokeStyle=rand()>.5?'#949494':'#686868';
-   bctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(S,y);bctx.stroke();
   }
  }else if(type==='hazard'){
   ctx.fillStyle='#cfa01e';ctx.fillRect(0,0,S,S);
@@ -322,7 +346,7 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
 
  const img=ctx.getImageData(0,0,S,S),d=img.data;
  for(let i=0;i<d.length;i+=4){
-  const n=(rand()-.5)*11;
+  const n=(rand()-.5)*10;
   d[i]=THREE.MathUtils.clamp(d[i]+n,0,255);
   d[i+1]=THREE.MathUtils.clamp(d[i+1]+n,0,255);
   d[i+2]=THREE.MathUtils.clamp(d[i+2]+n,0,255);
@@ -357,13 +381,13 @@ const skinMaps=createDetailedMaps('skin',1,1);
 const enemyClothMaps=createDetailedMaps('enemyCloth',1,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.055,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
- wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.05,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
- ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.045,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
- dark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,color:0x32373c,roughness:.58,metalness:.45}),
- wood:new THREE.MeshStandardMaterial({map:plywoodMaps.map,bumpMap:plywoodMaps.bumpMap,bumpScale:.055,roughnessMap:plywoodMaps.roughnessMap,roughness:.84,metalness:.05}),
- timber:new THREE.MeshStandardMaterial({map:timberMaps.map,bumpMap:timberMaps.bumpMap,bumpScale:.05,roughnessMap:timberMaps.roughnessMap,roughness:.86,metalness:.05}),
- metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.03,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
+ floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.05,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
+ wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.045,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
+ ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.04,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
+ dark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x32373c,roughness:.58,metalness:.45}),
+ wood:new THREE.MeshStandardMaterial({map:plywoodMaps.map,bumpMap:plywoodMaps.bumpMap,bumpScale:.05,roughnessMap:plywoodMaps.roughnessMap,roughness:.84,metalness:.05}),
+ timber:new THREE.MeshStandardMaterial({map:timberMaps.map,bumpMap:timberMaps.bumpMap,bumpScale:.045,roughnessMap:timberMaps.roughnessMap,roughness:.86,metalness:.05}),
+ metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
  hazard:new THREE.MeshStandardMaterial({map:hazardMaps.map,bumpMap:hazardMaps.bumpMap,bumpScale:.02,roughness:.65,metalness:.18}),
  tire:new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.90,metalness:.05}),
  skin:new THREE.MeshStandardMaterial({map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.02,roughnessMap:skinMaps.roughnessMap,roughness:.6,metalness:.03}),
@@ -376,6 +400,7 @@ const mat={
 const PLAYER_STAND_HEIGHT=1.65,CEILING_BOTTOM=3.65,radius=.28;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,32),mat.floor);
 floor.rotation.x=-Math.PI/2;
+floor.position.y=0;
 floor.receiveShadow=true;
 scene.add(floor);
 
@@ -400,20 +425,20 @@ function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castS
  return m;
 }
 
-// フィールド外周壁（屋内施設壁＋巾木＋ハザードライン）
 function wall(x,z,sx,sz){
  box(x,1.8,z,sx,3.6,sz,mat.wall,true,true,'wall',false,true);
  if(sx>sz){
-  box(x,.09,z,sx,.18,sz+.06,mat.dark,false,false,'auto',false,true);
-  box(x,.012,z+(z>0?-.42:.42),sx,.022,.24,mat.hazard,false,false,'auto',false,true);
+  box(x,.09,z,sx,.18,sz+.08,mat.dark,false,false,'auto',false,true);
+  const hzPos=z>0?z-sz/2-.14:z+sz/2+.14;
+  box(x,.016,hzPos,sx-.4,.024,.22,mat.hazard,false,false,'auto',false,true);
  }else{
-  box(x,.09,z,sx+.06,.18,sz,mat.dark,false,false,'auto',false,true);
-  box(x+(x>0?-.42:.42),.012,z,.24,.022,sz,mat.hazard,false,false,'auto',false,true);
+  box(x,.09,z,sx+.08,.18,sz,mat.dark,false,false,'auto',false,true);
+  const hxPos=x>0?x-sx/2-.14:x+sx/2+.14;
+  box(hxPos,.016,z,.22,.024,sz-.4,mat.hazard,false,false,'auto',false,true);
  }
 }
 wall(0,-15,40,.5);wall(0,15,40,.5);wall(-20,0,.5,30);wall(20,0,.5,30);
 
-// 屋内鉄骨梁・照明
 for(let z=-12;z<=12;z+=6){
  box(0,3.48,z,39,.22,.28,mat.dark,false,true,'auto',false,false);
  box(0,3.34,z,39,.05,.38,mat.metal,false,false,'auto',false,false);
@@ -424,17 +449,16 @@ for(let z=-12;z<=12;z+=6){
  }
 }
 
-// 木製バリケード（合板＋角材フレーム＋補強）
 function woodBarricade(x,z,w,h,rotY=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
  const panel=new THREE.Mesh(new THREE.BoxGeometry(w,h,.12),mat.wood);
- panel.position.y=h/2;panel.castShadow=true;panel.receiveShadow=true;g.add(panel);worldTargets.push(panel);
+ panel.position.set(0,h/2,0);panel.castShadow=true;panel.receiveShadow=true;g.add(panel);worldTargets.push(panel);
  for(const px of [-w/2+.06,0,w/2-.06]){
-  const post=new THREE.Mesh(new THREE.BoxGeometry(.10,h+.04,.18),mat.timber);
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.10,h+.04,.17),mat.timber);
   post.position.set(px,h/2,0);post.castShadow=true;post.receiveShadow=true;g.add(post);worldTargets.push(post);
  }
- for(const ry of [h*.22,h*.78]){
-  const rail=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.09,.16),mat.timber);
+ for(const ry of [h*.24,h*.76]){
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(w+.02,.08,.15),mat.timber);
   rail.position.set(0,ry,0);rail.castShadow=true;g.add(rail);
  }
  const c=Math.cos(rotY),s=Math.sin(rotY);
@@ -443,59 +467,31 @@ function woodBarricade(x,z,w,h,rotY=0){
  colliders.push({x,z,hx,hz,bottom:0,top:h,type:'wall'});
 }
 
-// 低い木製カバー（腰高・しゃがみ撃ち／跳び越し用）
-function lowWoodCover(x,z,w,d,h,rotY=0){
- const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+function lowWoodCover(x,z,w,d,h,rotY=0,baseY=0){
+ const g=new THREE.Group();g.position.set(x,baseY,z);g.rotation.y=rotY;scene.add(g);
  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat.wood);
- body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;g.add(body);worldTargets.push(body);
- const topCap=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.06,d+.04),mat.timber);
- topCap.position.y=h+.02;topCap.castShadow=true;g.add(topCap);
+ body.position.set(0,h/2,0);body.castShadow=true;body.receiveShadow=true;g.add(body);worldTargets.push(body);
+ const topCap=new THREE.Mesh(new THREE.BoxGeometry(w+.05,.05,d+.05),mat.timber);
+ topCap.position.set(0,h+.025,0);topCap.castShadow=true;g.add(topCap);
  const c=Math.cos(rotY),s=Math.sin(rotY);
  const hx=Math.abs(w/2*c)+Math.abs(d/2*s);
  const hz=Math.abs(w/2*s)+Math.abs(d/2*c);
- colliders.push({x,z,hx,hz,bottom:0,top:h+.05,type:'platform'});
+ colliders.push({x,z,hx,hz,bottom:baseY,top:baseY+h+.05,type:'platform'});
 }
 
-// タイヤ障害物（サバゲーフィールド定番）
 function tireStack(x,z,count=2){
+ const hEach=.26;
  for(let i=0;i<count;i++){
-  const y=.14+i*.26;
-  const outer=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.26,20),mat.tire);
+  const y=hEach/2+i*hEach;
+  const outer=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,hEach,20),mat.tire);
   outer.position.set(x,y,z);outer.castShadow=true;outer.receiveShadow=true;scene.add(outer);worldTargets.push(outer);
-  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.27,16),mat.dark);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,hEach+.012,16),mat.dark);
   rim.position.set(x,y,z);scene.add(rim);
  }
- colliders.push({x,z,hx:.44,hz:.44,bottom:0,top:count*.26+.02,type:'platform',cylinder:true,radius:.44});
+ colliders.push({x,z,hx:.44,hz:.44,bottom:0,top:count*hEach,type:'platform',cylinder:true,radius:.44});
 }
 
-// 階段＋高台デッキ（中央北側〜東側：高さ0.96mのタクティカルデッキ）
-const deckTop=0.96;
-box(7.5,deckTop/2,-5.5,7.0,deckTop,6.0,mat.timber,true,true,'platform',true,true);
-// デッキの脚柱
-for(const lx of [4.3,10.7])for(const lz of [-8.2,-2.8]){
- box(lx,deckTop/2,lz,.22,deckTop,.22,mat.dark,false,false,'auto',true,true);
-}
-// 階段（南側アプローチ：4段で 0 -> 0.96m）
-for(let st=0;st<4;st++){
- const sh=(st+1)*(deckTop/4);
- const sz=-1.9-st*.65;
- box(6.2,sh/2,sz,2.2,sh,.68,mat.wood,true,true,'step',true,true);
-}
-// 高台デッキの射撃用ロー木製パラペット
-lowWoodCover(7.5,deckTop+.22,-8.3,2.6,.44,0);
-box(7.5,deckTop+.22,-8.3,2.6,.44,.12,mat.wood,false,true,'auto',true,true);
-
-// 西側：木製タワー＆垂直ハシゴ（高さ1.60mのデッキへハシゴで昇降）
-const westDeckTop=1.60;
-box(-13.5,westDeckTop/2,-4.0,5.2,westDeckTop,5.4,mat.timber,true,true,'platform',true,true);
-for(const lx of [-15.8,-11.2])for(const lz of [-6.4,-1.6]){
- box(lx,westDeckTop/2,lz,.24,westDeckTop,.24,mat.dark,false,false,'auto',true,true);
-}
-// 西デッキの射撃用木製壁
-box(-11.0,westDeckTop+.48,-4.0,.14,.96,4.8,mat.wood,true,true,'wall',true,true);
-
-// 垂直ハシゴ（西デッキの南面 z = -1.3 付近に設置、y = 0 〜 westDeckTop）
-function buildLadder(x,zFront,height,width=.62){
+function buildLadder(x,zFront,height,width=.64,dirZ=-1){
  const g=new THREE.Group();g.position.set(x,0,zFront);scene.add(g);
  for(const sx of [-width/2,width/2]){
   const rail=new THREE.Mesh(new THREE.BoxGeometry(.05,height,.05),mat.metal);
@@ -507,33 +503,41 @@ function buildLadder(x,zFront,height,width=.62){
   const rung=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,width,10),mat.hazard);
   rung.rotation.z=Math.PI/2;rung.position.set(0,ry,0);rung.castShadow=true;g.add(rung);
  }
- ladders.push({x,z:zFront,hx:width/2+.28,hz:.42,bottom:0,top:height,topLandingZ:zFront-.55});
+ ladders.push({x,z:zFront,hx:width/2+.28,hz:.42,bottom:0,top:height,topLandingZ:zFront+dirZ*.58});
 }
-buildLadder(-13.5,-1.28,westDeckTop,.64);
 
-// フィールド中央〜南側の木製バリケード＆障害物配置
-woodBarricade(0,2.5,3.4,1.35,0);
-woodBarricade(-5.5,3.8,2.8,1.25,.35);
-woodBarricade(4.8,4.2,2.8,1.30,-.35);
-woodBarricade(-2.5,-6.5,3.6,1.40,0);
-woodBarricade(-11.5,7.5,3.2,1.25,.2);
-woodBarricade(11.5,7.8,3.2,1.25,-.2);
+// 左右対称の屋内サバゲーフィールド（X=0 中心対称）
+woodBarricade(0,0,3.8,1.35,0);
+lowWoodCover(0,-3.4,2.4,.55,.52,0,0);
+lowWoodCover(0,3.4,2.4,.55,.52,0,0);
 
-lowWoodCover(0,7.2,2.4,.55,.52,0);
-lowWoodCover(-8.5,-10.5,2.6,.55,.55,0);
-lowWoodCover(13.5,1.5,.55,2.4,.52,0);
+const sideDeckTop=0.96;
+for(const side of [-1,1]){
+ const dx=side*11.5;
+ box(dx,sideDeckTop/2,0,5.2,sideDeckTop,6.4,mat.timber,true,true,'platform',true,true);
+ lowWoodCover(dx-side*2.35,0,.36,5.8,.46,0,sideDeckTop);
+ for(let st=0;st<4;st++){
+  const sh=(st+1)*(sideDeckTop/4);
+  const sz=4.85-st*.52;
+  box(dx,sh/2,sz,1.8,sh,.54,mat.wood,true,true,'step',true,true);
+ }
+ buildLadder(dx,-3.28,sideDeckTop,.64,-1);
+}
 
-tireStack(-6.5,-1.2,3);
-tireStack(1.8,-2.2,2);
-tireStack(14.2,-10.5,3);
-tireStack(-15.5,10.5,2);
+for(const side of [-1,1]){
+ woodBarricade(side*5.2,7.2,3.2,1.25,side*.22);
+ lowWoodCover(side*14.5,8.5,2.4,.55,.52,0,0);
+ tireStack(side*8.8,10.5,2);
 
-// 木箱スタック（小物・遮蔽アクセント）
-box(-16.8,.34,-11.8,.92,.68,.76,mat.wood,false,true,'auto',true,true);
-box(-16.8,.88,-11.8,.62,.40,.58,mat.timber,false,true,'auto',true,true);
-box(16.5,.32,11.8,.88,.64,.72,mat.wood,false,true,'auto',true,true);
+ woodBarricade(side*5.2,-7.2,3.2,1.25,-side*.22);
+ lowWoodCover(side*14.5,-8.5,2.4,.55,.52,0,0);
+ tireStack(side*8.8,-10.5,2);
+}
 
-const player={x:0,z:11.5,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0,climbing:false};
+woodBarricade(-5.5,0,2.4,1.20,Math.PI/2);
+woodBarricade(5.5,0,2.4,1.20,Math.PI/2);
+
+const player={x:0,z:11.8,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0,climbing:false};
 function getPlayerHeight(){
  if(player.posture===1)return 1.15;
  if(player.posture===2)return .58;
@@ -580,7 +584,7 @@ let fireMode='A';
 
 const MAG_SIZE=17,FIRE_INTERVAL=.20,ADS_TARGET_FOV=68,ADS_READY_FOV=70,RELOAD_TIME=2.25,JUMP_VELOCITY=6.4;
 let ammo=17,reserveAmmo=51,reloading=false,reloadTimer=0,lastShotTime=-10;
-let playerHP=100,kills=0,gameStarted=false,dead=false;
+let playerHP=100,kills=0,matchTime=0,gameStarted=false,dead=false;
 const status=document.getElementById('status'),hpBar=document.getElementById('hpBar');
 const damageFlash=document.getElementById('damageFlash'),vignette=document.getElementById('vignette');
 const crosshairEl=document.getElementById('crosshair');
@@ -945,8 +949,8 @@ function updateCamera(){
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-const botWaypoints=[[-12,-11],[0,-7],[7,-5],[14,1],[10,11],[0,12],[-12,9],[-15,0]];
-const botInitialSpawns=[[-10,-10],[8,-5.5],[12,10]];
+const botWaypoints=[[-11.5,-10],[0,-8],[11.5,-10],[14,0],[11.5,10],[0,8],[-11.5,10],[-14,0]];
+const botInitialSpawns=[[-11.5,-10],[11.5,-10],[0,-11]];
 const flankSides=[-1,1,0];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 function createBot(x,z,index){
@@ -1102,6 +1106,66 @@ function chooseCover(b){
  }
  return best;
 }
+
+const titleScreen=document.getElementById('titleScreen');
+const loadingScreen=document.getElementById('loadingScreen');
+const homeScreen=document.getElementById('homeScreen');
+const resultScreen=document.getElementById('resultScreen');
+const hudEl=document.getElementById('hud');
+const loadBar=document.getElementById('loadBar');
+const loadPercent=document.getElementById('loadPercent');
+const loadStageText=document.getElementById('loadStageText');
+
+function showScreen(target){
+ titleScreen.style.display='none';
+ loadingScreen.style.display='none';
+ homeScreen.style.display='none';
+ resultScreen.style.display='none';
+ hudEl.style.display='none';
+ if(target==='title')titleScreen.style.display='flex';
+ else if(target==='loading')loadingScreen.style.display='flex';
+ else if(target==='home')homeScreen.style.display='flex';
+ else if(target==='result')resultScreen.style.display='flex';
+ else if(target==='hud')hudEl.style.display='block';
+}
+
+function runLoadingThen(nextScreen,onComplete=()=>{}){
+ showScreen('loading');
+ loadBar.style.width='0%';
+ loadPercent.textContent='0%';
+ const stages=[
+  [22,'コンクリート床・ハザードライン展開中'],
+  [54,'木製バリケード・対称カバー配置中'],
+  [82,'左右デッキ・階段・ハシゴ同期中'],
+  [100,'準備完了']
+ ];
+ let idx=0;
+ const iv=setInterval(()=>{
+  if(idx<stages.length){
+   const [pct,msg]=stages[idx++];
+   loadBar.style.width=pct+'%';
+   loadPercent.textContent=pct+'%';
+   loadStageText.textContent=msg;
+  }else{
+   clearInterval(iv);
+   setTimeout(()=>{
+    onComplete();
+    showScreen(nextScreen);
+   },140);
+  }
+ },110);
+}
+
+function openResultScreen(){
+ dead=true;gameStarted=false;fireHeld=false;aiming=false;
+ const mins=Math.floor(matchTime/60),secs=Math.floor(matchTime%60);
+ document.getElementById('resKills').textContent=String(kills);
+ document.getElementById('resTime').textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+ document.getElementById('resultTitle').textContent=playerHP<=0?'GAME OVER':'MATCH COMPLETE';
+ document.getElementById('resultTag').textContent=playerHP<=0?'K.I.A.':'MISSION CLEAR';
+ showScreen('result');
+}
+
 function damageBot(bot,amount){
  if(!bot.alive)return;
  bot.hp-=amount;bot.hpFill.scale.x=Math.max(0,bot.hp/100);
@@ -1119,7 +1183,7 @@ function resetBotAI(b){
  b.coverHold=0;b.flankTarget=null;b.flankTimer=0;b.patrolWait=0;
 }
 function respawnBot(bot){
- const spots=[[-10,-10],[8,-5.5],[12,10],[-13,6],[1,-12]];
+ const spots=[[-11.5,-10],[11.5,-10],[0,-11],[-13,5],[13,5]];
  const p=spots[(bot.index+Math.floor(Math.random()*spots.length))%spots.length];
  bot.group.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;bot.group.visible=true;
  bot.hpFill.scale.x=1;bot.hpFill.position.x=0;bot.attack=1;
@@ -1131,9 +1195,7 @@ function hurtPlayer(amount){
  damageFlash.style.opacity='1';
  setTimeout(()=>{damageFlash.style.opacity='0';},110);
  if(playerHP<=0){
-  dead=true;fireHeld=false;aiming=false;
-  document.getElementById('gameOver').style.display='flex';
-  document.getElementById('finalStats').textContent=`KILLS: ${kills}`;
+  openResultScreen();
  }
 }
 function faceBotPlayer(g,dx,dz){g.rotation.y=Math.atan2(-dx,-dz)}
@@ -1274,14 +1336,14 @@ const homeSensInput=document.getElementById('homeSens');
 const homeSensVal=document.getElementById('homeSensVal');
 let sensitivity=50;
 try{
- const v=Number(localStorage.getItem('raze-test31-sensitivity')||localStorage.getItem('raze-test30-sensitivity'));
+ const v=Number(localStorage.getItem('raze-test32-sensitivity')||localStorage.getItem('raze-test31-sensitivity'));
  if(v>=10&&v<=100)sensitivity=v;
 }catch(e){}
 function applySensitivity(val){
  sensitivity=THREE.MathUtils.clamp(Number(val)||50,10,100);
  sensitivityInput.value=sensitivity;sensitivityValue.textContent=sensitivity;
  homeSensInput.value=sensitivity;homeSensVal.textContent=sensitivity;
- try{localStorage.setItem('raze-test31-sensitivity',sensitivity)}catch(e){}
+ try{localStorage.setItem('raze-test32-sensitivity',sensitivity)}catch(e){}
 }
 applySensitivity(sensitivity);
 sensitivityInput.addEventListener('input',()=>applySensitivity(sensitivityInput.value));
@@ -1430,12 +1492,12 @@ function saveLayout(){
   const top=THREE.MathUtils.clamp(Math.round(r.top),0,Math.max(0,innerHeight-Math.round(r.height)));
   out[el.id]={left,top,width:Math.round(r.width),height:Math.round(r.height)};
  }
- try{localStorage.setItem('raze-test31-layout',JSON.stringify(out))}catch(e){}
+ try{localStorage.setItem('raze-test32-layout',JSON.stringify(out))}catch(e){}
 }
 
 function restoreLayout(){
  try{
-  const raw=localStorage.getItem('raze-test31-layout')||localStorage.getItem('raze-test30-layout');
+  const raw=localStorage.getItem('raze-test32-layout')||localStorage.getItem('raze-test31-layout');
   if(raw){
    const saved=JSON.parse(raw);
    for(const el of movableElements){
@@ -1489,8 +1551,8 @@ document.getElementById('saveLayout').onclick=()=>{
 };
 document.getElementById('resetLayout').onclick=()=>{
  try{
+  localStorage.removeItem('raze-test32-layout');
   localStorage.removeItem('raze-test31-layout');
-  localStorage.removeItem('raze-test30-layout');
  }catch(e){}
  for(const el of movableElements){
   el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';
@@ -1505,16 +1567,22 @@ document.getElementById('settingsBtn').addEventListener('click',()=>{
 document.getElementById('closeSettings').addEventListener('click',()=>{
  if(layoutEditing)setLayoutEditing(false);panel.style.display='none';
 });
+document.getElementById('toHomeFromPause').addEventListener('click',()=>{
+ if(layoutEditing)setLayoutEditing(false);
+ panel.style.display='none';
+ gameStarted=false;fireHeld=false;aiming=false;
+ showScreen('home');
+});
 function setMode(m){
  fireMode=m;
  document.getElementById('modeA').classList.toggle('selected',m==='A');
  document.getElementById('modeB').classList.toggle('selected',m==='B');
  document.getElementById('homeModeA').classList.toggle('selected',m==='A');
  document.getElementById('homeModeB').classList.toggle('selected',m==='B');
- try{localStorage.setItem('raze-test31-fire-mode',m)}catch(e){}
+ try{localStorage.setItem('raze-test32-fire-mode',m)}catch(e){}
 }
 try{
- const m=localStorage.getItem('raze-test31-fire-mode')||localStorage.getItem('raze-test30-fire-mode');
+ const m=localStorage.getItem('raze-test32-fire-mode')||localStorage.getItem('raze-test31-fire-mode');
  if(m==='A'||m==='B')fireMode=m;
 }catch(e){}
 document.getElementById('modeA').onclick=()=>setMode('A');
@@ -1598,6 +1666,7 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  if(!gameStarted){renderer.render(scene,camera);return}
+ matchTime+=dt;
  if(!dead){
   const strength=Math.min(1,Math.hypot(joy.x,joy.y));
   sprinting=strength>.78&&player.posture===0&&player.grounded;
@@ -1742,10 +1811,10 @@ function animate(){
 }
 animate();
 
-function resetGame(){
- player.x=0;player.z=11.5;player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;
+function resetMatchState(){
+ player.x=0;player.z=11.8;player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;
  player.floorY=0;player.grounded=true;player.posture=0;player.climbing=false;airSpeedBoost=0;
- playerHP=100;kills=0;ammo=17;reserveAmmo=51;reloading=false;reloadTimer=0;reloadProgress=0;
+ playerHP=100;kills=0;matchTime=0;ammo=17;reserveAmmo=51;reloading=false;reloadTimer=0;reloadProgress=0;
  magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);freshMagazine.visible=false;
  droppedMag.visible=false;droppedMagActive=false;weapon.rotation.set(0,0,0);
  dead=false;fireHeld=false;aiming=false;firePointer=null;slideTime=0;slideCooldown=0;slideSpeed=0;jumpQueued=false;
@@ -1753,7 +1822,7 @@ function resetGame(){
  joy.x=0;joy.y=0;joy.pointer=null;joyKnob.style.transform='translate(0,0)';
  camera.fov=82;weapon.position.copy(normalPosition);weapon.rotation.set(0,0,0);
  bots.forEach((b,idx)=>{
-  const sp=botInitialSpawns[idx]||[-10,-10];
+  const sp=botInitialSpawns[idx]||[-11.5,-10];
   b.group.position.set(sp[0],0,sp[1]);b.group.rotation.set(0,0,0);
   b.alive=true;b.hp=100;b.group.visible=true;b.respawn=0;b.attack=1+Math.random();
   b.waypoint=(idx*2)%botWaypoints.length;
@@ -1762,13 +1831,31 @@ function resetGame(){
   b.legL.lower.rotation.set(0,0,0);b.legR.lower.rotation.set(0,0,0);
   b.torso.position.y=1.08;b.torso.rotation.set(0,0,0);
  });
- document.getElementById('gameOver').style.display='none';
+ updateCamera();
  updateHUD();drawMinimap();
 }
-document.getElementById('startBtn').addEventListener('click',()=>{
- gameStarted=true;document.getElementById('start').style.display='none';
+
+document.getElementById('goHomeBtn').addEventListener('click',()=>{
+ runLoadingThen('home');
 });
-document.getElementById('restartBtn').addEventListener('click',resetGame);
+document.getElementById('backTitleBtn').addEventListener('click',()=>{
+ showScreen('title');
+});
+document.getElementById('deployBtn').addEventListener('click',()=>{
+ runLoadingThen('hud',()=>{
+  resetMatchState();
+  gameStarted=true;
+ });
+});
+document.getElementById('retryBtn').addEventListener('click',()=>{
+ runLoadingThen('hud',()=>{
+  resetMatchState();
+  gameStarted=true;
+ });
+});
+document.getElementById('resultHomeBtn').addEventListener('click',()=>{
+ showScreen('home');
+});
 
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
