@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RAZE 3D TEST30</title>
+<title>RAZE 3D KILLHOUSE</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;touch-action:none;font-family:Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -44,13 +44,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;tou
 <body>
 <div id="game"></div>
 <div id="hud">
- <div id="title">RAZE / 3D TEST 30</div>
+ <div id="title">RAZE / KILLHOUSE 3D</div>
  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 3</div>
  <div class="hpWrap">PLAYER HP<div class="hpBack"><div id="hpBar"></div></div></div>
  <div id="minimap"><canvas id="minimapCanvas" width="250" height="250"></canvas></div>
  <div id="crosshair"></div><div id="look"></div>
  <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
- <div id="hint">左：移動・ダッシュ / 右：視点 / 赤丸：階段高台 / 緑枠：屋根付き建物</div>
+ <div id="hint">左：移動・ダッシュ / 右：視点 / FIRE長押し：ADS連射</div>
  <div class="btn movable" id="crouch">CROUCH</div>
  <div class="btn movable" id="jump">JUMP</div>
  <div class="btn movable" id="reload">RELOAD</div>
@@ -72,8 +72,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;tou
  </div>
 </div>
 <div id="start" class="overlay"><div>
- <h1>RAZE 3D</h1><p>TEST 30 : TACTICAL COMPOUND & HEAVY LIGHTING</p>
- <p>赤い高台は階段で登れ、緑枠の建物は屋根の下へ入れます。</p>
+ <h1>RAZE 3D</h1><p>KILLHOUSE TRAINING ARENA</p>
+ <p>格納庫の遮蔽物と高レーンを活かして敵を制圧せよ。</p>
  <button id="startBtn">START</button>
 </div></div>
 <div id="gameOver" class="overlay"><div>
@@ -86,8 +86,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x3c444d);
-scene.fog=new THREE.FogExp2(0x3c444d,0.022);
+scene.background=new THREE.Color(0x2f363e);
+scene.fog=new THREE.FogExp2(0x2f363e,0.02);
 
 const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,120);
 camera.rotation.order='YXZ';
@@ -98,39 +98,37 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.08;
+renderer.toneMappingExposure=1.1;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-/* 重厚な光と影 */
-const hemiLight=new THREE.HemisphereLight(0x9cb0c4,0x252320,1.25);
-scene.add(hemiLight);
-
-const sun=new THREE.DirectionalLight(0xffe4bc,2.35);
-sun.position.set(-14,22,12);
+/* 格納庫ライティング＆影 */
+scene.add(new THREE.HemisphereLight(0xa8bdd0,0x22201d,1.35));
+const sun=new THREE.DirectionalLight(0xffe6c2,2.45);
+sun.position.set(-12,24,10);
 sun.castShadow=true;
 sun.shadow.mapSize.width=1024;
 sun.shadow.mapSize.height=1024;
 sun.shadow.camera.near=2;
-sun.shadow.camera.far=65;
+sun.shadow.camera.far=68;
 sun.shadow.camera.left=-24;
 sun.shadow.camera.right=24;
 sun.shadow.camera.top=22;
 sun.shadow.camera.bottom=-22;
-sun.shadow.bias=-0.0006;
+sun.shadow.bias=-0.0005;
 scene.add(sun);
 
-const rimLight=new THREE.DirectionalLight(0x6b8fb8,0.75);
-rimLight.position.set(16,12,-14);
-scene.add(rimLight);
+const fillLight=new THREE.DirectionalLight(0x7497bd,0.8);
+fillLight.position.set(15,10,-12);
+scene.add(fillLight);
 
-/* テクスチャ＆バンプマップ生成 */
-function makeGrittyTex(baseHex,lineHex,grainHex,tile=128){
+/* テクスチャ生成 */
+function makeGridTex(baseHex,lineHex,grainHex,tile=128){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
  g.fillStyle=baseHex;g.fillRect(0,0,tile,tile);
- for(let i=0;i<700;i++){
+ for(let i=0;i<650;i++){
   g.fillStyle=i%2?grainHex:'rgba(255,255,255,0.045)';
   g.fillRect(Math.random()*tile,Math.random()*tile,2,2);
  }
@@ -145,12 +143,12 @@ function makeBumpTex(tile=128){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
  g.fillStyle='#808080';g.fillRect(0,0,tile,tile);
- for(let i=0;i<900;i++){
-  const v=90+Math.floor(Math.random()*75);
+ for(let i=0;i<850;i++){
+  const v=92+Math.floor(Math.random()*72);
   g.fillStyle=`rgb(${v},${v},${v})`;
   g.fillRect(Math.random()*tile,Math.random()*tile,2,2);
  }
- g.strokeStyle='#484848';g.lineWidth=3;
+ g.strokeStyle='#444444';g.lineWidth=3;
  g.strokeRect(1,1,tile-2,tile-2);
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;
@@ -164,7 +162,7 @@ function makeCorrugatedTex(baseHex,darkHex,lightHex){
   g.fillStyle=darkHex;g.fillRect(x,0,3,128);
   g.fillStyle=lightHex;g.fillRect(x+3,0,2,128);
  }
- g.fillStyle='rgba(0,0,0,0.28)';g.fillRect(0,0,128,8);g.fillRect(0,120,128,8);
+ g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(0,0,128,7);g.fillRect(0,121,128,7);
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
  return t;
@@ -172,10 +170,10 @@ function makeCorrugatedTex(baseHex,darkHex,lightHex){
 function makeWoodTex(){
  const c=document.createElement('canvas');c.width=128;c.height=128;
  const g=c.getContext('2d');
- g.fillStyle='#6f5132';g.fillRect(0,0,128,128);
+ g.fillStyle='#795836';g.fillRect(0,0,128,128);
  for(let y=0;y<128;y+=16){
-  g.fillStyle=y%32===0?'#65482b':'#785838';g.fillRect(0,y,128,15);
-  g.fillStyle='#3b2815';g.fillRect(0,y+15,128,2);
+  g.fillStyle=y%32===0?'#6e4f2f':'#83603c';g.fillRect(0,y,128,15);
+  g.fillStyle='#422c16';g.fillRect(0,y+15,128,2);
  }
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
@@ -183,30 +181,28 @@ function makeWoodTex(){
 }
 
 const bumpTex=makeBumpTex();bumpTex.repeat.set(18,14);
-const floorTex=makeGrittyTex('#4e5256','rgba(18,22,26,0.48)','rgba(10,12,14,0.16)');
+const floorTex=makeGridTex('#575b5f','rgba(20,24,28,0.45)','rgba(12,14,16,0.14)');
 floorTex.repeat.set(18,14);
-const wallTex=makeGrittyTex('#6c7177','rgba(22,25,28,0.42)','rgba(15,17,20,0.12)');
-wallTex.repeat.set(6,2);
-const compoundWallTex=makeGrittyTex('#5c636a','rgba(20,24,28,0.45)','rgba(10,12,15,0.14)');
-compoundWallTex.repeat.set(4,2);
-const blueBlockTex=makeCorrugatedTex('#234c68','rgba(9,20,30,0.45)','rgba(125,180,215,0.20)');
-blueBlockTex.repeat.set(2,1);
-const platformTex=makeGrittyTex('#355d78','rgba(12,24,34,0.5)','rgba(150,205,235,0.22)');
-platformTex.repeat.set(3,3);
-const stepTex=makeWoodTex();stepTex.repeat.set(2,1);
-const roofTex=makeGrittyTex('#394047','rgba(14,17,20,0.55)','rgba(180,200,215,0.12)');
-roofTex.repeat.set(4,3);
+const wallTex=makeGridTex('#6a7078','rgba(22,26,30,0.42)','rgba(15,17,20,0.12)');
+wallTex.repeat.set(8,2);
+const blueContainerTex=makeCorrugatedTex('#29526b','rgba(10,22,32,0.42)','rgba(130,185,220,0.18)');
+blueContainerTex.repeat.set(3,1);
+const rustContainerTex=makeCorrugatedTex('#7c4638','rgba(34,15,10,0.42)','rgba(220,155,135,0.18)');
+rustContainerTex.repeat.set(3,1);
+const tanWallTex=makeGridTex('#8c7c5b','rgba(35,30,20,0.38)','rgba(20,18,14,0.12)');
+tanWallTex.repeat.set(4,2);
+const woodTex=makeWoodTex();woodTex.repeat.set(2,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorTex,bumpMap:bumpTex,bumpScale:0.03,roughness:.9,metalness:.12}),
- wall:new THREE.MeshStandardMaterial({map:wallTex,bumpMap:bumpTex,bumpScale:0.025,roughness:.85,metalness:.18}),
- compoundWall:new THREE.MeshStandardMaterial({map:compoundWallTex,bumpMap:bumpTex,bumpScale:0.03,roughness:.82,metalness:.25}),
+ floor:new THREE.MeshStandardMaterial({map:floorTex,bumpMap:bumpTex,bumpScale:0.03,roughness:.88,metalness:.14}),
+ wall:new THREE.MeshStandardMaterial({map:wallTex,bumpMap:bumpTex,bumpScale:0.025,roughness:.84,metalness:.22}),
  dark:new THREE.MeshStandardMaterial({color:0x1f2429,roughness:.62,metalness:.48}),
- blue:new THREE.MeshStandardMaterial({map:blueBlockTex,roughness:.52,metalness:.5}),
- platform:new THREE.MeshStandardMaterial({map:platformTex,roughness:.55,metalness:.45}),
- step:new THREE.MeshStandardMaterial({map:stepTex,roughness:.82,metalness:.12}),
- roof:new THREE.MeshStandardMaterial({map:roofTex,roughness:.75,metalness:.38}),
- metal:new THREE.MeshStandardMaterial({color:0x4b535a,metalness:.72,roughness:.32}),
+ blue:new THREE.MeshStandardMaterial({map:blueContainerTex,roughness:.54,metalness:.48}),
+ rust:new THREE.MeshStandardMaterial({map:rustContainerTex,roughness:.58,metalness:.45}),
+ tanWall:new THREE.MeshStandardMaterial({map:tanWallTex,roughness:.82,metalness:.15}),
+ wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.84}),
+ sand:new THREE.MeshStandardMaterial({color:0x978563,roughness:.94}),
+ metal:new THREE.MeshStandardMaterial({color:0x525a61,metalness:.68,roughness:.34}),
  skin:new THREE.MeshStandardMaterial({color:0xb8815f,roughness:.72}),
  glove:new THREE.MeshStandardMaterial({color:0x181c20,roughness:.85,metalness:.12}),
  black:new THREE.MeshStandardMaterial({color:0x14171a,metalness:.55,roughness:.38}),
@@ -216,17 +212,25 @@ const mat={
  visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x883200})
 };
 
-const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=4.6,radius=.28;
+const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=4.4,radius=.28;
 
-/* 床 */
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(44,34),mat.floor);
+/* 格納庫フロア */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(42,32),mat.floor);
 floor.rotation.x=-Math.PI/2;
 floor.receiveShadow=true;
 scene.add(floor);
 
-const colliders=[],worldTargets=[],mapZones=[];
+/* 格納庫床のライン＆鉄骨柱（Killhouse雰囲気） */
+for(const lx of [-6,0,6]){
+ const strip=new THREE.Mesh(new THREE.PlaneGeometry(0.32,30),mat.dark);
+ strip.rotation.x=-Math.PI/2;
+ strip.position.set(lx,0.004,0);
+ strip.receiveShadow=true;
+ scene.add(strip);
+}
 
-function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castShadow=true,receiveShadow=true,mapKind='block'){
+const colliders=[],worldTargets=[];
+function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castShadow=true,receiveShadow=true){
  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
  m.position.set(x,y,z);
  m.castShadow=castShadow;
@@ -235,116 +239,90 @@ function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castS
  if(solid){
   const bottom=y-sy/2,top=y+sy/2;
   const t=type==='auto'?((sy<=1.25&&bottom<=.05)?'platform':'wall'):type;
-  colliders.push({x,z,hx:sx/2,hz:sz/2,bottom,top,type:t,mapKind});
+  colliders.push({x,z,hx:sx/2,hz:sz/2,bottom,top,type:t});
  }
  if(shootable)worldTargets.push(m);
  return m;
 }
-
 function wall(x,z,sx,sz,material=mat.wall,h=3.2){
- box(x,h/2,z,sx,h,sz,material,true,true,'wall',true,true,'wall');
+ box(x,h/2,z,sx,h,sz,material,true,true,'wall',true,true);
  const alongX=sx>=sz;
- box(x,.12,z,alongX?sx:sx+.06,.24,alongX?sz+.06:sz,mat.dark,false,true,'wall',false,true,'wall');
+ box(x,.13,z,alongX?sx:sx+.06,.26,alongX?sz+.06:sz,mat.dark,false,true,'wall',false,true);
 }
 
-/* 外周壁（-20～20, -15～15） */
-wall(0,-15,40.5,.5,mat.compoundWall,3.3);
-wall(0,15,40.5,.5,mat.compoundWall,3.3);
-wall(-20,0,.5,30.5,mat.compoundWall,3.3);
-wall(20,0,.5,30.5,mat.compoundWall,3.3);
+/* 格納庫外周壁（x: -20..20, z: -15..15） */
+wall(0,-15,40.5,.5,mat.wall,3.4);
+wall(0,15,40.5,.5,mat.wall,3.4);
+wall(-20,0,.5,30.5,mat.wall,3.4);
+wall(20,0,.5,30.5,mat.wall,3.4);
 
-/* 緑で囲った北側エリア（屋根付き室内エリア：x=-6..5, z=-15..-6） */
-// 北側屋根（高い天井にして中で自由に動けるようにする）
-const greenRoof=box(-0.5,3.75,-10.5,11.6,0.28,9.2,mat.roof,false,true,'roof',true,true,'roof');
-// 屋根を支える柱＆梁
-box(-6.0,1.85,-14.6,0.35,3.7,0.35,mat.dark,false,true);
-box(5.0,1.85,-14.6,0.35,3.7,0.35,mat.dark,false,true);
-box(-6.0,1.85,-6.2,0.35,3.7,0.35,mat.dark,false,true);
-box(5.0,1.85,-6.2,0.35,3.7,0.35,mat.dark,false,true);
-// 室内照明
-for(const lz of [-13,-8.5]){
- const l=new THREE.PointLight(0xffe5b8,1.1,11);
- l.position.set(-0.5,3.35,lz);
- scene.add(l);
+/* 鉄骨支柱＆格納庫ライト */
+for(let x=-16;x<=16;x+=8){
+ box(x,1.7,-14.65,.34,3.3,.24,mat.dark,false,true);
+ box(x,1.7,14.65,.34,3.3,.24,mat.dark,false,true);
 }
-// 緑枠内の壁・遮蔽物（出入りできるよう開口部を確保）
-wall(-1.2,-14.3,9.6,0.35,mat.compoundWall,2.9); // 北奥壁
-wall(-6.0,-10.6,0.35,5.2,mat.compoundWall,2.9); // 西側壁（南側に通路あり）
-wall(5.0,-10.6,0.35,5.2,mat.compoundWall,2.9);  // 東側壁
-wall(-1.5,-6.3,6.4,0.35,mat.compoundWall,2.6);  // 南側壁（東側に広い出入口）
-// 緑枠内の内部遮蔽物
-box(-0.5,0.6,-11.2,1.2,1.2,1.2,mat.blue,true,true,'wall',true,true,'block');
-box(2.2,0.55,-13.0,1.4,1.1,0.7,mat.blue,true,true,'wall',true,true,'block');
-const angledCover=box(-3.1,0.55,-12.6,0.8,1.1,1.6,mat.blue,true,true,'wall',true,true,'block');
-angledCover.rotation.y=0.35;
+for(let z=-12;z<=12;z+=6){
+ box(-19.65,1.7,z,.24,3.3,.34,mat.dark,false,true);
+ box(19.65,1.7,z,.24,3.3,.34,mat.dark,false,true);
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,.24),new THREE.MeshBasicMaterial({color:0xfff1d4}));
+ lamp.position.set(0,3.25,z);scene.add(lamp);
+ const l=new THREE.PointLight(0xffedcc,0.95,11);
+ l.position.set(0,3.05,z);scene.add(l);
+}
 
-/* 赤で囲った西側高台＆東側高台（階段で登れるように設置） */
-function buildElevatedDeckWithStairs(cx,cz,w,d,topY,stairSide){
- // 高台本体
- box(cx,topY/2,cz,w,topY,d,mat.platform,true,true,'platform',true,true,'deck');
- // 縁のトリム
- box(cx,topY+0.04,cz-d/2+0.06,w,0.08,0.12,mat.dark,false,true);
- box(cx,topY+0.04,cz+d/2-0.06,w,0.08,0.12,mat.dark,false,true);
- // 階段（4段でtopYまでスムーズに登れるように設定）
- const steps=4;
- const stepDepth=0.55;
- const stepHeight=topY/steps;
- const dir=stairSide==='east'?1:-1;
- for(let i=0;i<steps;i++){
-  const h=stepHeight*(i+1);
-  const sx=cx+dir*(w/2+stepDepth*(steps-i)-stepDepth/2);
-  box(sx,h/2,cz,stepDepth,h,d*0.65,mat.step,true,true,'step',true,true,'step');
+/* Killhouse風マップ配置（中央タワー・コンテナ・右のシュートハウス・低壁＆クレート） */
+// 中央の鉄骨タワー/センター遮蔽物
+box(0,0.65,0,2.4,1.3,2.4,mat.metal,true,true,'wall',true,true);
+box(0,2.2,0,2.0,0.22,2.0,mat.dark,false,true,'wall',true,true);
+for(const cx of [-0.88,0.88]){
+ for(const cz of [-0.88,0.88]){
+  box(cx,1.7,cz,0.16,2.4,0.16,mat.dark,false,true);
  }
- mapZones.push({x:cx,z:cz,w,d,color:'rgba(255,95,85,0.32)'});
 }
-// 赤丸（左・西側高台）：東側から階段で登れる
-buildElevatedDeckWithStairs(-13.2,-1.2,4.4,4.8,1.0,'east');
-// 赤丸（右・東側高台）：西側から階段で登れる
-buildElevatedDeckWithStairs(12.8,-2.6,4.8,4.8,1.0,'west');
 
-/* 画像レイアウトに合わせたフィールドの壁・ブロック配置 */
-// 北西・北東・南西・南東の壁＆T字/L字ウォール
-wall(-15.5,-11.5,0.32,4.2,mat.compoundWall,2.7);
-wall(-10.5,-11.8,3.6,0.32,mat.compoundWall,2.7);
-wall(-10.5,-13.4,0.32,3.2,mat.compoundWall,2.7);
+// 左側（西）のコンテナ＆木製クレート・低壁
+function container(x,z,sx,sz,material,rotY=0){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ g.rotation.y=rotY;
+ scene.add(g);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(sx,2.4,sz),material);
+ body.position.y=1.2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ worldTargets.push(body);
+ const topTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.06,.08,sz+.06),mat.dark);
+ topTrim.position.y=2.42;g.add(topTrim);
+ const botTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.06,.12,sz+.06),mat.dark);
+ botTrim.position.y=0.06;g.add(botTrim);
+ // 回転対応のためOBB/矩形コライダー登録（近似AABB）
+ const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
+ const hx=(sx*cos+sz*sin)/2,hz=(sx*sin+sz*cos)/2;
+ colliders.push({x,z,hx,hz,bottom:0,top:2.4,type:'wall'});
+}
+container(-9.5,-5.5,6.8,2.4,mat.rust,0.18);
+container(-8.2,1.2,6.4,2.4,mat.blue,-0.22);
 
-wall(10.2,-11.2,0.32,4.0,mat.compoundWall,2.7);
-wall(16.8,-12.5,4.2,0.4,mat.blue,2.2);
+// 左手前の木製パレット＆低ウォール
+box(-14.5,0.45,5.5,2.2,0.9,1.8,mat.wood,true,true,'platform',true,true);
+box(-14.5,0.22,3.9,2.2,0.44,0.9,mat.wood,true,true,'step',true,true);
+wall(-12.5,9.5,4.6,0.32,mat.wall,1.15);
 
-// 西側通路の壁
-wall(-19.2,-4.5,0.45,5.6,mat.blue,2.3);
-wall(-19.2,4.5,0.45,5.2,mat.blue,2.3);
-wall(-16.2,11.8,0.32,3.4,mat.compoundWall,2.6);
-wall(-16.2,10.2,1.4,0.32,mat.compoundWall,2.6);
+// 右側（東）のキルハウス・シュートハウス構造（黄土色壁・複数レーン）
+wall(10.5,-6.5,0.32,5.6,mat.tanWall,2.5);
+wall(15.5,-6.5,0.32,5.6,mat.tanWall,2.5);
+wall(12.2,-9.2,3.4,0.32,mat.tanWall,2.5);
+wall(13.8,-3.8,3.4,0.32,mat.tanWall,2.5);
+box(13.0,0.5,-6.5,1.4,1.0,1.1,mat.wood,true,true,'wall',true,true);
 
-// 中央付近のブロック群（画像中央＆斜め配置の遮蔽物）
-box(0.4,-0.1+0.55,1.2,3.4,1.1,2.2,mat.blue,true,true,'wall',true,true,'block');
-const diag1=box(-3.6,0.55,5.2,1.6,1.1,2.6,mat.blue,true,true,'wall',true,true,'block');
-diag1.rotation.y=-0.65;
-const diag2=box(3.2,0.55,6.8,1.8,1.1,3.6,mat.blue,true,true,'wall',true,true,'block');
-diag2.rotation.y=0.72;
-const diagTop=box(2.4,0.55,-3.6,1.2,1.1,2.2,mat.blue,true,true,'wall',true,true,'block');
-diagTop.rotation.y=-0.58;
+// 右手前の低遮蔽物＆木箱群
+box(11.5,0.55,6.2,3.2,1.1,1.3,mat.wood,true,true,'wall',true,true);
+wall(15.5,8.5,0.32,4.4,mat.wall,1.2);
 
-// 中央西〜南側のT字・L字壁
-wall(-7.6,-3.2,0.32,3.8,mat.compoundWall,2.5);
-wall(-7.8,6.6,0.32,4.0,mat.compoundWall,2.5);
-wall(-6.2,11.4,3.6,0.32,mat.compoundWall,2.5);
-wall(-6.2,13.1,0.32,3.4,mat.compoundWall,2.5);
-
-// 中央東〜南東のブロック＆壁
-box(8.4,0.65,-5.4,1.3,1.3,3.2,mat.blue,true,true,'wall',true,true,'block');
-box(17.8,0.75,-1.5,1.6,1.5,8.2,mat.blue,true,true,'wall',true,true,'block');
-wall(7.6,2.8,0.32,2.8,mat.compoundWall,2.5);
-wall(8.8,1.4,1.6,0.32,mat.compoundWall,2.5);
-box(7.8,0.6,9.6,1.3,1.2,2.4,mat.blue,true,true,'wall',true,true,'block');
-
-// 南側エリアのブロック群
-box(-2.6,0.65,11.6,1.5,1.3,3.4,mat.blue,true,true,'wall',true,true,'block');
-wall(10.6,10.8,0.32,4.4,mat.compoundWall,2.5);
-wall(13.2,13.6,6.2,0.32,mat.compoundWall,2.5);
-box(11.6,0.45,12.6,1.3,0.9,1.3,mat.metal,true,true,'wall',true,true,'block');
-box(16.8,0.45,12.6,1.6,0.9,1.1,mat.metal,true,true,'wall',true,true,'block');
+// 前後中央レーンのバリケード＆サンドバッグ
+box(-3.5,0.55,-7.5,3.2,1.1,0.35,mat.wood,true,true,'wall',true,true);
+box(4.2,0.55,7.2,3.4,1.1,0.35,mat.wood,true,true,'wall',true,true);
+for(let i=0;i<3;i++){
+ const sb=box(-1.5+i*1.05,0.18,11.2,1.0,0.36,0.55,mat.sand,true,true,'platform',true,true);
+}
 
 /* プレイヤー状態 */
 const player={x:0,z:13.2,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0};
@@ -563,7 +541,6 @@ function shoot(){
  if(!fireHeld||!aiming||reloading||ammo<=0||camera.fov>ADS_READY_FOV)return;
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
  lastShotTime=now;ammo--;updateHUD();
- /* 銃の反動を少しだけ抑えた調整 */
  recoil=Math.min(.22,recoil+.13);
  aimKick=Math.min(.065,aimKick+.02);
  slideTimer=.11;flash.visible=true;muzzleLight.intensity=5.5;flashTime=.045;ejectCasing();
@@ -583,7 +560,7 @@ function shoot(){
  if(ammo===0&&reserveAmmo>0)startReload();
 }
 
-/* プレイヤー移動・衝突 */
+/* プレイヤー移動・衝突（ジャンプ時の減速を解消） */
 function getFloorHeight(x,z){
  let h=0;
  for(const c of colliders){
@@ -644,6 +621,7 @@ function canMoveTo(x,z){
   if(nf-player.floorY>.52)return false;
   return !blocked(x,z,nf);
  }
+ // 空中では足元の高さではなく現在の高さ(player.floorY+player.jump)で判定し、段差上空でも鈍くならないようにする
  return !blocked(x,z,player.floorY+player.jump);
 }
 function tryMove(x,z){
@@ -654,7 +632,7 @@ function tryMove(x,z){
  return true;
 }
 function movePlayer(dx,dz){
- const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.055)),sx=dx/n,sz=dz/n;
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.065)),sx=dx/n,sz=dz/n;
  for(let i=0;i<n;i++){
   const x=player.x,z=player.z;
   if(tryMove(x+sx,z+sz))continue;
@@ -667,7 +645,7 @@ function updateVertical(dt){
  if(player.grounded){
   const target=getFloorHeight(player.x,player.z),d=target-player.floorY;
   if(Math.abs(d)<=.52){
-   const step=6.5*dt;player.floorY=Math.abs(d)<=step?target:player.floorY+Math.sign(d)*step;
+   const step=7.0*dt;player.floorY=Math.abs(d)<=step?target:player.floorY+Math.sign(d)*step;
   }else if(d<-.52){player.grounded=false;player.jump=0;player.vy=0}
   return;
  }
@@ -690,14 +668,44 @@ function updateCamera(){
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-/* 敵ボット（普通の等身サイズ：BOT_SCALE = 1.0） */
+/* 敵ボット（埋まり防止・普通サイズ BOT_SCALE=1.0） */
 const BOT_SCALE=1.0;
 const botWaypoints=[[-13,-10],[0,-10],[12,-10],[13,2],[11,11],[0,11],[-13,8],[-15,0]];
 const flankSides=[-1,1,0];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 
+function botBlocked(x,z){
+ const r=.42;
+ for(const c of colliders){
+  if(c.type==='step'||c.top<.55)continue;
+  let inside;
+  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<c.radius+r;
+  else{
+   const nx=THREE.MathUtils.clamp(x,c.x-c.hx,c.x+c.hx);
+   const nz=THREE.MathUtils.clamp(z,c.z-c.hz,c.z+c.hz);
+   inside=Math.hypot(x-nx,z-nz)<r;
+  }
+  if(inside)return true;
+ }
+ return false;
+}
+
+function findSafeSpawnPoint(preferredX,preferredZ){
+ if(!botBlocked(preferredX,preferredZ))return {x:preferredX,z:preferredZ};
+ for(let radiusStep=0.5;radiusStep<=6.0;radiusStep+=0.5){
+  for(let i=0;i<16;i++){
+   const a=(i/16)*Math.PI*2;
+   const sx=THREE.MathUtils.clamp(preferredX+Math.cos(a)*radiusStep,-18.5,18.5);
+   const sz=THREE.MathUtils.clamp(preferredZ+Math.sin(a)*radiusStep,-13.5,13.5);
+   if(!botBlocked(sx,sz))return {x:sx,z:sz};
+  }
+ }
+ return {x:0,z:4.5};
+}
+
 function createBot(x,z,index){
- const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(BOT_SCALE);scene.add(group);
+ const safe=findSafeSpawnPoint(x,z);
+ const group=new THREE.Group();group.position.set(safe.x,0,safe.z);group.scale.setScalar(BOT_SCALE);scene.add(group);
  const hitMeshes=[];
  function part(geo,material,px,py,pz,shadow=true){
   const m=new THREE.Mesh(geo,material);
@@ -775,25 +783,10 @@ function createBot(x,z,index){
  for(const m of hitMeshes)m.userData.bot=bot;
  bots.push(bot);return bot;
 }
-createBot(-13,-1.2,0);
-createBot(12.8,-2.6,1);
-createBot(0,-10.5,2);
+createBot(-12,-10,0);
+createBot(12.8,-6.5,1);
+createBot(0,-11,2);
 
-function botBlocked(x,z){
- const r=.38;
- for(const c of colliders){
-  if(c.type==='step'||c.top<.8)continue;
-  let inside;
-  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<c.radius+r;
-  else{
-   const nx=THREE.MathUtils.clamp(x,c.x-c.hx,c.x+c.hx);
-   const nz=THREE.MathUtils.clamp(z,c.z-c.hz,c.z+c.hz);
-   inside=Math.hypot(x-nx,z-nz)<r;
-  }
-  if(inside)return true;
- }
- return false;
-}
 function moveBot(g,dx,dz){
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.055)),sx=dx/n,sz=dz/n;
  for(let i=0;i<n;i++){
@@ -859,9 +852,10 @@ function resetBotAI(b){
  b.coverHold=0;b.flankTarget=null;b.flankTimer=0;b.patrolWait=0;
 }
 function respawnBot(bot){
- const spots=[[-13,-1.2],[12.8,-2.6],[-0.5,-10.5],[-12,9],[11,10]];
- const p=spots[(bot.index+Math.floor(Math.random()*spots.length))%spots.length];
- bot.group.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;bot.group.visible=true;
+ const rawSpots=[[-12,-10],[12.8,-6.5],[0,-11],[-13,8],[11,10]];
+ const raw=rawSpots[(bot.index+Math.floor(Math.random()*rawSpots.length))%rawSpots.length];
+ const p=findSafeSpawnPoint(raw[0],raw[1]);
+ bot.group.position.set(p.x,0,p.z);bot.hp=100;bot.alive=true;bot.group.visible=true;
  bot.hpFill.scale.x=1;bot.hpFill.position.x=0;bot.attack=1+Math.random();
  bot.waypoint=(bot.waypoint+2)%botWaypoints.length;resetBotAI(bot);
 }
@@ -1049,7 +1043,6 @@ function hold(el,down,up=()=>{}){
 hold(document.getElementById('reload'),startReload);
 
 let jumpQueued=false;
-/* スライディング中でもジャンプ可能に */
 hold(document.getElementById('jump'),()=>{
  if(player.posture===3){
   if(canStandAt(player.x,player.z,0))player.posture=0;
@@ -1079,7 +1072,6 @@ crouch.addEventListener('pointerup',()=>{
   const f=-joy.y,side=joy.x,s=Math.sin(player.yaw),c=Math.cos(player.yaw);
   let dx=side*c-f*s,dz=-side*s-f*c,len=Math.hypot(dx,dz)||1;
   slideDX=dx/len;slideDZ=dz/len;
-  /* スライディングのスピードを高速化 */
   slideSpeed=13.5;slideTime=.72;slideCooldown=.75;player.posture=3;
  }else if(player.posture===0)player.posture=1;
  else if(canStandAt(player.x,player.z,0))player.posture=0;
@@ -1266,31 +1258,6 @@ function drawMinimap(){
  const grid=2*scale;
  for(let x=cx%grid;x<W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
  for(let y=cy%grid;y<H;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-
- // 緑枠エリアの表示
- const gCorners=[[-6,-15],[5,-15],[5,-6],[-6,-6]];
- ctx.fillStyle='rgba(72,220,130,0.18)';
- ctx.strokeStyle='rgba(95,245,155,0.75)';
- ctx.lineWidth=2;
- ctx.beginPath();
- gCorners.forEach((p,i)=>{
-  const q=mapPoint(p[0],p[1],c,s,cx,cy,scale);
-  if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);
- });
- ctx.closePath();ctx.fill();ctx.stroke();
-
- // 赤丸高台ゾーンの表示
- for(const z of mapZones){
-  const rCorners=[[z.x-z.w/2,z.z-z.d/2],[z.x+z.w/2,z.z-z.d/2],[z.x+z.w/2,z.z+z.d/2],[z.x-z.w/2,z.z+z.d/2]];
-  ctx.fillStyle=z.color;
-  ctx.beginPath();
-  rCorners.forEach((p,i)=>{
-   const q=mapPoint(p[0],p[1],c,s,cx,cy,scale);
-   if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);
-  });
-  ctx.closePath();ctx.fill();
- }
-
  ctx.strokeStyle='#7a8b94';ctx.lineWidth=3;
  const boundary=[[-20,-15],[20,-15],[20,15],[-20,15]];
  ctx.beginPath();
@@ -1299,10 +1266,9 @@ function drawMinimap(){
   if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);
  });
  ctx.closePath();ctx.stroke();
-
  for(const o of colliders){
   if(!Number.isFinite(o.x)||!Number.isFinite(o.z))continue;
-  ctx.fillStyle=o.type==='wall'?'#98a3a8':o.type==='step'?'#c99c63':o.type==='platform'?'#4da3d4':'#688da3';
+  ctx.fillStyle=o.type==='wall'?'#98a3a8':o.type==='step'?'#c99c63':o.type==='platform'?'#b19a70':'#688da3';
   ctx.strokeStyle='rgba(15,20,23,.85)';ctx.lineWidth=1.5;
   drawMapRect(o,c,s,cx,cy,scale);ctx.stroke();
  }
@@ -1332,7 +1298,7 @@ function animate(){
  if(!dead){
   const strength=Math.min(1,Math.hypot(joy.x,joy.y));
   sprinting=strength>.75&&player.posture===0&&player.grounded;
-  const speed=player.posture===1?1.9:player.posture===2?.95:sprinting?8.4:3.2;
+  const speed=player.posture===1?1.9:player.posture===2?.95:sprinting?8.5:3.3;
   slideCooldown=Math.max(0,slideCooldown-dt);
   if(player.posture===3){
    slideTime-=dt;
@@ -1344,7 +1310,9 @@ function animate(){
    }
   }else if(strength>.05){
    const f=-joy.y,side=joy.x,s=Math.sin(player.yaw),c=Math.cos(player.yaw);
-   movePlayer((side*c-f*s)*speed*dt,(-side*s-f*c)*speed*dt);
+   // ジャンプ中は水平速度を維持して壁・障害物付近でも鈍くならないようにする
+   const airBoost=player.grounded?1.0:1.12;
+   movePlayer((side*c-f*s)*speed*airBoost*dt,(-side*s-f*c)*speed*airBoost*dt);
   }
   if(jumpQueued&&player.grounded){
    player.grounded=false;
@@ -1352,7 +1320,7 @@ function animate(){
    player.jump=0;
    jumpQueued=false;
    if(slideSpeed>2){
-    movePlayer(slideDX*slideSpeed*0.08,slideDZ*slideSpeed*0.08);
+    movePlayer(slideDX*slideSpeed*0.09,slideDZ*slideSpeed*0.09);
    }
   }
   updateVertical(dt);
@@ -1454,7 +1422,6 @@ function animate(){
   freshMagazine.visible=false;freshMagazine.position.set(0,-.40,.075);
   reloadHand.visible=false;droppedMag.visible=false;droppedMagActive=false;slideGroup.position.z=0;
  }
- /* 銃の反動を抑えた位置・回転反映 */
  weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX,13,dt);
  weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob)*(moving?.012:.002)+weaponSwayY-recoil*.022-reloadDip,13,dt);
  weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoil*.065+reloadZ,13,dt);
@@ -1475,13 +1442,16 @@ function resetGame(){
  reloadHand.visible=false;droppedMag.visible=false;droppedMagActive=false;weapon.rotation.set(0,0,0);
  dead=false;resetActiveInputs();slideTime=0;slideCooldown=0;slideSpeed=0;jumpQueued=false;
  camera.fov=82;weapon.position.copy(normalPosition);weapon.rotation.set(0,0,0);
- for(const b of bots){
+ const initialCoords=[[-12,-10],[12.8,-6.5],[0,-11]];
+ bots.forEach((b,i)=>{
+  const sp=findSafeSpawnPoint(initialCoords[i][0],initialCoords[i][1]);
+  b.group.position.set(sp.x,0,sp.z);
   b.alive=true;b.hp=100;b.group.visible=true;b.respawn=0;b.attack=1+Math.random();
   b.hpFill.scale.x=1;b.hpFill.position.x=0;resetBotAI(b);
   b.legPivotL.rotation.set(0,0,0);b.legPivotR.rotation.set(0,0,0);
   b.legL.lower.rotation.set(0,0,0);b.legR.lower.rotation.set(0,0,0);
   b.torso.position.y=1.08;b.torso.rotation.set(0,0,0);
- }
+ });
  document.getElementById('gameOver').style.display='none';
  updateHUD();drawMinimap();
 }
