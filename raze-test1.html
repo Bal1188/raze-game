@@ -203,6 +203,7 @@ const mat={
  blue:new THREE.MeshStandardMaterial({map:blueTex,roughness:.52,metalness:.5}),
  rust:new THREE.MeshStandardMaterial({map:rustTex,roughness:.56,metalness:.46}),
  olive:new THREE.MeshStandardMaterial({map:oliveTex,roughness:.78,metalness:.22}),
+ step:new THREE.MeshStandardMaterial({color:0x786952,bumpMap:bumpTex,bumpScale:0.025,roughness:.85,metalness:.2}),
  wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.84}),
  sand:new THREE.MeshStandardMaterial({color:0x968360,roughness:.94}),
  metal:new THREE.MeshStandardMaterial({color:0x4e5760,metalness:.72,roughness:.32}),
@@ -223,7 +224,6 @@ floor.rotation.x=-Math.PI/2;
 floor.receiveShadow=true;
 scene.add(floor);
 
-/* 横方向メインレーン床ライン */
 for(const lz of [-10,0,10]){
  const strip=new THREE.Mesh(new THREE.PlaneGeometry(80,0.45),mat.dark);
  strip.rotation.x=-Math.PI/2;
@@ -260,7 +260,6 @@ wall(0,24,84.6,.6,mat.wall,3.8);
 wall(-42,0,.6,48.6,mat.wall,3.8);
 wall(42,0,.6,48.6,mat.wall,3.8);
 
-/* 外周鉄骨柱＆格納庫ライト */
 for(let x=-36;x<=36;x+=12){
  box(x,1.9,-23.6,.42,3.7,.28,mat.dark,false,true);
  box(x,1.9,23.6,.42,3.7,.28,mat.dark,false,true);
@@ -277,37 +276,34 @@ for(let z=-18;z<=18;z+=12){
 }
 
 /* 1. 左右端スポーンの「目の前に階段があって登ると高台」 */
-// 左端（x=-37, z=0）スポーン → 目の前（+X側、x=-33..-29）に階段があり、登ると高台（x=-25, z=0, 高さ1.8m）
-// 右端（x=+37, z=0）スポーン → 目の前（-X側、x=+33..+29）に階段があり、登ると高台（x=+25, z=0, 高さ1.8m）
+// 左端（x=-38.5, z=0）スポーン → 目の前（+X側、x=-34.7..-30.7）に6段の階段があり、登ると高台（x=-27, z=0, 高さ1.8m）
+// 右端（x=+38.5, z=0）スポーン → 目の前（-X側、x=+34.7..+30.7）に6段の階段があり、登ると高台（x=+27, z=0, 高さ1.8m）
 function buildSpawnHighGround(platX,platZ,topY,stepDir){
- // stepDir: +1 なら高台の -X 側（左端スポーンの目の前）に階段を伸ばす
- // stepDir: -1 なら高台の +X 側（右端スポーンの目の前）に階段を伸ばす
- const platW=7.4,platD=8.2;
+ const platW=7.4,platD=8.6;
  box(platX,topY/2,platZ,platW,topY,platD,mat.olive,true,true,'platform',true,true);
 
- // 高台上のテクニカル段差＋低壁
- const subX=platX+stepDir*1.4;
- box(subX,topY+0.3,platZ-2.1,2.8,0.6,2.4,mat.metal,true,true,'platform',true,true);
- box(subX,topY+0.15,platZ-0.5,2.0,0.3,0.8,mat.step,true,true,'step',true,true);
+ // 高台上の段差＆遮蔽
+ const subX=platX+stepDir*1.3;
+ box(subX,topY+0.25,platZ-2.3,2.6,0.5,2.2,mat.metal,true,true,'platform',true,true);
 
- // 奥・手前・中央側の腰壁（撃ち下ろし＆遮蔽）
+ // 奥・手前・中央側の腰壁
  box(platX,topY+0.42,platZ-platD/2+0.15,platW,0.84,0.22,mat.hazard,true,true,'wall',true,true);
  box(platX,topY+0.42,platZ+platD/2-0.15,platW,0.84,0.22,mat.hazard,true,true,'wall',true,true);
  box(platX+stepDir*(platW/2-0.15),topY+0.42,platZ,0.22,0.84,platD,mat.hazard,true,true,'wall',true,true);
 
- // スポーン目の前（高台の stepDir 側）から登る6段階段
+ // スポーン目の前（高台の stepDir 側）から登る6段階段（1段0.3m、幅5.2mで登りやすい）
  const steps=6;
- const stepDepth=0.65;
+ const stepDepth=0.68;
  const stepH=topY/steps;
  const edgeX=platX+stepDir*(platW/2);
  for(let i=0;i<steps;i++){
   const h=stepH*(i+1);
   const sx=edgeX+stepDir*(stepDepth*(steps-i)-stepDepth/2);
-  box(sx,h/2,platZ,stepDepth,h,4.6,mat.step,true,true,'step',true,true);
+  box(sx,h/2,platZ,stepDepth,h,5.2,mat.step,true,true,'step',true,true);
  }
 }
-buildSpawnHighGround(-25,0,1.8,1);
-buildSpawnHighGround(25,0,1.8,-1);
+buildSpawnHighGround(-27,0,1.8,1);
+buildSpawnHighGround(27,0,1.8,-1);
 
 /* 2. 中央ヤグラ（x=0, z=0）：全体を見渡せる展望デッキ＋ハシゴ登り */
 const towerTopY=2.4;
@@ -325,7 +321,6 @@ box(1.55,towerTopY+0.48,2.45,2.1,0.96,0.18,mat.hazard,true,true,'wall',true,true
 box(-1.2,0.55,0,1.2,1.1,1.2,mat.olive,true,true,'wall',true,true);
 box(1.2,0.55,0,1.2,1.1,1.2,mat.olive,true,true,'wall',true,true);
 
-// ハシゴ（南面 z=2.75 に設置、前進またはジャンプで登れる）
 const ladderX=0,ladderZ=2.75;
 for(const rx of [-0.36,0.36]){
  box(ladderX+rx,(towerTopY+0.3)/2,ladderZ,0.07,towerTopY+0.3,0.07,mat.hazard,false,true);
@@ -368,9 +363,9 @@ function crateStack(x,z,w,h,d,material=mat.wood){
  box(x,h+0.03,z,w+0.04,0.06,d+0.04,mat.dark,false,true);
 }
 
-// 左側エリア（プレイヤー側 x=-37.. -12）の遮蔽物
-sandbags(-31.5,-7.5,3,0);
-sandbags(-31.5,7.5,3,0);
+// 左側エリア
+sandbags(-32.5,-8.5,3,0);
+sandbags(-32.5,8.5,3,0);
 crateStack(-36,-15,2.4,1.25,2.0,mat.wood);
 crateStack(-36,15,2.4,1.25,2.0,mat.wood);
 container(-15,-12,8.4,2.6,mat.blue,0.08);
@@ -378,7 +373,7 @@ container(-15,12,8.4,2.6,mat.rust,-0.08);
 sandbags(-12,-4.5,3,Math.PI/2);
 sandbags(-12,4.5,3,Math.PI/2);
 
-// 中央周辺（x=-10..10）の遮蔽物
+// 中央周辺
 crateStack(-7.5,-16,2.2,1.2,1.8,mat.olive);
 crateStack(7.5,-16,2.2,1.2,1.8,mat.olive);
 crateStack(-7.5,16,2.2,1.2,1.8,mat.wood);
@@ -386,21 +381,21 @@ crateStack(7.5,16,2.2,1.2,1.8,mat.wood);
 sandbags(-6.5,0,3,Math.PI/2);
 sandbags(6.5,0,3,Math.PI/2);
 
-// 右側エリア（敵側 x=+12..+37）のコンテナ・壁・遮蔽物
+// 右側エリア
 container(15,-12,8.4,2.6,mat.rust,-0.08);
 container(15,12,8.4,2.6,mat.blue,0.08);
 sandbags(12,-4.5,3,Math.PI/2);
 sandbags(12,4.5,3,Math.PI/2);
-sandbags(31.5,-7.5,3,0);
-sandbags(31.5,7.5,3,0);
+sandbags(32.5,-8.5,3,0);
+sandbags(32.5,8.5,3,0);
 crateStack(36,-15,2.4,1.25,2.0,mat.wood);
 crateStack(36,15,2.4,1.25,2.0,mat.wood);
 wall(38.5,-11,0.4,7.0,mat.wall,2.8);
 wall(38.5,11,0.4,7.0,mat.wall,2.8);
 wall(39.5,0,0.4,8.0,mat.hazard,2.6);
 
-/* プレイヤー状態（左端 x=-37, z=0 から右／中央方向 yaw=-Math.PI/2 を向いてスポーン） */
-const PLAYER_SPAWN={x:-37,z:0,yaw:-Math.PI/2};
+/* プレイヤー状態（左端 x=-38.5, z=0 から右／中央方向 yaw=-Math.PI/2 を向いてスポーン） */
+const PLAYER_SPAWN={x:-38.5,z:0,yaw:-Math.PI/2};
 const player={x:PLAYER_SPAWN.x,z:PLAYER_SPAWN.z,yaw:PLAYER_SPAWN.yaw,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0};
 const joy={x:0,y:0,pointer:null},lookPointers=new Map();
 let firePointer=null,fireLastX=0,fireLastY=0;
@@ -762,9 +757,9 @@ function updateCamera(){
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-/* 敵ボット（右端側 x=+37 付近に配置・埋まり防止・普通サイズ BOT_SCALE=1.0） */
+/* 敵ボット */
 const BOT_SCALE=1.0;
-const ENEMY_SPAWNS=[[37,0],[35,-12],[35,12],[28,-16]];
+const ENEMY_SPAWNS=[[38.5,0],[35,-12],[35,12],[28,-16]];
 const botWaypoints=[[34,0],[24,-12],[24,12],[12,-14],[12,14],[0,-14],[0,14],[-14,-12]];
 const flankSides=[-1,1,0,-1];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
@@ -1128,7 +1123,6 @@ hold(document.getElementById('reload'),startReload);
 let jumpQueued=false;
 let slideJumpBoostTimer=0;
 
-/* スライディング中にジャンプしても減速しないようにする */
 hold(document.getElementById('jump'),()=>{
  if(player.posture===3){
   if(canStandAt(player.x,player.z,0))player.posture=0;
@@ -1142,7 +1136,6 @@ hold(document.getElementById('jump'),()=>{
  }
 });
 
-/* しゃがみボタン：押し続けて500ms経過したら指を離さなくても伏せる */
 let crouchPressStart=0,crouchHolding=false,proneTriggeredByHold=false;
 const crouch=document.getElementById('crouch');
 crouch.addEventListener('pointerdown',e=>{
@@ -1177,7 +1170,6 @@ crouch.addEventListener('pointercancel',()=>{
  crouchHolding=false;proneTriggeredByHold=false;
 });
 
-/* 移動パッド */
 const joyArea=document.getElementById('joyArea'),joyKnob=document.getElementById('joyKnob');
 function setJoy(e){
  const r=joyArea.getBoundingClientRect();
@@ -1205,7 +1197,6 @@ joyArea.addEventListener('lostpointercapture',()=>{
  joy.pointer=null;joy.x=joy.y=0;joyKnob.style.transform='translate(0,0)';
 });
 
-/* 視点操作 */
 const look=document.getElementById('look');
 look.addEventListener('pointerdown',e=>{
  if(dead||layoutEditing||settingsOpen)return;
@@ -1223,7 +1214,6 @@ function endLook(e){lookPointers.delete(e.pointerId)}
 look.addEventListener('pointerup',endLook);look.addEventListener('pointercancel',endLook);
 look.addEventListener('lostpointercapture',endLook);
 
-/* Safariダブルタップズーム完全抑止 */
 let lastTapTime=0;
 document.addEventListener('touchend',e=>{
  if(e.target.closest('#settingsPanel')||e.target.tagName==='INPUT')return;
@@ -1235,7 +1225,6 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
 
-/* ボタン配置カスタマイズ */
 const panel=document.getElementById('settingsPanel');
 let layoutEditing=false;
 const movableElements=['joyArea','fire','jump','crouch','reload'].map(id=>document.getElementById(id));
@@ -1322,7 +1311,6 @@ document.getElementById('resetLayout').onclick=()=>{
  document.getElementById('saveLayout').textContent='配置を保存';
 };
 
-/* 設定画面 */
 document.getElementById('settingsBtn').addEventListener('click',()=>{
  if(layoutEditing){
   setLayoutEditing(false);panel.style.display='block';settingsOpen=true;return;
@@ -1343,7 +1331,6 @@ document.getElementById('modeA').onclick=()=>setMode('A');
 document.getElementById('modeB').onclick=()=>setMode('B');
 setMode(fireMode);
 
-/* ミニマップ（横長84x48マップ対応） */
 const mini=document.getElementById('minimapCanvas'),ctx=mini.getContext('2d');
 function mapPoint(wx,wz,c,s,cx,cy,scale){
  const dx=wx-player.x,dz=wz-player.z;
@@ -1396,14 +1383,12 @@ function drawMinimap(){
  ctx.restore();
 }
 
-/* アニメーション */
 const clock=new THREE.Clock();let miniTimer=0;
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  if(!gameStarted||settingsOpen){renderer.render(scene,camera);return}
  if(!dead){
-  /* しゃがみボタン長押し500ms経過で手を離さなくても即伏せ */
   if(crouchHolding&&!proneTriggeredByHold&&performance.now()-crouchPressStart>=500){
    proneTriggeredByHold=true;
    if(player.posture===2){
