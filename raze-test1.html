@@ -39,6 +39,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
 #hpBar{height:100%;width:100%;background:#55d77d}
 #layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:#102b23ee;border:1px solid #65d9a1;border-radius:8px;font-size:12px;white-space:nowrap;z-index:8}
 .layout-edit .movable{outline:2px dashed #66f0ad;outline-offset:4px;background-color:#1c755dcc!important}
+#errBanner{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#5c1414;color:#fff;border:1px solid #ff8a8a;border-radius:8px;padding:10px;font-size:11px;line-height:1.4;white-space:pre-wrap;word-break:break-all;pointer-events:none}
 </style>
 </head>
 <body>
@@ -80,9 +81,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
  <h1>GAME OVER</h1><p id="finalStats"></p>
  <button id="restartBtn" type="button">RESTART</button>
 </div></div>
+<div id="errBanner"></div>
 
 <script>
 (function(){
+ const banner = document.getElementById('errBanner');
+ function showErr(msg){
+  if (!banner) return;
+  banner.style.display = 'block';
+  banner.textContent = ('ERROR: ' + msg).slice(0, 500);
+ }
+ window.addEventListener('error', e => showErr(e.message || e.error || 'Script Error'));
+ window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || e.reason || 'Promise Error'));
+
  function enterGame(){
   window.__razeGameStarted = true;
   const startEl = document.getElementById('start');
@@ -95,6 +106,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
    e.stopPropagation();
    enterGame();
   });
+  btn.addEventListener('pointerup', function(e){
+   e.stopPropagation();
+   enterGame();
+  });
   btn.addEventListener('touchend', function(e){
    e.stopPropagation();
    enterGame();
@@ -104,7 +119,18 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
 </script>
 
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+async function loadThree(){
+ const urls = [
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+  'https://esm.sh/three@0.160.0',
+  'https://unpkg.com/three@0.160.0/build/three.module.js'
+ ];
+ for (const u of urls) {
+  try { return await import(u); } catch (e) {}
+ }
+ throw new Error('Three.js CDNの読み込みに失敗しました');
+}
+const THREE = await loadThree();
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
@@ -125,7 +151,6 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-/* 重厚感のあるライティングと影 */
 scene.add(new THREE.HemisphereLight(0x8fa9c2,0x171411,1.15));
 const sun=new THREE.DirectionalLight(0xffe0b2,2.85);
 sun.position.set(-24,44,18);
@@ -145,7 +170,6 @@ const rimLight=new THREE.DirectionalLight(0x5c85b5,1.05);
 rimLight.position.set(26,22,-22);
 scene.add(rimLight);
 
-/* 重厚感あるテクスチャ生成（汚れ・目地・金属・サビ・木目） */
 function makeGridTex(baseHex,lineHex,grainHex,tile=128){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
@@ -349,13 +373,11 @@ function crateStack(x,z,w,h,d,material=mat.wood){
  box(x,h+0.03,z,w+0.05,0.06,d+0.05,mat.dark,false,true);
 }
 
-/* 外周壁 */
 wall(0,-24,84.6,.6,mat.wall,4.2);
 wall(0,24,84.6,.6,mat.wall,4.2);
 wall(-42,0,.6,48.6,mat.wall,4.2);
 wall(42,0,.6,48.6,mat.wall,4.2);
 
-/* 高台＋階段＋高台上の高い壁 */
 function buildHighGroundWithStairs(platX,platZ,platW,platD,topY,stairSide){
  box(platX,topY/2,platZ,platW,topY,platD,mat.olive,true,true,'platform',true,true);
  box(platX,topY+0.03,platZ,platW+0.08,0.06,platD+0.08,mat.dark,false,true,'platform',true,true);
@@ -377,7 +399,6 @@ function buildHighGroundWithStairs(platX,platZ,platW,platD,topY,stairSide){
 buildHighGroundWithStairs(-24.4,0,8.4,10.2,1.8,-1);
 buildHighGroundWithStairs(24.2,0.5,9.2,11.2,1.8,1);
 
-/* ヤグラ */
 const yaguraX=-1.5,yaguraZ=0.5,yaguraW=8.6,yaguraD=8.2,yaguraH=3.2;
 for(const px of [-4.05,4.05]){
  for(const pz of [-3.85,3.85]){
@@ -399,7 +420,6 @@ for(let ry=0.35;ry<=yaguraH+0.25;ry+=0.35){
 }
 ladders.push({x:ladX,z:ladZ,radius:1.2,maxY:yaguraH});
 
-/* 壁・コンテナ・その他障害物 */
 highWall(-31,-14.5,0.45,19.0,4.2);
 highWall(-27.5,-19.5,7.4,0.45,4.2);
 highWall(-23.8,-19.5,0.45,9.0,4.2);
