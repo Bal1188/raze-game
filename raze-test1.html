@@ -73,7 +73,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
 </div>
 <div id="start" class="overlay"><div>
  <h1>RAZE 3D</h1><p>KILLHOUSE WIDE ARENA (84m x 48m)</p>
- <p>端側の階段から高台へ上がり、中央ヤグラと上下レーンの障害物を活かして敵を制圧せよ。</p>
+ <p>図面レイアウト準拠：端の階段から高台へ、中央ヤグラ・高壁・コンテナを活かして制圧せよ。</p>
  <button id="startBtn">START</button>
 </div></div>
 <div id="gameOver" class="overlay"><div>
@@ -86,10 +86,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x252b32);
-scene.fog=new THREE.FogExp2(0x252b32,0.013);
+scene.background=new THREE.Color(0x232930);
+scene.fog=new THREE.FogExp2(0x232930,0.011);
 
-const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,160);
+const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,180);
 camera.rotation.order='YXZ';
 scene.add(camera);
 
@@ -103,15 +103,15 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-/* ライティングと影 */
+/* ライティング（高天井に合わせて配置・高台前に浮かないように調整） */
 scene.add(new THREE.HemisphereLight(0x9ab0c4,0x1d1b18,1.25));
-const sun=new THREE.DirectionalLight(0xffe2b8,2.55);
-sun.position.set(-22,36,18);
+const sun=new THREE.DirectionalLight(0xffe2b8,2.5);
+sun.position.set(-20,42,16);
 sun.castShadow=true;
 sun.shadow.mapSize.width=1024;
 sun.shadow.mapSize.height=1024;
 sun.shadow.camera.near=4;
-sun.shadow.camera.far=110;
+sun.shadow.camera.far=120;
 sun.shadow.camera.left=-46;
 sun.shadow.camera.right=46;
 sun.shadow.camera.top=32;
@@ -120,7 +120,7 @@ sun.shadow.bias=-0.0005;
 scene.add(sun);
 
 const rimLight=new THREE.DirectionalLight(0x6b8fb8,0.85);
-rimLight.position.set(24,18,-22);
+rimLight.position.set(22,20,-20);
 scene.add(rimLight);
 
 /* テクスチャ生成 */
@@ -183,8 +183,12 @@ function makeWoodTex(){
 const bumpTex=makeBumpTex();bumpTex.repeat.set(30,18);
 const floorTex=makeGridTex('#4b4f54','rgba(16,20,24,0.52)','rgba(10,12,14,0.18)');
 floorTex.repeat.set(30,18);
+const ceilTex=makeGridTex('#2e343c','rgba(12,15,19,0.55)','rgba(8,10,12,0.20)');
+ceilTex.repeat.set(24,14);
 const wallTex=makeGridTex('#5e646c','rgba(18,22,26,0.48)','rgba(12,14,16,0.16)');
 wallTex.repeat.set(16,2);
+const highWallTex=makeGridTex('#6a6378','rgba(20,18,28,0.52)','rgba(14,12,20,0.18)');
+highWallTex.repeat.set(8,2);
 const hazardTex=makeGridTex('#8c6a24','rgba(22,22,22,0.65)','rgba(30,24,10,0.18)');
 hazardTex.repeat.set(2,1);
 const blueTex=makeCorrugatedTex('#224b66','rgba(8,18,28,0.48)','rgba(125,180,215,0.20)');
@@ -197,7 +201,9 @@ const woodTex=makeWoodTex();woodTex.repeat.set(2,1);
 
 const mat={
  floor:new THREE.MeshStandardMaterial({map:floorTex,bumpMap:bumpTex,bumpScale:0.035,roughness:.88,metalness:.16}),
+ ceiling:new THREE.MeshStandardMaterial({map:ceilTex,roughness:.9,metalness:.25}),
  wall:new THREE.MeshStandardMaterial({map:wallTex,bumpMap:bumpTex,bumpScale:0.03,roughness:.82,metalness:.26}),
+ highWall:new THREE.MeshStandardMaterial({map:highWallTex,bumpMap:bumpTex,bumpScale:0.035,roughness:.8,metalness:.28}),
  dark:new THREE.MeshStandardMaterial({color:0x1b2025,roughness:.58,metalness:.55}),
  hazard:new THREE.MeshStandardMaterial({map:hazardTex,roughness:.72,metalness:.25}),
  blue:new THREE.MeshStandardMaterial({map:blueTex,roughness:.52,metalness:.5}),
@@ -216,20 +222,34 @@ const mat={
  visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x883200})
 };
 
-const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=8.5,radius=.28;
+const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=10.2,radius=.28;
 
-/* 横長の長方形マップ（左右端 x: -42..42、上下端 z: -24..24） */
+/* 横長の長方形マップ（左右端 x: -42..42、上下端 z: -24..24、高めの天井 y=10.2） */
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(88,52),mat.floor);
 floor.rotation.x=-Math.PI/2;
 floor.receiveShadow=true;
 scene.add(floor);
 
-for(const lz of [-16,-8,0,8,16]){
- const strip=new THREE.Mesh(new THREE.PlaneGeometry(80,0.42),mat.dark);
- strip.rotation.x=-Math.PI/2;
- strip.position.set(0,0.005,lz);
- strip.receiveShadow=true;
- scene.add(strip);
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(85,49),mat.ceiling);
+ceiling.rotation.x=Math.PI/2;
+ceiling.position.set(0,CEILING_BOTTOM,0);
+scene.add(ceiling);
+
+// 天井梁＆天井照明（高台に上がっても視界を邪魔しない高い位置 y=9.7 に配置）
+for(let x=-36;x<=36;x+=12){
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,48.4),mat.dark);
+ beam.position.set(x,CEILING_BOTTOM-0.22,0);
+ scene.add(beam);
+ for(const z of [-12,12]){
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.08,0.35),new THREE.MeshBasicMaterial({color:0xfff1d4}));
+  lamp.position.set(x,CEILING_BOTTOM-0.48,z);
+  scene.add(lamp);
+ }
+}
+for(const lx of [-24,0,24]){
+ const pt=new THREE.PointLight(0xffedcc,1.25,24);
+ pt.position.set(lx,CEILING_BOTTOM-0.7,0);
+ scene.add(pt);
 }
 
 const colliders=[],worldTargets=[],ladders=[];
@@ -253,85 +273,9 @@ function wall(x,z,sx,sz,material=mat.wall,h=3.6){
  const alongX=sx>=sz;
  box(x,.14,z,alongX?sx:sx+.08,.28,alongX?sz+.08:sz,mat.dark,false,true,'wall',false,true);
 }
-
-/* 横長長方形の外周壁（左端 x=-42, 右端 x=+42, 上 z=-24, 下 z=+24） */
-wall(0,-24,84.6,.6,mat.wall,3.8);
-wall(0,24,84.6,.6,mat.wall,3.8);
-wall(-42,0,.6,48.6,mat.wall,3.8);
-wall(42,0,.6,48.6,mat.wall,3.8);
-
-for(let x=-36;x<=36;x+=12){
- box(x,1.9,-23.6,.42,3.7,.28,mat.dark,false,true);
- box(x,1.9,23.6,.42,3.7,.28,mat.dark,false,true);
- if(Math.abs(x)%24===0){
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.6,.07,.28),new THREE.MeshBasicMaterial({color:0xfff1d4}));
-  lamp.position.set(x,3.65,0);scene.add(lamp);
-  const l=new THREE.PointLight(0xffedcc,1.15,16);
-  l.position.set(x,3.4,0);scene.add(l);
- }
+function highWall(x,z,sx,sz,h=4.0){
+ wall(x,z,sx,sz,mat.highWall,h);
 }
-for(let z=-18;z<=18;z+=12){
- box(-41.6,1.9,z,.28,3.7,.42,mat.dark,false,true);
- box(41.6,1.9,z,.28,3.7,.42,mat.dark,false,true);
-}
-
-/* 1. 左右端側の階段 → 高台（階段は真ん中側ではなく端側、高台から四方へ飛び降り可能） */
-// 左端（x=-39.5, z=0）スポーン → 目の前（+X側）に高台（x=-31.5, z=0, 高さ1.8m）があり、
-// 階段はそのさらに端側（-X側：x=-39.2..-35.2）から登る向き（stepSide=-1）！
-// 高台の中央側（+X）や奥・手前は低い遮蔽のみでどこからでも飛び降りられる。
-function buildEndSideHighGround(platX,platZ,topY,stepSide){
- // stepSide: -1 なら高台の -X（端側）に階段を設置し、端側から登る
- // stepSide: +1 なら高台の +X（端側）に階段を設置し、端側から登る
- const platW=7.2,platD=8.4;
- box(platX,topY/2,platZ,platW,topY,platD,mat.olive,true,true,'platform',true,true);
-
- // 高台上の低い前衛バー（飛び降りを邪魔しない高さ0.42m、中央側＝-stepSide側のみ）
- const frontEdgeX=platX-stepSide*(platW/2-0.2);
- box(frontEdgeX,topY+0.21,platZ-2.3,0.3,0.42,2.6,mat.hazard,true,true,'platform',true,true);
- box(frontEdgeX,topY+0.21,platZ+2.3,0.3,0.42,2.6,mat.hazard,true,true,'platform',true,true);
-
- // 高台の端側（stepSide側）から登る6段階段（1段0.3m、幅5.2m）
- const steps=6;
- const stepDepth=0.68;
- const stepH=topY/steps;
- const stairStartEdgeX=platX+stepSide*(platW/2);
- for(let i=0;i<steps;i++){
-  const h=stepH*(i+1);
-  const sx=stairStartEdgeX+stepSide*(stepDepth*(steps-i)-stepDepth/2);
-  box(sx,h/2,platZ,stepDepth,h,5.2,mat.step,true,true,'step',true,true);
- }
-}
-buildEndSideHighGround(-31.5,0,1.8,-1);
-buildEndSideHighGround(31.5,0,1.8,1);
-
-/* 2. 中央ヤグラ（x=0, z=0）：どこからでも飛び降りられる展望デッキ＋ハシゴ登り */
-const towerTopY=2.4;
-for(const px of [-2.4,2.4]){
- for(const pz of [-2.4,2.4]){
-  box(px,towerTopY/2,pz,0.34,towerTopY,0.34,mat.dark,true,true,'wall',true,true);
- }
-}
-box(0,towerTopY-0.12,0,5.2,0.24,5.2,mat.metal,true,true,'platform',true,true);
-// ヤグラの縁は低い手すり/段差（0.35m）にして、全方向から飛び降りやすくする
-box(0,towerTopY+0.17,-2.48,4.6,0.34,0.16,mat.hazard,true,true,'platform',true,true);
-box(-2.48,towerTopY+0.17,0,0.16,0.34,4.6,mat.hazard,true,true,'platform',true,true);
-box(2.48,towerTopY+0.17,0,0.16,0.34,4.6,mat.hazard,true,true,'platform',true,true);
-box(-1.55,towerTopY+0.17,2.48,1.6,0.34,0.16,mat.hazard,true,true,'platform',true,true);
-box(1.55,towerTopY+0.17,2.48,1.6,0.34,0.16,mat.hazard,true,true,'platform',true,true);
-
-box(-1.2,0.55,0,1.2,1.1,1.2,mat.olive,true,true,'wall',true,true);
-box(1.2,0.55,0,1.2,1.1,1.2,mat.olive,true,true,'wall',true,true);
-
-const ladderX=0,ladderZ=2.75;
-for(const rx of [-0.36,0.36]){
- box(ladderX+rx,(towerTopY+0.3)/2,ladderZ,0.07,towerTopY+0.3,0.07,mat.hazard,false,true);
-}
-for(let ry=0.35;ry<=towerTopY+0.2;ry+=0.35){
- box(ladderX,ry,ladderZ,0.72,0.05,0.05,mat.metal,false,true);
-}
-ladders.push({x:ladderX,z:ladderZ,radius:1.05,maxY:towerTopY});
-
-/* 3. 障害物（特に上側 z=-22..-12 と下側 z=+12..+22 を充実させ、横長全体にも配置） */
 function container(x,z,sx,sz,material,rotY=0){
  const g=new THREE.Group();
  g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
@@ -364,40 +308,110 @@ function crateStack(x,z,w,h,d,material=mat.wood){
  box(x,h+0.03,z,w+0.04,0.06,d+0.04,mat.dark,false,true);
 }
 
-// 上側レーン（z = -21..-12）の障害物
-container(-24,-18.5,8.2,2.5,mat.blue,0);
-crateStack(-36.5,-18.5,2.6,1.3,2.2,mat.wood);
-sandbags(-15,-19.5,4,0);
-container(0,-19,8.6,2.5,mat.rust,0);
-sandbags(14,-19.5,4,0);
-container(24,-18.5,8.2,2.5,mat.blue,0);
-crateStack(36.5,-18.5,2.6,1.3,2.2,mat.olive);
-sandbags(-9,-13.5,3,0);
-sandbags(9,-13.5,3,0);
+/* 外周壁（左端 x=-42, 右端 x=+42, 上 z=-24, 下 z=+24） */
+wall(0,-24,84.6,.6,mat.wall,4.2);
+wall(0,24,84.6,.6,mat.wall,4.2);
+wall(-42,0,.6,48.6,mat.wall,4.2);
+wall(42,0,.6,48.6,mat.wall,4.2);
 
-// 下側レーン（z = +12..+21）の障害物
-container(-24,18.5,8.2,2.5,mat.rust,0);
-crateStack(-36.5,18.5,2.6,1.3,2.2,mat.olive);
-sandbags(-15,19.5,4,0);
-container(0,19,8.6,2.5,mat.blue,0);
-sandbags(14,19.5,4,0);
-container(24,18.5,8.2,2.5,mat.rust,0);
-crateStack(36.5,18.5,2.6,1.3,2.2,mat.wood);
-sandbags(-9,13.5,3,0);
-sandbags(9,13.5,3,0);
+/* --- 画像のマーキング準拠レイアウト --- */
+// 1. 緑（高台）＋ 赤（階段）：左右の端側から階段を登って高台へ上がれる構成
+function buildHighGroundWithStairs(platX,platZ,platW,platD,topY,stairSide){
+ // stairSide: -1 なら高台の -X（左端）側に階段を設置し、左端側から登る
+ // stairSide: +1 なら高台の +X（右端）側に階段を設置し、右端側から登る
+ box(platX,topY/2,platZ,platW,topY,platD,mat.olive,true,true,'platform',true,true);
+ const steps=6;
+ const stepDepth=0.65;
+ const stepH=topY/steps;
+ const edgeX=platX+stairSide*(platW/2);
+ for(let i=0;i<steps;i++){
+  const h=stepH*(i+1);
+  const sx=edgeX+stairSide*(stepDepth*(steps-i)-stepDepth/2);
+  box(sx,h/2,platZ,stepDepth,h,platD*0.72,mat.step,true,true,'step',true,true);
+ }
+}
+// 左側：黒スポーン(x=-34,z=0) → 赤階段(x=-32.5..-28.6) → 緑高台(x=-24.4,z=0)
+buildHighGroundWithStairs(-24.4,0,8.4,10.2,1.8,-1);
+// 右側：緑高台(x=+24.2,z=0.5) → 赤階段(x=+28.8..+32.7) → 黒スポーン(x=+34,z=0)
+buildHighGroundWithStairs(24.2,0.5,9.2,11.2,1.8,1);
 
-// 中央・左右レーン間の遮蔽物
-sandbags(-22,-6.5,3,Math.PI/2);
-sandbags(-22,6.5,3,Math.PI/2);
-sandbags(-7,0,3,Math.PI/2);
-sandbags(7,0,3,Math.PI/2);
-sandbags(22,-6.5,3,Math.PI/2);
-sandbags(22,6.5,3,Math.PI/2);
-crateStack(-15,0,2.2,1.25,2.0,mat.wood);
-crateStack(15,0,2.2,1.25,2.0,mat.wood);
+// 2. 黄色（ヤグラ）：中央付近（x=-1.5, z=0.5）に展望デッキ＋ハシゴ＋飛び降り可能
+const yaguraX=-1.5,yaguraZ=0.5,yaguraW=8.4,yaguraD=8.0,yaguraH=2.4;
+for(const px of [-3.9,3.9]){
+ for(const pz of [-3.7,3.7]){
+  box(yaguraX+px,yaguraH/2,yaguraZ+pz,0.36,yaguraH,0.36,mat.dark,true,true,'wall',true,true);
+ }
+}
+box(yaguraX,yaguraH-0.12,yaguraZ,yaguraW,0.24,yaguraD,mat.metal,true,true,'platform',true,true);
+// 低い縁で飛び降りやすく、中央に遮蔽ブロック
+box(yaguraX,yaguraH+0.16,yaguraZ-yaguraD/2+0.1,yaguraW*0.75,0.32,0.16,mat.hazard,true,true,'platform',true,true);
+box(yaguraX,yaguraH+0.16,yaguraZ+yaguraD/2-0.1,yaguraW*0.75,0.32,0.16,mat.hazard,true,true,'platform',true,true);
+box(yaguraX,0.65,yaguraZ,2.2,1.3,1.8,mat.olive,true,true,'wall',true,true);
 
-/* プレイヤー状態（左端 x=-40.2, z=0 から右／中央方向 yaw=-Math.PI/2 を向いてスポーン） */
-const PLAYER_SPAWN={x:-40.2,z:0,yaw:-Math.PI/2};
+// ヤグラのハシゴ（南面）
+const ladX=yaguraX,ladZ=yaguraZ+yaguraD/2+0.3;
+for(const rx of [-0.38,0.38]){
+ box(ladX+rx,(yaguraH+0.3)/2,ladZ,0.07,yaguraH+0.3,0.07,mat.hazard,false,true);
+}
+for(let ry=0.35;ry<=yaguraH+0.2;ry+=0.35){
+ box(ladX,ry,ladZ,0.76,0.05,0.05,mat.metal,false,true);
+}
+ladders.push({x:ladX,z:ladZ,radius:1.15,maxY:yaguraH});
+
+// 3. 水色（コンテナ）＆ 紫（高い壁）＆ その他障害物（画像準拠）
+// 左上〜上部エリア
+highWall(-31,-14,0.45,18.0,4.0);
+highWall(-24,-18.5,11.0,0.45,4.0);
+highWall(-27,-19.5,0.45,8.5,4.0);
+highWall(-18,-13,0.45,11.0,4.0);
+
+// 上部中央のコンテナ群＆紫の高壁
+container(-6,-21.5,16.0,2.4,mat.blue,0);
+container(-14,-19.5,3.2,2.2,mat.rust,0.35);
+highWall(-12,-23.5,0.45,3.5,4.0);
+highWall(-2,-23.5,0.45,4.0,4.0);
+highWall(7,-23.5,0.45,4.0,4.0);
+highWall(8,-19.5,0.45,7.0,4.0);
+highWall(10,-16.2,5.5,0.45,4.0);
+highWall(-12,-14.5,20.0,0.45,4.0);
+highWall(-19,-11.5,0.45,6.5,4.0);
+highWall(-2,-11.5,0.45,6.5,4.0);
+
+// 中央〜右側の水色コンテナ＆紫の高壁
+container(-5.5,-7.5,4.4,2.0,mat.blue,-0.45);
+container(-7.5,8.5,4.4,2.0,mat.rust,0.45);
+container(5.5,6.5,7.8,2.3,mat.blue,-0.55); // 画像下中央〜右寄りの斜め水色コンテナ
+container(12.5,-4.5,2.3,7.6,mat.blue,0);
+container(13.5,13.5,2.2,5.2,mat.rust,0);
+
+highWall(11.5,2.2,4.2,0.45,4.0);
+highWall(9.5,4.2,0.45,4.0,4.0);
+highWall(16.5,15.5,0.45,17.0,4.0);
+highWall(24.5,-15.5,0.45,16.0,4.0);
+
+// 右端の縦長コンテナ＆右上コンテナ
+container(39.5,1.5,2.6,17.5,mat.rust,0);
+container(35.5,-21.5,7.8,2.2,mat.blue,0);
+
+// 下部エリアのコンテナ＆紫の高壁
+container(-2.5,16.5,2.5,8.5,mat.blue,0); // 画像下側の水色コンテナ
+highWall(-31,18.5,0.45,10.5,4.0);
+highWall(-24,20.5,0.45,6.5,4.0);
+highWall(-14,20.5,0.45,6.5,4.0);
+highWall(23.5,18.5,0.45,11.0,4.0);
+
+// その他の障害物（サンドバッグ・木箱・低めの遮蔽）
+crateStack(-40.5,-5.5,1.4,1.2,1.6,mat.wood);
+sandbags(-36.5,14.5,3,Math.PI/2);
+sandbags(-18.5,14.5,3,0);
+sandbags(-18.5,17.5,3,Math.PI/2);
+sandbags(-12.5,2.5,3,Math.PI/2);
+crateStack(2.5,13.5,1.8,1.1,1.6,mat.wood);
+sandbags(28.5,21.5,4,0);
+crateStack(38.5,21.5,2.0,1.15,1.8,mat.olive);
+
+/* プレイヤー状態（画像左の黒スポーン地点 x=-34, z=0 から中央方向 yaw=-Math.PI/2） */
+const PLAYER_SPAWN={x:-34.0,z:0.0,yaw:-Math.PI/2};
 const player={x:PLAYER_SPAWN.x,z:PLAYER_SPAWN.z,yaw:PLAYER_SPAWN.yaw,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0};
 const joy={x:0,y:0,pointer:null},lookPointers=new Map();
 let firePointer=null,fireLastX=0,fireLastY=0;
@@ -428,7 +442,7 @@ function getPlayerTargetY(){
 
 /* 射撃と敵視界のレイ */
 const shotRaycaster=new THREE.Raycaster();
-shotRaycaster.near=.04;shotRaycaster.far=160;
+shotRaycaster.near=.04;shotRaycaster.far=180;
 const sightRaycaster=new THREE.Raycaster();
 sightRaycaster.near=0;
 const effects=[],casings=[];
@@ -618,12 +632,12 @@ function shoot(){
  aimKick=Math.min(.06,aimKick+.018);
  slideTimer=.11;flash.visible=true;muzzleLight.intensity=5.5;flashTime=.045;ejectCasing();
  camera.updateMatrixWorld(true);
- shotRaycaster.near=.04;shotRaycaster.far=160;
+ shotRaycaster.near=.04;shotRaycaster.far=180;
  shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*.002,(Math.random()-.5)*.002),camera);
  const botMeshes=bots.filter(b=>b.alive).flatMap(b=>b.hitMeshes);
  const hits=shotRaycaster.intersectObjects([...botMeshes,...worldTargets],false);
  let end=camera.position.clone(),dir=new THREE.Vector3();
- camera.getWorldDirection(dir);end.addScaledVector(dir,160);
+ camera.getWorldDirection(dir);end.addScaledVector(dir,180);
  if(hits.length){
   const hit=hits[0];end.copy(hit.point);
   if(hit.object.userData.bot)damageBot(hit.object.userData.bot,40);
@@ -677,7 +691,6 @@ function blocked(x,z,feet,height=getPlayerBodyHeight()){
   }
   if(!inside)continue;
   if(c.type==='wall')return true;
-  // 飛び降りや着地時に縁で引っかからないよう余裕を持たせる
   if(feet>=c.top-.12||feet+height<=c.bottom+.02)continue;
   return true;
  }
@@ -701,7 +714,6 @@ function tryMove(x,z){
  if(!canMoveTo(x,z))return false;
  const old=player.floorY,nf=getFloorHeight(x,z);
  player.x=x;player.z=z;
- // 高台やヤグラから外へ出た時は即座に落下状態にして引っかからないようにする
  if(player.grounded&&old-nf>.32){
   player.grounded=false;player.jump=old-nf;player.floorY=nf;player.vy=0;
  }
@@ -715,7 +727,6 @@ function movePlayer(dx,dz){
   const ax=canMoveTo(x+sx,z),az=canMoveTo(x,z+sz);
   if(ax)tryMove(x+sx,z);
   if(az)tryMove(player.x,z+sz);
-  // 障害物に斜め・ジャンプ衝突した際の微押し戻し（固まり防止）
   if(!ax&&!az&&!player.grounded){
    for(const c of colliders){
     if(c.type==='step')continue;
@@ -769,7 +780,6 @@ function updateVertical(dt){
  if(player.vy>0&&cur+bodyH>=CEILING_BOTTOM){
   player.jump=CEILING_BOTTOM-player.floorY-bodyH;player.vy=0;cur=player.floorY+player.jump;
  }
- // 空中中に横の障害物に頭/胴が引っかかった場合、天井/障害物上端へ乗り上げるか下へ落とす
  if(blocked(player.x,player.z,cur,bodyH)){
   const surf=getFloorHeight(player.x,player.z);
   if(surf>cur&&surf-cur<=0.65){
@@ -788,10 +798,10 @@ function updateCamera(){
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-/* 敵ボット */
+/* 敵ボット（画像右側の黒スポーン付近＆エリアに配置） */
 const BOT_SCALE=1.0;
-const ENEMY_SPAWNS=[[39.5,0],[35,-16],[35,16],[26,-18]];
-const botWaypoints=[[34,0],[24,-17],[24,17],[12,-17],[12,17],[0,-17],[0,17],[-14,-17]];
+const ENEMY_SPAWNS=[[34.0,0.0],[31.0,-12.0],[31.0,12.0],[20.0,-8.0]];
+const botWaypoints=[[32,0],[20,-10],[20,10],[8,-10],[8,10],[-8,-10],[-8,10],[-18,-6]];
 const flankSides=[-1,1,0,-1];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 
@@ -815,12 +825,12 @@ function findSafeSpawnPoint(preferredX,preferredZ){
  for(let radiusStep=0.5;radiusStep<=7.0;radiusStep+=0.5){
   for(let i=0;i<16;i++){
    const a=(i/16)*Math.PI*2;
-   const sx=THREE.MathUtils.clamp(preferredX+Math.cos(a)*radiusStep,12.0,40.2);
-   const sz=THREE.MathUtils.clamp(preferredZ+Math.sin(a)*radiusStep,-22.0,22.0);
+   const sx=THREE.MathUtils.clamp(preferredX+Math.cos(a)*radiusStep,6.0,37.5);
+   const sz=THREE.MathUtils.clamp(preferredZ+Math.sin(a)*radiusStep,-21.5,21.5);
    if(!botBlocked(sx,sz))return {x:sx,z:sz};
   }
  }
- return {x:36,z:0};
+ return {x:34,z:0};
 }
 
 function createBot(x,z,index){
