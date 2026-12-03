@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>RAZE 3D TEST32 // SYMMETRIC CQB ARENA</title>
+<title>RAZE 3D TEST33 // WAREHOUSE CQB ARENA</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090c0f;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%}
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 54%,rgba(0,0,0,0.55) 100%);transition:opacity .15s ease}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 56%,rgba(0,0,0,0.52) 100%);transition:opacity .15s ease}
 #damageFlash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle at center,rgba(180,18,18,0) 38%,rgba(215,24,24,0.62) 100%);transition:opacity .08s ease-out}
 #hud{position:fixed;inset:0;color:#f3f6f8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:4;display:none}
 #title{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));font-size:14px;font-weight:800;letter-spacing:3px;color:#e6edf2}
@@ -88,9 +88,9 @@ canvas{display:block;width:100%;height:100%}
  <div class="panelCard">
   <div class="badgeTag">MOBILE TACTICAL CQB</div>
   <h1>RAZE 3D</h1>
-  <div class="subTitle">SYMMETRIC ARENA // INDOOR AIRSOFT</div>
+  <div class="subTitle">WAREHOUSE CATWALK // INDOOR AIRSOFT</div>
   <p class="briefText">
-   左右対称の屋内サバゲーフィールドで戦う縦画面FPS。<br>遮蔽物・階段・ハシゴを使いこなし、前線を突破しよう。
+   中2階キャットウォーク・階段・ドラム缶や木箱が交錯する屋内倉庫フィールド。<br>高低差と遮蔽物を活かして相手を制圧しよう。
   </p>
   <button id="goHomeBtn" class="primaryBtn">TAP TO START</button>
  </div>
@@ -100,8 +100,8 @@ canvas{display:block;width:100%;height:100%}
 <div id="loadingScreen" class="screenOverlay">
  <div class="panelCard">
   <div class="badgeTag">LOADING ARENA</div>
-  <h2>DEPLOYING FIELD...</h2>
-  <div class="subTitle" id="loadStageText">コンクリート床・木製バリケードを構築中</div>
+  <h2>DEPLOYING WAREHOUSE...</h2>
+  <div class="subTitle" id="loadStageText">倉庫フロア・鉄骨構造を構築中</div>
   <div class="loadTrack"><div id="loadBar"></div></div>
   <div id="loadPercent">0%</div>
  </div>
@@ -112,7 +112,7 @@ canvas{display:block;width:100%;height:100%}
  <div class="panelCard">
   <div class="badgeTag">HOME // MATCH PREP</div>
   <h2>FIELD BRIEFING</h2>
-  <div class="subTitle">SYMMETRIC CQB STADIUM</div>
+  <div class="subTitle">TWO-LEVEL CQB WAREHOUSE</div>
   <div class="configBox">
    <div class="configLabel">射撃操作モード</div>
    <div class="modeRow">
@@ -125,7 +125,7 @@ canvas{display:block;width:100%;height:100%}
    <input id="homeSens" type="range" min="10" max="100" step="5" value="50">
   </div>
   <p class="briefText">
-   中央に大型木製カバーと左右対称の階段・ハシゴデッキを配置。FIRE長押しでADS後に連射します。
+   中央ホール・ドラム缶群・2階キャットウォークと階段を配置。FIRE長押しで素早くADS射撃できます。
   </p>
   <button id="deployBtn" class="primaryBtn">DEPLOY（出撃）</button>
   <button id="backTitleBtn" class="secondaryBtn">タイトルへ戻る</button>
@@ -137,7 +137,7 @@ canvas{display:block;width:100%;height:100%}
  <div class="panelCard">
   <div class="badgeTag" id="resultTag" style="color:#ff8a80;background:rgba(166,40,28,.28);border-color:rgba(255,138,128,.4)">MATCH RESULT</div>
   <h2 id="resultTitle">GAME OVER</h2>
-  <div class="subTitle" id="resultSub">INDOOR CQB SUMMARY</div>
+  <div class="subTitle" id="resultSub">WAREHOUSE CQB SUMMARY</div>
   <div class="resultGrid">
    <div class="resultStat">
     <div class="resultStatLabel">KILLS</div>
@@ -161,7 +161,7 @@ canvas{display:block;width:100%;height:100%}
  <div id="minimap"><canvas id="minimapCanvas" width="250" height="250"></canvas></div>
  <div id="crosshair"></div><div id="look"></div>
  <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
- <div id="hint">左：移動・ハシゴ / 右：視点 / FIRE長押し：ADS連射</div>
+ <div id="hint">左：移動・階段 / 右：視点 / FIRE長押し：ADS連射</div>
  <div class="btn movable" id="crouch">CROUCH</div>
  <div class="btn movable" id="jump">JUMP</div>
  <div class="btn movable" id="reload">RELOAD</div>
@@ -189,10 +189,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x3f464d);
-scene.fog=new THREE.FogExp2(0x3f464d,0.017);
+scene.background=new THREE.Color(0x2c3238);
+scene.fog=new THREE.FogExp2(0x2c3238,0.015);
 
-const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,100);
+const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,110);
 camera.rotation.order='YXZ';
 scene.add(camera);
 
@@ -201,26 +201,26 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.22;
+renderer.toneMappingExposure=1.24;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe4eef7,0x26221e,1.45));
-const sun=new THREE.DirectionalLight(0xffe4be,2.35);
-sun.position.set(0,18,0);
+scene.add(new THREE.HemisphereLight(0xe4eef7,0x2a2621,1.5));
+const sun=new THREE.DirectionalLight(0xffe6c4,2.4);
+sun.position.set(2,22,4);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.near=1;
-sun.shadow.camera.far=54;
-const dCam=22;
+sun.shadow.camera.far=58;
+const dCam=24;
 sun.shadow.camera.left=-dCam;sun.shadow.camera.right=dCam;
 sun.shadow.camera.top=dCam;sun.shadow.camera.bottom=-dCam;
 sun.shadow.bias=-0.0005;
 scene.add(sun);
 
-const rimLight=new THREE.DirectionalLight(0x88b2d8,.55);
-rimLight.position.set(0,9,-16);
+const rimLight=new THREE.DirectionalLight(0x88b2d8,.6);
+rimLight.position.set(-10,12,-16);
 scene.add(rimLight);
 
 function createDetailedMaps(type,repeatX=1,repeatY=1){
@@ -240,17 +240,18 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  const rand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 
  if(type==='concreteFloor'){
-  ctx.fillStyle='#565550';ctx.fillRect(0,0,S,S);
+  // 画像のような淡い倉庫グリーングレー＆コンクリート床
+  ctx.fillStyle='#6f7872';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#c4c4c4';rctx.fillRect(0,0,S,S);
   for(let i=0;i<55;i++){
    const x=rand()*S,y=rand()*S,rad=24+rand()*85;
    const g=ctx.createRadialGradient(x,y,2,x,y,rad);
-   const dark=rand()>.42;
-   g.addColorStop(0,dark?'rgba(26,25,22,0.22)':'rgba(138,136,128,0.11)');
+   const dark=rand()>.45;
+   g.addColorStop(0,dark?'rgba(32,38,34,0.22)':'rgba(168,180,170,0.12)');
    g.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
   }
-  ctx.strokeStyle='rgba(22,21,18,0.62)';ctx.lineWidth=3;
+  ctx.strokeStyle='rgba(25,30,27,0.58)';ctx.lineWidth=3;
   bctx.strokeStyle='#2e2e2e';bctx.lineWidth=4;
   for(let i=0;i<=4;i++){
    const p=(S/4)*i;
@@ -260,34 +261,34 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    bctx.beginPath();ctx.moveTo(0,p);bctx.lineTo(S,p);bctx.stroke();
   }
  }else if(type==='concreteWall'){
-  ctx.fillStyle='#6d6c66';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#5c6166';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#d0d0d0';rctx.fillRect(0,0,S,S);
   const cols=4,rows=2;
   for(let gx=0;gx<cols;gx++){
    for(let gy=0;gy<rows;gy++){
     const x=gx*(S/cols),y=gy*(S/rows),w=S/cols,h=S/rows;
-    ctx.strokeStyle='rgba(28,27,25,0.58)';ctx.lineWidth=2.5;
+    ctx.strokeStyle='rgba(24,27,30,0.62)';ctx.lineWidth=2.5;
     ctx.strokeRect(x,y,w,h);
     bctx.strokeStyle='#343434';bctx.lineWidth=3.5;
     bctx.strokeRect(x,y,w,h);
    }
   }
  }else if(type==='ceiling'){
-  ctx.fillStyle='#3c4147';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#2e3338';ctx.fillRect(0,0,S,S);
   for(let i=0;i<16;i++){
    const y=(S/16)*i;
-   ctx.fillStyle=i%2===0?'rgba(22,25,29,0.55)':'rgba(98,104,110,0.22)';
+   ctx.fillStyle=i%2===0?'rgba(18,21,24,0.6)':'rgba(86,94,102,0.22)';
    ctx.fillRect(0,y,S,S/16);
   }
  }else if(type==='plywood'){
-  ctx.fillStyle='#7c5834';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#845d36';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#d4d4d4';rctx.fillRect(0,0,S,S);
   const planks=6,ph=S/planks;
   for(let p=0;p<planks;p++){
    const y=p*ph;
-   ctx.fillStyle=p%2===0?'rgba(132,94,54,0.95)':'rgba(116,81,46,0.95)';
+   ctx.fillStyle=p%2===0?'rgba(140,99,56,0.95)':'rgba(122,85,48,0.95)';
    ctx.fillRect(0,y,S,ph-2);
-   ctx.strokeStyle='rgba(45,27,12,0.3)';ctx.lineWidth=1.4;
+   ctx.strokeStyle='rgba(45,27,12,0.32)';ctx.lineWidth=1.4;
    for(let g=0;g<3;g++){
     const gy=y+7+g*((ph-12)/2);
     ctx.beginPath();ctx.moveTo(0,gy);
@@ -298,24 +299,24 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    bctx.fillStyle='#2a2a2a';bctx.fillRect(0,y+ph-2,S,2);
   }
  }else if(type==='timber'){
-  ctx.fillStyle='#5a3e23';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#563c24';ctx.fillRect(0,0,S,S);
   const planks=5,ph=S/planks;
   for(let p=0;p<planks;p++){
    const y=p*ph;
-   ctx.fillStyle=p%2===0?'rgba(98,68,38,0.95)':'rgba(84,58,32,0.95)';
+   ctx.fillStyle=p%2===0?'rgba(94,65,37,0.95)':'rgba(78,54,30,0.95)';
    ctx.fillRect(0,y,S,ph-2);
    ctx.fillStyle='#1d1106';ctx.fillRect(0,y+ph-2,S,2);
   }
  }else if(type==='metal'){
-  ctx.fillStyle='#3b4147';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#3d444b';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#626262';rctx.fillRect(0,0,S,S);
   for(let i=0;i<120;i++){
    const y=rand()*S;
-   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.08)';
+   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.08)';
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(S,y);ctx.stroke();
   }
  }else if(type==='hazard'){
-  ctx.fillStyle='#cfa01e';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#d4a31e';ctx.fillRect(0,0,S,S);
   ctx.fillStyle='#1b1e22';
   const stripe=32;
   for(let i=-S;i<S*2;i+=stripe*2){
@@ -324,6 +325,16 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    ctx.lineTo(i+stripe-S,S);ctx.lineTo(i-S,S);
    ctx.closePath();ctx.fill();
   }
+ }else if(type==='drumBlue'){
+  ctx.fillStyle='#1e5c8a';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#143e5e';
+  ctx.fillRect(0,S*.14,S,12);
+  ctx.fillRect(0,S*.84,S,12);
+ }else if(type==='drumRed'){
+  ctx.fillStyle='#8c2923';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#5c1814';
+  ctx.fillRect(0,S*.14,S,12);
+  ctx.fillRect(0,S*.84,S,12);
  }else if(type==='glockGrip'){
   ctx.fillStyle='#171a1e';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#d8d8d8';rctx.fillRect(0,0,S,S);
@@ -369,26 +380,30 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  return {map,bumpMap,roughnessMap};
 }
 
-const floorMaps=createDetailedMaps('concreteFloor',10,8);
-const wallMaps=createDetailedMaps('concreteWall',6,1);
-const ceilMaps=createDetailedMaps('ceiling',8,6);
+const floorMaps=createDetailedMaps('concreteFloor',12,10);
+const wallMaps=createDetailedMaps('concreteWall',8,2);
+const ceilMaps=createDetailedMaps('ceiling',10,8);
 const plywoodMaps=createDetailedMaps('plywood',1,1);
 const timberMaps=createDetailedMaps('timber',1,1);
 const metalMaps=createDetailedMaps('metal',1,1);
 const hazardMaps=createDetailedMaps('hazard',6,1);
+const drumBlueMaps=createDetailedMaps('drumBlue',1,1);
+const drumRedMaps=createDetailedMaps('drumRed',1,1);
 const glockGripMaps=createDetailedMaps('glockGrip',2,2);
 const skinMaps=createDetailedMaps('skin',1,1);
 const enemyClothMaps=createDetailedMaps('enemyCloth',1,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.05,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
- wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.045,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
- ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.04,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
+ floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.045,roughnessMap:floorMaps.roughnessMap,roughness:.9,metalness:.06}),
+ wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.045,roughnessMap:wallMaps.roughnessMap,roughness:.88,metalness:.08}),
+ ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.04,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.25,side:THREE.DoubleSide}),
  dark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x32373c,roughness:.58,metalness:.45}),
  wood:new THREE.MeshStandardMaterial({map:plywoodMaps.map,bumpMap:plywoodMaps.bumpMap,bumpScale:.05,roughnessMap:plywoodMaps.roughnessMap,roughness:.84,metalness:.05}),
  timber:new THREE.MeshStandardMaterial({map:timberMaps.map,bumpMap:timberMaps.bumpMap,bumpScale:.045,roughnessMap:timberMaps.roughnessMap,roughness:.86,metalness:.05}),
- metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
+ metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,roughnessMap:metalMaps.roughnessMap,roughness:.34,metalness:.76}),
  hazard:new THREE.MeshStandardMaterial({map:hazardMaps.map,bumpMap:hazardMaps.bumpMap,bumpScale:.02,roughness:.65,metalness:.18}),
+ drumBlue:new THREE.MeshStandardMaterial({map:drumBlueMaps.map,roughness:.45,metalness:.42}),
+ drumRed:new THREE.MeshStandardMaterial({map:drumRedMaps.map,roughness:.45,metalness:.42}),
  tire:new THREE.MeshStandardMaterial({color:0x1b1d20,roughness:.90,metalness:.05}),
  skin:new THREE.MeshStandardMaterial({map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.02,roughnessMap:skinMaps.roughnessMap,roughness:.6,metalness:.03}),
  black:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x181c20,roughness:.44,metalness:.58}),
@@ -397,14 +412,15 @@ const mat={
  visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x7a2b00,roughness:.18,metalness:.6})
 };
 
-const PLAYER_STAND_HEIGHT=1.65,CEILING_BOTTOM=3.65,radius=.28;
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,32),mat.floor);
+// 倉庫の高さを確保し、2階キャットウォークでも頭が天井に当たらないように設定
+const PLAYER_STAND_HEIGHT=1.65,CEILING_BOTTOM=6.2,radius=.26;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(44,36),mat.floor);
 floor.rotation.x=-Math.PI/2;
 floor.position.y=0;
 floor.receiveShadow=true;
 scene.add(floor);
 
-const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(40,30),mat.ceiling);
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(44,36),mat.ceiling);
 ceiling.rotation.x=Math.PI/2;
 ceiling.position.y=CEILING_BOTTOM;
 scene.add(ceiling);
@@ -418,34 +434,35 @@ function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castS
  scene.add(m);
  if(solid){
   const bottom=y-sy/2,top=y+sy/2;
-  const t=type==='auto'?((sy<=1.1&&bottom<=.05)?'platform':'wall'):type;
+  const t=type==='auto'?((sy<=1.2&&bottom<=.05)?'platform':'wall'):type;
   colliders.push({x,z,hx:sx/2,hz:sz/2,bottom,top,type:t});
  }
  if(shootable)worldTargets.push(m);
  return m;
 }
 
-function wall(x,z,sx,sz){
- box(x,1.8,z,sx,3.6,sz,mat.wall,true,true,'wall',false,true);
+function wall(x,z,sx,sz,h=5.8){
+ box(x,h/2,z,sx,h,sz,mat.wall,true,true,'wall',false,true);
  if(sx>sz){
   box(x,.09,z,sx,.18,sz+.08,mat.dark,false,false,'auto',false,true);
-  const hzPos=z>0?z-sz/2-.14:z+sz/2+.14;
-  box(x,.016,hzPos,sx-.4,.024,.22,mat.hazard,false,false,'auto',false,true);
+  const hzPos=z>0?z-sz/2-.16:z+sz/2+.16;
+  box(x,.016,hzPos,sx-.5,.024,.22,mat.hazard,false,false,'auto',false,true);
  }else{
   box(x,.09,z,sx+.08,.18,sz,mat.dark,false,false,'auto',false,true);
-  const hxPos=x>0?x-sx/2-.14:x+sx/2+.14;
-  box(hxPos,.016,z,.22,.024,sz-.4,mat.hazard,false,false,'auto',false,true);
+  const hxPos=x>0?x-sx/2-.16:x+sx/2+.16;
+  box(hxPos,.016,z,.22,.024,sz-.5,mat.hazard,false,false,'auto',false,true);
  }
 }
-wall(0,-15,40,.5);wall(0,15,40,.5);wall(-20,0,.5,30);wall(20,0,.5,30);
+wall(0,-17.5,44,.5,6.0);wall(0,17.5,44,.5,6.0);wall(-21.5,0,.5,35,6.0);wall(21.5,0,.5,35,6.0);
 
-for(let z=-12;z<=12;z+=6){
- box(0,3.48,z,39,.22,.28,mat.dark,false,true,'auto',false,false);
- box(0,3.34,z,39,.05,.38,mat.metal,false,false,'auto',false,false);
- const fixture=new THREE.Mesh(new THREE.BoxGeometry(1.15,.05,.22),new THREE.MeshBasicMaterial({color:0xfff3db}));
- fixture.position.set(0,3.30,z);scene.add(fixture);
- if(z===-6||z===6){
-  const l=new THREE.PointLight(0xffebd0,.78,12);l.position.set(0,3.15,z);scene.add(l);
+// 倉庫の鉄骨梁・照明（画像上部のトラス・吊り照明イメージ）
+for(let z=-12;z<=12;z+=8){
+ box(0,5.75,z,42,.28,.34,mat.dark,false,true,'auto',false,false);
+ box(0,5.52,z,42,.06,.42,mat.metal,false,false,'auto',false,false);
+ const fixture=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.26),new THREE.MeshBasicMaterial({color:0xfff3db}));
+ fixture.position.set(0,5.46,z);scene.add(fixture);
+ if(z===-4||z===4){
+  const l=new THREE.PointLight(0xffebd0,.95,16);l.position.set(0,5.2,z);scene.add(l);
  }
 }
 
@@ -479,6 +496,16 @@ function lowWoodCover(x,z,w,d,h,rotY=0,baseY=0){
  colliders.push({x,z,hx,hz,bottom:baseY,top:baseY+h+.05,type:'platform'});
 }
 
+function drumBarrel(x,z,colorType='blue'){
+ const h=.92,rad=.30;
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,18),colorType==='red'?mat.drumRed:mat.drumBlue);
+ m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);worldTargets.push(m);
+ const rimT=new THREE.Mesh(new THREE.CylinderGeometry(rad+.012,rad+.012,.04,18),mat.dark);
+ rimT.position.set(x,h-.12,z);scene.add(rimT);
+ const rimB=rimT.clone();rimB.position.y=.12;scene.add(rimB);
+ colliders.push({x,z,hx:rad,hz:rad,bottom:0,top:h,type:'platform',cylinder:true,radius:rad});
+}
+
 function tireStack(x,z,count=2){
  const hEach=.26;
  for(let i=0;i<count;i++){
@@ -503,41 +530,72 @@ function buildLadder(x,zFront,height,width=.64,dirZ=-1){
   const rung=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,width,10),mat.hazard);
   rung.rotation.z=Math.PI/2;rung.position.set(0,ry,0);rung.castShadow=true;g.add(rung);
  }
- ladders.push({x,z:zFront,hx:width/2+.28,hz:.42,bottom:0,top:height,topLandingZ:zFront+dirZ*.58});
+ ladders.push({x,z:zFront,hx:width/2+.30,hz:.46,bottom:0,top:height,topLandingZ:zFront+dirZ*.62});
 }
 
-// 左右対称の屋内サバゲーフィールド（X=0 中心対称）
-woodBarricade(0,0,3.8,1.35,0);
-lowWoodCover(0,-3.4,2.4,.55,.52,0,0);
-lowWoodCover(0,3.4,2.4,.55,.52,0,0);
+// 画像のような倉庫内部の2層キャットウォーク・階段・ドラム缶・木箱群
+// 1. 奥側・左右側面の2階キャットウォーク（高さ 2.1m）
+const catwalkH=2.1;
+// 奥の横キャットウォーク（z = -12.2）
+box(0,catwalkH/2,-12.2,28,catwalkH,3.4,mat.timber,true,true,'platform',true,true);
+// 左側の縦キャットウォーク（x = -15.5, z = -4 〜 8）
+box(-15.5,catwalkH/2,2,3.4,catwalkH,14,mat.timber,true,true,'platform',true,true);
+// 右側の縦キャットウォーク（x = 15.5, z = -4 〜 8）
+box(15.5,catwalkH/2,2,3.4,catwalkH,14,mat.timber,true,true,'platform',true,true);
 
-const sideDeckTop=0.96;
-for(const side of [-1,1]){
- const dx=side*11.5;
- box(dx,sideDeckTop/2,0,5.2,sideDeckTop,6.4,mat.timber,true,true,'platform',true,true);
- lowWoodCover(dx-side*2.35,0,.36,5.8,.46,0,sideDeckTop);
- for(let st=0;st<4;st++){
-  const sh=(st+1)*(sideDeckTop/4);
-  const sz=4.85-st*.52;
-  box(dx,sh/2,sz,1.8,sh,.54,mat.wood,true,true,'step',true,true);
+// キャットウォークを支える鉄骨柱
+for(const px of [-12,-4,4,12]){
+ box(px,catwalkH/2,-10.6,.22,catwalkH,.22,mat.dark,true,true,'wall',true,true);
+}
+for(const pz of [-3,2,7]){
+ box(-13.9,catwalkH/2,pz,.22,catwalkH,.22,mat.dark,true,true,'wall',true,true);
+ box(13.9,catwalkH/2,pz,.22,catwalkH,.22,mat.dark,true,true,'wall',true,true);
+}
+
+// キャットウォークの腰高手すり（低いカバーとして射線・乗り越えも快適）
+lowWoodCover(0,.32,-10.62,25,.42,0,catwalkH);
+lowWoodCover(-13.92,.32,2,.42,Math.PI/2,catwalkH);
+lowWoodCover(13.92,.32,2,.42,Math.PI/2,catwalkH);
+
+// 2階キャットウォークへ上がる階段（滑らかに上れるステップ間隔）
+function buildStairwayZ(x,zStart,dirZ,steps,topH,stepDepth=.62,width=2.0){
+ for(let i=0;i<steps;i++){
+  const frac=(i+1)/steps;
+  const h=topH*frac;
+  const sz=zStart+dirZ*(i*stepDepth);
+  box(x,h/2,sz,width,h,stepDepth+.06,mat.wood,true,true,'step',true,true);
  }
- buildLadder(dx,-3.28,sideDeckTop,.64,-1);
 }
+// 左手前〜中央寄りの階段（z = 8.5 -> 6.0 へ上昇しデッキ接続）
+buildStairwayZ(-15.5,8.6,-1,7,catwalkH,.52,2.0);
+// 右手前〜中央寄りの階段
+buildStairwayZ(15.5,8.6,-1,7,catwalkH,.52,2.0);
+// 奥キャットウォークへ上がる階段
+buildStairwayZ(-7.5,-7.2,-1,7,catwalkH,.55,2.0);
+buildStairwayZ(7.5,-7.2,-1,7,catwalkH,.55,2.0);
 
-for(const side of [-1,1]){
- woodBarricade(side*5.2,7.2,3.2,1.25,side*.22);
- lowWoodCover(side*14.5,8.5,2.4,.55,.52,0,0);
- tireStack(side*8.8,10.5,2);
+// 2階キャットウォーク上の物資（ドラム缶・木箱）
+drumBarrel(-10.5,catwalkH,'blue');
+drumBarrel(10.5,catwalkH,'red');
+lowWoodCover(-15.5,catwalkH,1.3,1.1,.58,0,catwalkH);
+lowWoodCover(15.5,catwalkH,1.3,1.1,.58,0,catwalkH);
 
- woodBarricade(side*5.2,-7.2,3.2,1.25,-side*.22);
- lowWoodCover(side*14.5,-8.5,2.4,.55,.52,0,0);
- tireStack(side*8.8,-10.5,2);
-}
+// 1階メインフロアのドラム缶・木箱・バリケード（画像中央の配置をイメージ）
+drumBarrel(-1.6,1.2,'blue');
+drumBarrel(-0.6,2.1,'blue');
+drumBarrel(0.7,1.5,'blue');
+drumBarrel(-2.2,-2.4,'red');
+drumBarrel(2.4,-2.2,'red');
 
-woodBarricade(-5.5,0,2.4,1.20,Math.PI/2);
-woodBarricade(5.5,0,2.4,1.20,Math.PI/2);
+lowWoodCover(0,0,2.2,1.3,.68,0,0);
+lowWoodCover(-4.8,3.6,1.4,1.2,.62,0,0);
+lowWoodCover(5.2,-3.8,1.5,1.2,.62,0,0);
+woodBarricade(-6.8,-1.2,2.8,1.25,.25);
+woodBarricade(6.8,1.4,2.8,1.25,-.25);
+tireStack(4.2,6.4,2);
+tireStack(-4.4,-6.2,2);
 
-const player={x:0,z:11.8,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0,climbing:false};
+const player={x:0,z:12.5,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0,climbing:false};
 function getPlayerHeight(){
  if(player.posture===1)return 1.15;
  if(player.posture===2)return .58;
@@ -582,7 +640,8 @@ let sprinting=false,slideTime=0,slideCooldown=0,slideDX=0,slideDZ=0,slideSpeed=0
 let airSpeedBoost=0;
 let fireMode='A';
 
-const MAG_SIZE=17,FIRE_INTERVAL=.20,ADS_TARGET_FOV=68,ADS_READY_FOV=70,RELOAD_TIME=2.25,JUMP_VELOCITY=6.4;
+// 覗き込み（ADS）の違和感をなくすため、FOV変化と移行を素早く自然に調整
+const MAG_SIZE=17,FIRE_INTERVAL=.19,ADS_TARGET_FOV=72,ADS_READY_FOV=75,RELOAD_TIME=2.15,JUMP_VELOCITY=6.5;
 let ammo=17,reserveAmmo=51,reloading=false,reloadTimer=0,lastShotTime=-10;
 let playerHP=100,kills=0,matchTime=0,gameStarted=false,dead=false;
 const status=document.getElementById('status'),hpBar=document.getElementById('hpBar');
@@ -750,12 +809,13 @@ const droppedMag=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetalM
 pistol.add(droppedMag);droppedMag.visible=false;
 let droppedMagActive=false,droppedMagVelocity=0;
 
-const flash=new THREE.Mesh(new THREE.SphereGeometry(.052,10,10),new THREE.MeshBasicMaterial({color:0xffe48f}));
+const flash=new THREE.Mesh(new THREE.SphereGeometry(.046,10,10),new THREE.MeshBasicMaterial({color:0xffe48f}));
 flash.position.set(0,.040,-.46);slideGroup.add(flash);flash.visible=false;
 const muzzleLight=new THREE.PointLight(0xffa642,0,4.8);muzzleLight.position.set(0,.05,-.50);slideGroup.add(muzzleLight);
 
-const normalPosition=new THREE.Vector3(.25,-.245,-.64);
-const aimPosition=new THREE.Vector3(0,-.075,-.38);
+// 覗き込み（ADS）時にサイトラインが中央に真っ直ぐ合い、近すぎて視界を塞がない位置に調整
+const normalPosition=new THREE.Vector3(.23,-.225,-.58);
+const aimPosition=new THREE.Vector3(0,-.0745,-.34);
 weapon.position.copy(normalPosition);
 let slideTimer=0,moveBob=0,weaponSwayX=0,weaponSwayY=0,weaponRollSway=0;
 
@@ -804,9 +864,9 @@ function shoot(){
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
  lastShotTime=now;ammo--;updateHUD();
 
- recoil=Math.min(.18,recoil+.12);
+ recoil=Math.min(.14,recoil+.09);
  aimKick=0;
- slideTimer=.12;flash.visible=true;muzzleLight.intensity=5.5;flashTime=.045;ejectCasing();
+ slideTimer=.11;flash.visible=true;muzzleLight.intensity=5.0;flashTime=.042;ejectCasing();
 
  camera.updateMatrixWorld(true);
  shotRaycaster.near=.04;shotRaycaster.far=120;
@@ -828,16 +888,17 @@ function shoot(){
  if(ammo===0&&reserveAmmo>0)startReload();
 }
 
+// 障害物での引っかかり防止のため、当たり判定と床高さ判定を滑らかに調整
 function getFloorHeight(x,z){
  let h=0;
  for(const c of colliders){
   if(c.type==='wall')continue;
   let inside;
-  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<=c.radius+radius+.06;
+  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<=c.radius+radius+.08;
   else{
    const nx=THREE.MathUtils.clamp(x,c.x-c.hx,c.x+c.hx);
    const nz=THREE.MathUtils.clamp(z,c.z-c.hz,c.z+c.hz);
-   inside=Math.hypot(x-nx,z-nz)<=radius+.06;
+   inside=Math.hypot(x-nx,z-nz)<=radius+.08;
   }
   if(inside&&c.top>h)h=c.top;
  }
@@ -848,15 +909,15 @@ function getLandingSurface(x,z,prev,cur){
  for(const c of colliders){
   if(c.type==='wall')continue;
   let inside;
-  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<=c.radius+radius*.75;
+  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<=c.radius+radius*.8;
   else{
    const nx=THREE.MathUtils.clamp(x,c.x-c.hx,c.x+c.hx);
    const nz=THREE.MathUtils.clamp(z,c.z-c.hz,c.z+c.hz);
-   inside=Math.hypot(x-nx,z-nz)<=radius*.65;
+   inside=Math.hypot(x-nx,z-nz)<=radius*.7;
   }
-  if(inside&&prev>=c.top-.025&&cur<=c.top&&(h===null||c.top>h))h=c.top;
+  if(inside&&prev>=c.top-.04&&cur<=c.top&&(h===null||c.top>h))h=c.top;
  }
- if(prev>=-.015&&cur<=0&&(h===null||h<0))h=0;
+ if(prev>=-.02&&cur<=0&&(h===null||h<0))h=0;
  return h;
 }
 function blocked(x,z,feet){
@@ -864,15 +925,16 @@ function blocked(x,z,feet){
  for(const c of colliders){
   if(c.type==='step')continue;
   let inside;
-  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<c.radius+radius;
+  if(c.cylinder)inside=Math.hypot(x-c.x,z-c.z)<c.radius+radius*.92;
   else{
    const nx=THREE.MathUtils.clamp(x,c.x-c.hx,c.x+c.hx);
    const nz=THREE.MathUtils.clamp(z,c.z-c.hz,c.z+c.hz);
-   inside=Math.hypot(x-nx,z-nz)<radius;
+   inside=Math.hypot(x-nx,z-nz)<radius*.92;
   }
   if(!inside)continue;
   if(c.type==='wall')return true;
-  if(feet>=c.top-.07||feet+pHeight<=c.bottom+.02)continue;
+  // 足元より十分低い段差・プラットフォームは乗り越え・上り下りを許可
+  if(feet>=c.top-.14||feet+pHeight<=c.bottom+.02)continue;
   return true;
  }
  return false;
@@ -880,8 +942,8 @@ function blocked(x,z,feet){
 function canMoveTo(x,z){
  const nf=getFloorHeight(x,z);
  if(player.grounded){
-  if(nf-player.floorY>.55)return false;
-  return !blocked(x,z,nf);
+  if(nf-player.floorY>.65)return false;
+  return !blocked(x,z,Math.max(player.floorY,nf));
  }
  return !blocked(x,z,player.floorY+player.jump);
 }
@@ -889,17 +951,21 @@ function tryMove(x,z){
  if(!canMoveTo(x,z))return false;
  const old=player.floorY,nf=getFloorHeight(x,z);
  player.x=x;player.z=z;
- if(player.grounded&&old-nf>.55){player.grounded=false;player.jump=0;player.vy=0}
+ if(player.grounded&&old-nf>.65){player.grounded=false;player.jump=0;player.vy=0}
  return true;
 }
+// 障害物に当たった際に壁沿い・斜め方向へスムーズに滑らせるスライド移動
 function movePlayer(dx,dz){
- const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.055)),sx=dx/n,sz=dz/n;
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.05)),sx=dx/n,sz=dz/n;
  for(let i=0;i<n;i++){
   const x=player.x,z=player.z;
   if(tryMove(x+sx,z+sz))continue;
   const ax=canMoveTo(x+sx,z),az=canMoveTo(x,z+sz);
-  if(ax)tryMove(x+sx,z);
-  if(az)tryMove(player.x,z+sz);
+  if(ax&&tryMove(x+sx,z))continue;
+  if(az&&tryMove(x,z+sz))continue;
+  // 角で引っかかる場合、少し角度をずらして抜ける
+  if(canMoveTo(x+sx*.65,z-sz*.65)&&tryMove(x+sx*.65,z-sz*.65))continue;
+  if(canMoveTo(x-sx*.65,z+sz*.65)&&tryMove(x-sx*.65,z+sz*.65))continue;
  }
 }
 function updateVertical(dt){
@@ -924,14 +990,14 @@ function updateVertical(dt){
  if(player.grounded){
   airSpeedBoost=0;
   const target=getFloorHeight(player.x,player.z),d=target-player.floorY;
-  if(Math.abs(d)<=.55){
-   const step=6.5*dt;player.floorY=Math.abs(d)<=step?target:player.floorY+Math.sign(d)*step;
-  }else if(d<-.55){player.grounded=false;player.jump=0;player.vy=0}
+  if(Math.abs(d)<=.65){
+   const step=9.5*dt;player.floorY=Math.abs(d)<=step?target:player.floorY+Math.sign(d)*step;
+  }else if(d<-.65){player.grounded=false;player.jump=0;player.vy=0}
   return;
  }
  const pHeight=getPlayerHeight();
  const prev=player.floorY+player.jump;
- player.vy-=15*dt;player.jump+=player.vy*dt;
+ player.vy-=15.5*dt;player.jump+=player.vy*dt;
  let cur=player.floorY+player.jump;
  if(player.vy>0&&cur+pHeight>=CEILING_BOTTOM){
   player.jump=CEILING_BOTTOM-player.floorY-pHeight;player.vy=0;cur=player.floorY+player.jump;
@@ -944,13 +1010,13 @@ function updateVertical(dt){
 }
 function updateCamera(){
  const h=player.posture===1?1.05:player.posture===2?.48:player.posture===3?.62:1.65;
- const bobY=(Math.hypot(joy.x,joy.y)>.08&&player.grounded&&!aiming)?Math.sin(moveBob*2)*.018:0;
+ const bobY=(Math.hypot(joy.x,joy.y)>.08&&player.grounded&&!aiming)?Math.sin(moveBob*2)*.014:0;
  camera.position.set(player.x,player.floorY+h+player.jump+bobY,player.z);
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-const botWaypoints=[[-11.5,-10],[0,-8],[11.5,-10],[14,0],[11.5,10],[0,8],[-11.5,10],[-14,0]];
-const botInitialSpawns=[[-11.5,-10],[11.5,-10],[0,-11]];
+const botWaypoints=[[-11.5,-11],[0,-9],[11.5,-11],[14.5,0],[11.5,11],[0,9],[-11.5,11],[-14.5,0]];
+const botInitialSpawns=[[-10.5,-11.5],[10.5,-11.5],[0,-11.5]];
 const flankSides=[-1,1,0];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 function createBot(x,z,index){
@@ -1068,7 +1134,7 @@ function lineOfSight(from,to){
 function botSeesPlayer(b){
  const from=new THREE.Vector3(b.group.position.x,1.35,b.group.position.z);
  const to=new THREE.Vector3(player.x,1.2+player.jump,player.z);
- return Math.hypot(player.x-b.group.position.x,player.z-b.group.position.z)<19&&lineOfSight(from,to);
+ return Math.hypot(player.x-b.group.position.x,player.z-b.group.position.z)<20&&lineOfSight(from,to);
 }
 function playerSeesBot(b){
  if(!b.alive)return false;
@@ -1076,7 +1142,7 @@ function playerSeesBot(b){
  const from=new THREE.Vector3(player.x,player.floorY+eyeH+player.jump,player.z);
  const to=new THREE.Vector3(b.group.position.x,1.25,b.group.position.z);
  const dist=from.distanceTo(to);
- if(dist>22)return false;
+ if(dist>24)return false;
  return lineOfSight(from,to);
 }
 function chooseCover(b){
@@ -1134,9 +1200,9 @@ function runLoadingThen(nextScreen,onComplete=()=>{}){
  loadBar.style.width='0%';
  loadPercent.textContent='0%';
  const stages=[
-  [22,'コンクリート床・ハザードライン展開中'],
-  [54,'木製バリケード・対称カバー配置中'],
-  [82,'左右デッキ・階段・ハシゴ同期中'],
+  [22,'倉庫フロア・ハザードライン展開中'],
+  [54,'2階キャットウォーク・階段構築中'],
+  [82,'ドラム缶・木製バリケード配置中'],
   [100,'準備完了']
  ];
  let idx=0;
@@ -1183,7 +1249,7 @@ function resetBotAI(b){
  b.coverHold=0;b.flankTarget=null;b.flankTimer=0;b.patrolWait=0;
 }
 function respawnBot(bot){
- const spots=[[-11.5,-10],[11.5,-10],[0,-11],[-13,5],[13,5]];
+ const spots=[[-10.5,-11.5],[10.5,-11.5],[0,-11.5],[-13.5,4],[13.5,4]];
  const p=spots[(bot.index+Math.floor(Math.random()*spots.length))%spots.length];
  bot.group.position.set(p[0],0,p[1]);bot.hp=100;bot.alive=true;bot.group.visible=true;
  bot.hpFill.scale.x=1;bot.hpFill.position.x=0;bot.attack=1;
@@ -1336,14 +1402,14 @@ const homeSensInput=document.getElementById('homeSens');
 const homeSensVal=document.getElementById('homeSensVal');
 let sensitivity=50;
 try{
- const v=Number(localStorage.getItem('raze-test32-sensitivity')||localStorage.getItem('raze-test31-sensitivity'));
+ const v=Number(localStorage.getItem('raze-test33-sensitivity')||localStorage.getItem('raze-test32-sensitivity'));
  if(v>=10&&v<=100)sensitivity=v;
 }catch(e){}
 function applySensitivity(val){
  sensitivity=THREE.MathUtils.clamp(Number(val)||50,10,100);
  sensitivityInput.value=sensitivity;sensitivityValue.textContent=sensitivity;
  homeSensInput.value=sensitivity;homeSensVal.textContent=sensitivity;
- try{localStorage.setItem('raze-test32-sensitivity',sensitivity)}catch(e){}
+ try{localStorage.setItem('raze-test33-sensitivity',sensitivity)}catch(e){}
 }
 applySensitivity(sensitivity);
 sensitivityInput.addEventListener('input',()=>applySensitivity(sensitivityInput.value));
@@ -1492,12 +1558,12 @@ function saveLayout(){
   const top=THREE.MathUtils.clamp(Math.round(r.top),0,Math.max(0,innerHeight-Math.round(r.height)));
   out[el.id]={left,top,width:Math.round(r.width),height:Math.round(r.height)};
  }
- try{localStorage.setItem('raze-test32-layout',JSON.stringify(out))}catch(e){}
+ try{localStorage.setItem('raze-test33-layout',JSON.stringify(out))}catch(e){}
 }
 
 function restoreLayout(){
  try{
-  const raw=localStorage.getItem('raze-test32-layout')||localStorage.getItem('raze-test31-layout');
+  const raw=localStorage.getItem('raze-test33-layout')||localStorage.getItem('raze-test32-layout');
   if(raw){
    const saved=JSON.parse(raw);
    for(const el of movableElements){
@@ -1551,8 +1617,8 @@ document.getElementById('saveLayout').onclick=()=>{
 };
 document.getElementById('resetLayout').onclick=()=>{
  try{
+  localStorage.removeItem('raze-test33-layout');
   localStorage.removeItem('raze-test32-layout');
-  localStorage.removeItem('raze-test31-layout');
  }catch(e){}
  for(const el of movableElements){
   el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';
@@ -1579,10 +1645,10 @@ function setMode(m){
  document.getElementById('modeB').classList.toggle('selected',m==='B');
  document.getElementById('homeModeA').classList.toggle('selected',m==='A');
  document.getElementById('homeModeB').classList.toggle('selected',m==='B');
- try{localStorage.setItem('raze-test32-fire-mode',m)}catch(e){}
+ try{localStorage.setItem('raze-test33-fire-mode',m)}catch(e){}
 }
 try{
- const m=localStorage.getItem('raze-test32-fire-mode')||localStorage.getItem('raze-test31-fire-mode');
+ const m=localStorage.getItem('raze-test33-fire-mode')||localStorage.getItem('raze-test32-fire-mode');
  if(m==='A'||m==='B')fireMode=m;
 }catch(e){}
 document.getElementById('modeA').onclick=()=>setMode('A');
@@ -1608,7 +1674,7 @@ function drawMapRect(o,c,s,cx,cy,scale){
 }
 function drawMinimap(){
  const W=mini.width,H=mini.height,cx=W/2,cy=H/2;
- const scale=4.1,c=Math.cos(player.yaw),s=Math.sin(player.yaw);
+ const scale=3.8,c=Math.cos(player.yaw),s=Math.sin(player.yaw);
  ctx.clearRect(0,0,W,H);ctx.save();
  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
  ctx.fillStyle='#121c24';ctx.fillRect(0,0,W,H);
@@ -1617,7 +1683,7 @@ function drawMinimap(){
  for(let x=cx%grid;x<W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
  for(let y=cy%grid;y<H;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  ctx.strokeStyle='#68777e';ctx.lineWidth=3;
- const boundary=[[-20,-15],[20,-15],[20,15],[-20,15]];
+ const boundary=[[-21.5,-17.5],[21.5,-17.5],[21.5,17.5],[-21.5,17.5]];
  ctx.beginPath();
  boundary.forEach((p,i)=>{
   const q=mapPoint(p[0],p[1],c,s,cx,cy,scale);
@@ -1708,11 +1774,11 @@ function animate(){
   if(hitMarkerTime<=0)crosshairEl.classList.remove('hit');
  }
 
- recoil=THREE.MathUtils.damp(recoil,0,14,dt);
- aimKick=THREE.MathUtils.damp(aimKick,0,16,dt);
+ recoil=THREE.MathUtils.damp(recoil,0,16,dt);
+ aimKick=THREE.MathUtils.damp(aimKick,0,18,dt);
  if(slideTimer>0){
   slideTimer=Math.max(0,slideTimer-dt);
-  slideGroup.position.z=.11*Math.sin((1-slideTimer/.12)*Math.PI);
+  slideGroup.position.z=.09*Math.sin((1-slideTimer/.11)*Math.PI);
  }else slideGroup.position.z=0;
 
  for(let i=casings.length-1;i>=0;i--){
@@ -1737,16 +1803,16 @@ function animate(){
 
  flashTime-=dt;if(flashTime<=0){flash.visible=false;muzzleLight.intensity=0}
  const targetFov=aiming&&!reloading?ADS_TARGET_FOV:82;
- camera.fov=THREE.MathUtils.damp(camera.fov,targetFov,13,dt);camera.updateProjectionMatrix();
- vignette.style.opacity=aiming&&!reloading?'0.95':'0.62';
+ camera.fov=THREE.MathUtils.damp(camera.fov,targetFov,18,dt);camera.updateProjectionMatrix();
+ vignette.style.opacity=aiming&&!reloading?'0.82':'0.52';
 
  if(fireHeld&&aiming&&!reloading&&ammo>0&&camera.fov<=ADS_READY_FOV)shoot();
  const target=aiming&&!reloading?aimPosition:normalPosition;
  const moving=Math.hypot(joy.x,joy.y)>.08&&player.grounded;
  if(moving&&!aiming)moveBob+=dt*(sprinting?13:8);
- weaponSwayX=THREE.MathUtils.damp(weaponSwayX,-joy.x*.015,7,dt);
- weaponSwayY=THREE.MathUtils.damp(weaponSwayY,Math.abs(joy.y)*.006,7,dt);
- weaponRollSway=THREE.MathUtils.damp(weaponRollSway,-joy.x*(aiming?.012:.05),8,dt);
+ weaponSwayX=THREE.MathUtils.damp(weaponSwayX,aiming?0:-joy.x*.015,9,dt);
+ weaponSwayY=THREE.MathUtils.damp(weaponSwayY,aiming?0:Math.abs(joy.y)*.006,9,dt);
+ weaponRollSway=THREE.MathUtils.damp(weaponRollSway,aiming?0:-joy.x*.045,10,dt);
 
  let reloadDip=0,reloadTilt=0,reloadRoll=0,reloadZ=0;
  if(reloading){
@@ -1795,15 +1861,16 @@ function animate(){
   droppedMag.visible=false;droppedMagActive=false;slideGroup.position.z=0;
  }
 
- const recoilLift=aiming?recoil*.012:recoil*.024;
- const recoilBack=aiming?recoil*.045:recoil*.080;
- const recoilRotX=aiming?recoil*.022:recoil*.055;
+ const recoilLift=aiming?recoil*.008:recoil*.022;
+ const recoilBack=aiming?recoil*.032:recoil*.075;
+ const recoilRotX=aiming?recoil*.014:recoil*.050;
+ const dampRate=aiming?20:14;
 
- weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX+(moving&&!aiming?Math.cos(moveBob)*.007:0),14,dt);
- weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:.0015)+weaponSwayY-recoilLift-reloadDip,14,dt);
- weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoilBack+reloadZ,14,dt);
- weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoilRotX+reloadTilt,14,dt);
- weapon.rotation.z=THREE.MathUtils.damp(weapon.rotation.z,reloadRoll+weaponRollSway,14,dt);
+ weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX+(moving&&!aiming?Math.cos(moveBob)*.007:0),dampRate,dt);
+ weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:0)+weaponSwayY-recoilLift-reloadDip,dampRate,dt);
+ weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoilBack+reloadZ,dampRate,dt);
+ weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoilRotX+reloadTilt,dampRate,dt);
+ weapon.rotation.z=THREE.MathUtils.damp(weapon.rotation.z,reloadRoll+weaponRollSway,dampRate,dt);
  document.getElementById('crosshair').style.opacity=aiming?'0':'1';
  updateCamera();
  miniTimer+=dt;if(miniTimer>.12){drawMinimap();miniTimer=0}
@@ -1812,7 +1879,7 @@ function animate(){
 animate();
 
 function resetMatchState(){
- player.x=0;player.z=11.8;player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;
+ player.x=0;player.z=12.5;player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;
  player.floorY=0;player.grounded=true;player.posture=0;player.climbing=false;airSpeedBoost=0;
  playerHP=100;kills=0;matchTime=0;ammo=17;reserveAmmo=51;reloading=false;reloadTimer=0;reloadProgress=0;
  magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);freshMagazine.visible=false;
@@ -1822,7 +1889,7 @@ function resetMatchState(){
  joy.x=0;joy.y=0;joy.pointer=null;joyKnob.style.transform='translate(0,0)';
  camera.fov=82;weapon.position.copy(normalPosition);weapon.rotation.set(0,0,0);
  bots.forEach((b,idx)=>{
-  const sp=botInitialSpawns[idx]||[-11.5,-10];
+  const sp=botInitialSpawns[idx]||[-10.5,-11.5];
   b.group.position.set(sp[0],0,sp[1]);b.group.rotation.set(0,0,0);
   b.alive=true;b.hp=100;b.group.visible=true;b.respawn=0;b.attack=1+Math.random();
   b.waypoint=(idx*2)%botWaypoints.length;
