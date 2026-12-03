@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>RAZE 3D TEST29</title>
+<title>RAZE 3D TEST30</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090c0f;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%}
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 54%,rgba(0,0,0,0.52) 100%);transition:opacity .15s ease}
-#damageFlash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle at center,rgba(180,18,18,0) 40%,rgba(205,22,22,0.58) 100%);transition:opacity .08s ease-out}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 54%,rgba(0,0,0,0.55) 100%);transition:opacity .15s ease}
+#damageFlash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle at center,rgba(180,18,18,0) 38%,rgba(215,24,24,0.62) 100%);transition:opacity .08s ease-out}
 #hud{position:fixed;inset:0;color:#f3f6f8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:4}
 #title{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));font-size:14px;font-weight:800;letter-spacing:3px;color:#e6edf2}
-#status{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:12px;line-height:1.55;background:rgba(13,19,25,.58);padding:6px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16)}
+#status{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:12px;line-height:1.55;background:rgba(13,19,25,.62);padding:6px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(4px)}
 #minimap{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 76px);width:124px;height:124px;border:2px solid rgba(220,228,234,.75);border-radius:10px;background:rgba(12,18,24,.88);overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #minimapCanvas{width:100%;height:100%;display:block}
 #crosshair{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);transition:opacity .12s ease,transform .08s ease}
@@ -21,7 +21,7 @@ canvas{display:block;width:100%;height:100%}
 #crosshair:before{width:2px;height:18px;left:9px;top:1px}
 #crosshair:after{height:2px;width:18px;top:9px;left:1px}
 #crosshair.hit:before,#crosshair.hit:after{background:#ff594d}
-#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
+#look{position:absolute;right:0;top:0;width:54%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
 #joyArea{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at center,rgba(255,255,255,.14),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.42);pointer-events:auto;touch-action:none;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 #joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(200,210,220,.65));border:2px solid rgba(255,255,255,.9);pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}
 .btn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.68);background:rgba(24,32,42,.85);color:#fff;border-radius:50%;font-weight:800;display:flex;align-items:center;justify-content:center;user-select:none;z-index:4;box-shadow:0 5px 14px rgba(0,0,0,.45)}
@@ -68,7 +68,7 @@ canvas{display:block;width:100%;height:100%}
 <div id="vignette"></div>
 <div id="damageFlash"></div>
 <div id="hud">
- <div id="title">RAZE / 3D TEST 29</div>
+ <div id="title">RAZE / 3D TEST 30</div>
  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 3</div>
  <div class="hpWrap">PLAYER HP<div class="hpBack"><div id="hpBar"></div></div></div>
  <div id="minimap"><canvas id="minimapCanvas" width="250" height="250"></canvas></div>
@@ -100,7 +100,7 @@ canvas{display:block;width:100%;height:100%}
  <div class="homeCard">
   <div class="homeTag">TACTICAL CQB SIMULATOR</div>
   <h1>RAZE 3D</h1>
-  <div class="subTitle">TEST 29 // G17 SPEC &amp; STEALTH RADAR</div>
+  <div class="subTitle">TEST 30 // ENHANCED PBR &amp; CQB</div>
   <div class="homeBox">
    <div class="homeBoxLabel">射撃操作モード</div>
    <div class="modeRow">
@@ -133,8 +133,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x525b62);
-scene.fog=new THREE.FogExp2(0x525b62,0.020);
+scene.background=new THREE.Color(0x49535c);
+scene.fog=new THREE.FogExp2(0x49535c,0.019);
 
 const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,100);
 camera.rotation.order='YXZ';
@@ -145,25 +145,25 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.2;
+renderer.toneMappingExposure=1.22;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xdce7f0,0x2a2621,1.4));
-const sun=new THREE.DirectionalLight(0xffe2ba,2.3);
-sun.position.set(-10,16,9);
+scene.add(new THREE.HemisphereLight(0xe4eef7,0x26221e,1.45));
+const sun=new THREE.DirectionalLight(0xffe4be,2.45);
+sun.position.set(-11,17,10);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.near=1;
-sun.shadow.camera.far=52;
-const dCam=23;
+sun.shadow.camera.far=54;
+const dCam=22;
 sun.shadow.camera.left=-dCam;sun.shadow.camera.right=dCam;
 sun.shadow.camera.top=dCam;sun.shadow.camera.bottom=-dCam;
 sun.shadow.bias=-0.0005;
 scene.add(sun);
 
-const rimLight=new THREE.DirectionalLight(0x7ca2c4,.55);
+const rimLight=new THREE.DirectionalLight(0x88b2d8,.65);
 rimLight.position.set(12,8,-12);
 scene.add(rimLight);
 
@@ -184,18 +184,31 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  const rand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 
  if(type==='concreteFloor'){
-  ctx.fillStyle='#595853';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#c8c8c8';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<50;i++){
-   const x=rand()*S,y=rand()*S,rad=28+rand()*85;
+  ctx.fillStyle='#585752';ctx.fillRect(0,0,S,S);
+  rctx.fillStyle='#c4c4c4';rctx.fillRect(0,0,S,S);
+  for(let i=0;i<65;i++){
+   const x=rand()*S,y=rand()*S,rad=24+rand()*95;
    const g=ctx.createRadialGradient(x,y,2,x,y,rad);
-   const dark=rand()>.45;
-   g.addColorStop(0,dark?'rgba(32,31,28,0.20)':'rgba(130,128,120,0.12)');
+   const dark=rand()>.42;
+   g.addColorStop(0,dark?'rgba(28,27,24,0.24)':'rgba(138,136,128,0.13)');
    g.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
   }
-  ctx.strokeStyle='rgba(26,25,22,0.55)';ctx.lineWidth=3;
-  bctx.strokeStyle='#353535';bctx.lineWidth=4;
+  // 微細なひび割れ
+  for(let c=0;c<6;c++){
+   let cx=rand()*S,cy=rand()*S,ang=rand()*Math.PI*2;
+   ctx.strokeStyle='rgba(22,21,19,0.45)';ctx.lineWidth=1.4;
+   bctx.strokeStyle='#2c2c2c';bctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(cx,cy);bctx.beginPath();bctx.moveTo(cx,cy);
+   for(let step=0;step<14;step++){
+    ang+=(rand()-.5)*.65;
+    cx+=Math.cos(ang)*14;cy+=Math.sin(ang)*14;
+    ctx.lineTo(cx,cy);bctx.lineTo(cx,cy);
+   }
+   ctx.stroke();bctx.stroke();
+  }
+  ctx.strokeStyle='rgba(24,23,20,0.62)';ctx.lineWidth=3;
+  bctx.strokeStyle='#303030';bctx.lineWidth=4;
   for(let i=0;i<=4;i++){
    const p=(S/4)*i;
    ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,S);ctx.stroke();
@@ -204,64 +217,121 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    bctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(S,p);bctx.stroke();
   }
  }else if(type==='concreteWall'){
-  ctx.fillStyle='#78766f';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#d2d2d2';rctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#76746d';ctx.fillRect(0,0,S,S);
+  rctx.fillStyle='#cfcfcf';rctx.fillRect(0,0,S,S);
   const cols=4,rows=2;
   for(let gx=0;gx<cols;gx++){
    for(let gy=0;gy<rows;gy++){
     const x=gx*(S/cols),y=gy*(S/rows),w=S/cols,h=S/rows;
-    ctx.strokeStyle='rgba(36,35,31,0.5)';ctx.lineWidth=2.5;
+    const tone=(rand()-.5)*10;
+    ctx.fillStyle=`rgba(${118+tone},${116+tone},${109+tone},0.35)`;
+    ctx.fillRect(x+2,y+2,w-4,h-4);
+    ctx.strokeStyle='rgba(32,31,28,0.58)';ctx.lineWidth=2.5;
     ctx.strokeRect(x,y,w,h);
-    bctx.strokeStyle='#3d3d3d';bctx.lineWidth=3;
+    bctx.strokeStyle='#363636';bctx.lineWidth=3.5;
     bctx.strokeRect(x,y,w,h);
+    // パネル角のボルト跡
+    for(const [bx,by] of [[x+10,y+10],[x+w-10,y+10],[x+10,y+h-10],[x+w-10,y+h-10]]){
+     ctx.fillStyle='rgba(35,34,30,0.55)';ctx.beginPath();ctx.arc(bx,by,2.5,0,Math.PI*2);ctx.fill();
+     bctx.fillStyle='#282828';ctx.beginPath();bctx.arc(bx,by,3,0,Math.PI*2);bctx.fill();
+    }
    }
   }
  }else if(type==='ceiling'){
-  ctx.fillStyle='#484c50';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#43484e';ctx.fillRect(0,0,S,S);
   for(let i=0;i<16;i++){
    const y=(S/16)*i;
-   ctx.fillStyle=i%2===0?'rgba(30,33,36,0.45)':'rgba(95,100,104,0.22)';
+   ctx.fillStyle=i%2===0?'rgba(26,29,33,0.52)':'rgba(105,112,118,0.24)';
    ctx.fillRect(0,y,S,S/16);
+   bctx.fillStyle=i%2===0?'#585858':'#9a9a9a';
+   bctx.fillRect(0,y,S,S/16);
   }
  }else if(type==='containerBlue'||type==='containerRed'){
-  const base=type==='containerBlue'?'#234759':'#6e342d';
-  const hi=type==='containerBlue'?'#34647c':'#8f483f';
-  const lo=type==='containerBlue'?'#152d39':'#471e19';
+  const base=type==='containerBlue'?'#22495c':'#72322b';
+  const hi=type==='containerBlue'?'#376c85':'#96483f';
+  const lo=type==='containerBlue'?'#132a36':'#441a15';
   ctx.fillStyle=base;ctx.fillRect(0,0,S,S);
   const ribs=16,rw=S/ribs;
   for(let i=0;i<ribs;i++){
    const x=i*rw;
    const g=ctx.createLinearGradient(x,0,x+rw,0);
-   g.addColorStop(0,lo);g.addColorStop(.35,hi);g.addColorStop(.7,base);g.addColorStop(1,lo);
+   g.addColorStop(0,lo);g.addColorStop(.32,hi);g.addColorStop(.68,base);g.addColorStop(1,lo);
    ctx.fillStyle=g;ctx.fillRect(x,0,rw,S);
+   const bg=bctx.createLinearGradient(x,0,x+rw,0);
+   bg.addColorStop(0,'#454545');bg.addColorStop(.45,'#c8c8c8');bg.addColorStop(1,'#454545');
+   bctx.fillStyle=bg;bctx.fillRect(x,0,rw,S);
+  }
+  // 裾の擦れ傷・泥はね
+  for(let k=0;k<36;k++){
+   const sx=rand()*S,sy=S-10-rand()*65,sw=8+rand()*26,sh=4+rand()*12;
+   ctx.fillStyle=rand()>.4?'rgba(42,36,30,0.35)':'rgba(190,200,210,0.14)';
+   ctx.fillRect(sx,sy,sw,sh);
   }
  }else if(type==='wood'){
-  ctx.fillStyle='#6f5030';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#6c4c2d';ctx.fillRect(0,0,S,S);
   const planks=6,ph=S/planks;
   for(let p=0;p<planks;p++){
    const y=p*ph;
-   ctx.fillStyle='rgba(105,74,42,0.92)';ctx.fillRect(0,y,S,ph-2);
-   ctx.fillStyle='#24170a';ctx.fillRect(0,y+ph-2,S,2);
+   ctx.fillStyle=p%2===0?'rgba(108,75,42,0.94)':'rgba(92,63,35,0.94)';
+   ctx.fillRect(0,y,S,ph-2);
+   // 木目ライン
+   ctx.strokeStyle='rgba(42,26,12,0.28)';ctx.lineWidth=1.4;
+   bctx.strokeStyle='#626262';bctx.lineWidth=1.5;
+   for(let g=0;g<4;g++){
+    const gy=y+6+g*((ph-10)/3);
+    ctx.beginPath();ctx.moveTo(0,gy);
+    ctx.bezierCurveTo(S*.33,gy+(rand()-.5)*6,S*.66,gy+(rand()-.5)*6,S,gy);
+    ctx.stroke();
+   }
+   ctx.fillStyle='#211408';ctx.fillRect(0,y+ph-2,S,2);
+   bctx.fillStyle='#2a2a2a';bctx.fillRect(0,y+ph-2,S,2);
   }
  }else if(type==='sandbag'){
-  ctx.fillStyle='#96815c';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#968059';ctx.fillRect(0,0,S,S);
+  rctx.fillStyle='#dcdcdc';rctx.fillRect(0,0,S,S);
+  // 麻布の織り目
+  ctx.strokeStyle='rgba(55,44,26,0.14)';ctx.lineWidth=1;
+  bctx.strokeStyle='#686868';bctx.lineWidth=1;
+  for(let i=0;i<S;i+=8){
+   ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,S);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(S,i);ctx.stroke();
+   bctx.beginPath();bctx.moveTo(i,0);bctx.lineTo(i,S);bctx.stroke();
+  }
   for(let r=0;r<4;r++){
    const y=r*(S/4);
-   ctx.strokeStyle='rgba(40,32,20,0.42)';ctx.lineWidth=2;
+   ctx.strokeStyle='rgba(36,28,16,0.48)';ctx.lineWidth=2.5;
    ctx.strokeRect(2,y+2,S-4,S/4-4);
+   bctx.strokeStyle='#353535';bctx.lineWidth=3;
+   bctx.strokeRect(2,y+2,S-4,S/4-4);
   }
  }else if(type==='metal'){
-  ctx.fillStyle='#3b4147';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#686868';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<120;i++){
+  ctx.fillStyle='#3c4248';ctx.fillRect(0,0,S,S);
+  rctx.fillStyle='#626262';rctx.fillRect(0,0,S,S);
+  for(let i=0;i<140;i++){
    const y=rand()*S;
-   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.06)';
+   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.08)';
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(S,y);ctx.stroke();
+   bctx.strokeStyle=rand()>.5?'#949494':'#686868';
+   bctx.beginPath();bctx.moveTo(0,y);bctx.lineTo(S,y);bctx.stroke();
+  }
+ }else if(type==='hazard'){
+  ctx.fillStyle='#cfa01e';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#1b1e22';
+  const stripe=32;
+  for(let i=-S;i<S*2;i+=stripe*2){
+   ctx.beginPath();
+   ctx.moveTo(i,0);ctx.lineTo(i+stripe,0);
+   ctx.lineTo(i+stripe-S,S);ctx.lineTo(i-S,S);
+   ctx.closePath();ctx.fill();
+  }
+  for(let k=0;k<45;k++){
+   ctx.fillStyle='rgba(40,36,30,0.22)';
+   ctx.fillRect(rand()*S,rand()*S,6+rand()*18,4+rand()*10);
   }
  }else if(type==='glockGrip'){
   ctx.fillStyle='#171a1e';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#d8d8d8';rctx.fillRect(0,0,S,S);
-  bctx.fillStyle='#787878';bctx.fillRect(0,0,S,S);
+  bctx.fillStyle='#787878';rctx.fillRect(0,0,S,S);
   for(let x=0;x<S;x+=6){
    for(let y=0;y<S;y+=6){
     const diag=((x+y)/6)%2===0;
@@ -280,7 +350,7 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
 
  const img=ctx.getImageData(0,0,S,S),d=img.data;
  for(let i=0;i<d.length;i+=4){
-  const n=(rand()-.5)*12;
+  const n=(rand()-.5)*11;
   d[i]=THREE.MathUtils.clamp(d[i]+n,0,255);
   d[i+1]=THREE.MathUtils.clamp(d[i+1]+n,0,255);
   d[i+2]=THREE.MathUtils.clamp(d[i+2]+n,0,255);
@@ -311,20 +381,22 @@ const redMaps=createDetailedMaps('containerRed',1,1);
 const woodMaps=createDetailedMaps('wood',1,1);
 const sandMaps=createDetailedMaps('sandbag',1,1);
 const metalMaps=createDetailedMaps('metal',1,1);
+const hazardMaps=createDetailedMaps('hazard',6,1);
 const glockGripMaps=createDetailedMaps('glockGrip',2,2);
 const skinMaps=createDetailedMaps('skin',1,1);
 const enemyClothMaps=createDetailedMaps('enemyCloth',1,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.05,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
- wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.045,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
- ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.04,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
- dark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x32373c,roughness:.58,metalness:.45}),
- blue:new THREE.MeshStandardMaterial({map:blueMaps.map,bumpMap:blueMaps.bumpMap,bumpScale:.05,roughnessMap:blueMaps.roughnessMap,roughness:.68,metalness:.32}),
- red:new THREE.MeshStandardMaterial({map:redMaps.map,bumpMap:redMaps.bumpMap,bumpScale:.05,roughnessMap:redMaps.roughnessMap,roughness:.68,metalness:.32}),
- wood:new THREE.MeshStandardMaterial({map:woodMaps.map,bumpMap:woodMaps.bumpMap,bumpScale:.045,roughnessMap:woodMaps.roughnessMap,roughness:.84,metalness:.06}),
- sand:new THREE.MeshStandardMaterial({map:sandMaps.map,bumpMap:sandMaps.bumpMap,bumpScale:.05,roughnessMap:sandMaps.roughnessMap,roughness:.94,metalness:.02}),
- metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
+ floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.055,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
+ wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.05,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
+ ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.045,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
+ dark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,color:0x32373c,roughness:.58,metalness:.45}),
+ blue:new THREE.MeshStandardMaterial({map:blueMaps.map,bumpMap:blueMaps.bumpMap,bumpScale:.055,roughnessMap:blueMaps.roughnessMap,roughness:.68,metalness:.32}),
+ red:new THREE.MeshStandardMaterial({map:redMaps.map,bumpMap:redMaps.bumpMap,bumpScale:.055,roughnessMap:redMaps.roughnessMap,roughness:.68,metalness:.32}),
+ wood:new THREE.MeshStandardMaterial({map:woodMaps.map,bumpMap:woodMaps.bumpMap,bumpScale:.05,roughnessMap:woodMaps.roughnessMap,roughness:.84,metalness:.06}),
+ sand:new THREE.MeshStandardMaterial({map:sandMaps.map,bumpMap:sandMaps.bumpMap,bumpScale:.055,roughnessMap:sandMaps.roughnessMap,roughness:.94,metalness:.02}),
+ metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.03,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
+ hazard:new THREE.MeshStandardMaterial({map:hazardMaps.map,bumpMap:hazardMaps.bumpMap,bumpScale:.02,roughness:.65,metalness:.18}),
  skin:new THREE.MeshStandardMaterial({map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.02,roughnessMap:skinMaps.roughnessMap,roughness:.6,metalness:.03}),
  black:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x181c20,roughness:.44,metalness:.58}),
  enemy:new THREE.MeshStandardMaterial({map:enemyClothMaps.map,roughness:.76,metalness:.14}),
@@ -360,17 +432,34 @@ function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castS
 }
 function wall(x,z,sx,sz){
  box(x,1.6,z,sx,3.2,sz,mat.wall,true,true,'wall',false,true);
- if(sx>sz)box(x,.09,z,sx,.18,sz+.06,mat.dark,false,false,'auto',false,true);
- else box(x,.09,z,sx+.06,.18,sz,mat.dark,false,false,'auto',false,true);
+ if(sx>sz){
+  box(x,.09,z,sx,.18,sz+.06,mat.dark,false,false,'auto',false,true);
+  box(x,.012,z+(z>0?-.42:.42),sx,.022,.24,mat.hazard,false,false,'auto',false,true);
+ }else{
+  box(x,.09,z,sx+.06,.18,sz,mat.dark,false,false,'auto',false,true);
+  box(x+(x>0?-.42:.42),.012,z,.24,.022,sz,mat.hazard,false,false,'auto',false,true);
+ }
 }
 wall(0,-15,40,.5);wall(0,15,40,.5);wall(-20,0,.5,30);wall(20,0,.5,30);
+
+// 壁際の配管・配電ボックス・消火器
+box(-19.68,2.25,-6,.12,.12,26,mat.metal,false,false,'auto',false,true);
+box(19.68,2.25,6,.12,.12,26,mat.metal,false,false,'auto',false,true);
+for(const [px,py,pz] of [[-19.62,1.45,-4],[-19.62,1.45,7],[19.62,1.45,-7],[19.62,1.45,4]]){
+ box(px,py,pz,.16,.44,.34,mat.dark,false,false,'auto',false,true);
+ const ext=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.46,12),mat.red);
+ ext.position.set(px>0?px-.12:px+.12,py-.45,pz+(px>0?-.45:.45));
+ ext.castShadow=true;scene.add(ext);
+}
 
 for(let z=-12;z<=12;z+=6){
  box(0,3.18,z,39,.22,.28,mat.dark,false,true,'auto',false,false);
  box(0,3.05,z,39,.05,.38,mat.metal,false,false,'auto',false,false);
  const fixture=new THREE.Mesh(new THREE.BoxGeometry(1.1,.05,.20),new THREE.MeshBasicMaterial({color:0xfff3db}));
  fixture.position.set(0,3.01,z);scene.add(fixture);
- const l=new THREE.PointLight(0xffebd0,.72,9.5);l.position.set(0,2.88,z);scene.add(l);
+ if(z===-6||z===6){
+  const l=new THREE.PointLight(0xffebd0,.75,11);l.position.set(0,2.88,z);scene.add(l);
+ }
 }
 for(const dx of [-11,11]){
  box(dx,3.12,0,.55,.24,29,mat.metal,false,true,'auto',false,false);
@@ -382,6 +471,10 @@ function container(x,z,sx,sz,material){
  for(let i=0;i<=Math.floor(sx/.35);i++)box(x-sx/2+i*.35,1.25,z+sz/2+.035,.055,2.38,.07,mat.metal,false,true,'auto',false,true);
  box(x,2.53,z,sx+.06,.09,sz+.06,mat.dark,false,true,'auto',true,true);
  box(x,.06,z,sx+.06,.12,sz+.06,mat.dark,false,false,'auto',false,true);
+ // コンテナコーナーの補強金具
+ for(const cx of [-sx/2,sx/2])for(const cz of [-sz/2,sz/2]){
+  box(x+cx,1.25,z+cz,.14,2.54,.14,mat.dark,false,false,'auto',true,true);
+ }
 }
 container(-9,-5,7,2.4,mat.blue);container(9,5,7,2.4,mat.red);container(1,-10,5,2.2,mat.blue);
 
@@ -390,6 +483,7 @@ function barricade(x,z,w,h){
  box(x-w/2+.12,h/2,z,.12,h+.04,.28,mat.dark,false,false,'auto',true,true);
  box(x+w/2-.12,h/2,z,.12,h+.04,.28,mat.dark,false,false,'auto',true,true);
  box(x,h*.28,z,w+.04,.10,.26,mat.metal,false,false,'auto',false,true);
+ box(x,h*.74,z,w+.04,.07,.25,mat.metal,false,false,'auto',false,true);
 }
 barricade(-3,-3,3.2,1.2);barricade(5,-1,3.5,1.35);barricade(-7,7,3.4,1.15);barricade(3,9,3,1.25);
 
@@ -413,6 +507,8 @@ function barrel(x,z){
  band.position.set(x,.66,z);scene.add(band);
  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.03,12),mat.dark);
  cap.position.set(x+.18,1.06,z+.12);scene.add(cap);
+ const cap2=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.03,10),mat.metal);
+ cap2.position.set(x-.16,1.06,z-.10);scene.add(cap2);
  colliders.push({x,z,hx:.4,hz:.4,bottom:0,top:1.05,type:'platform',cylinder:true,radius:.4});
  worldTargets.push(m);
 }
@@ -422,6 +518,11 @@ box(-14,.22,5,3,.44,3,mat.dark,true,true,'step');
 box(-14,.11,2.9,3,.22,1,mat.wood,true,true,'step');
 box(-10,.09,4,2,.18,.18,mat.wood,true,true,'step');
 box(-8,.07,4.8,1.6,.14,.16,mat.wood,true,true,'step');
+
+// 弾薬木箱（飾り＋遮蔽アクセント）
+box(-16.5,.32,-11.5,.88,.64,.72,mat.wood,false,true,'auto',true,true);
+box(-16.5,.32,-11.5,.92,.06,.76,mat.dark,false,false,'auto',false,true);
+box(16.2,.28,-11.8,.78,.56,.68,mat.wood,false,true,'auto',true,true);
 
 const player={x:0,z:11,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0};
 function getPlayerHeight(){
@@ -480,38 +581,35 @@ sightRaycaster.near=0;
 
 const effects=[],casings=[];
 const tracerGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(0,0,-1)]);
-const impactGeo=new THREE.SphereGeometry(.045,8,8);
+const impactGeo=new THREE.SphereGeometry(.048,8,8);
 const impactMat=new THREE.MeshBasicMaterial({color:0xffb52e,transparent:true,opacity:1});
 const casingGeo=new THREE.CylinderGeometry(.009,.009,.045,8);
 casingGeo.rotateZ(Math.PI/2);
-const casingMat=new THREE.MeshStandardMaterial({color:0xc89e4c,metalness:.82,roughness:.24});
+const casingMat=new THREE.MeshStandardMaterial({color:0xc89e4c,metalness:.85,roughness:.22});
 
-/* ============================================================================
-   GLOCK 17 サイト中央合わせ（手・前腕は非表示）
-   ============================================================================ */
 const weapon=new THREE.Group();camera.add(weapon);
 const pistol=new THREE.Group();weapon.add(pistol);
 const slideGroup=new THREE.Group();pistol.add(slideGroup);
 
 const slideMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.012,
+ map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.014,
  roughnessMap:metalMaps.roughnessMap,color:0x22262a,roughness:.30,metalness:.86
 });
 const slideEdgeMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0x383e45,roughness:.26,metalness:.90
+ map:metalMaps.map,color:0x3c434b,roughness:.25,metalness:.90
 });
 const barrelMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0x585f68,roughness:.22,metalness:.92
+ map:metalMaps.map,color:0x5e6670,roughness:.22,metalness:.92
 });
 const polymerMat=new THREE.MeshStandardMaterial({
- map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.028,
+ map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.03,
  roughnessMap:glockGripMaps.roughnessMap,color:0x181b1f,roughness:.78,metalness:.14
 });
 const frameMat=new THREE.MeshStandardMaterial({
  map:metalMaps.map,color:0x1c2024,roughness:.66,metalness:.22
 });
 const steelDetailMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0xa4acb4,roughness:.18,metalness:.94
+ map:metalMaps.map,color:0xa8b0b8,roughness:.18,metalness:.94
 });
 const darkMetalMat=new THREE.MeshStandardMaterial({
  map:metalMaps.map,color:0x121518,roughness:.28,metalness:.85
@@ -520,7 +618,6 @@ const grooveDarkMat=new THREE.MeshStandardMaterial({
  color:0x0b0e11,roughness:.45,metalness:.75
 });
 
-// スライド本体・面取りトップ・セレーション
 const slideBody=new THREE.Mesh(new THREE.BoxGeometry(.076,.054,.435),slideMat);
 slideBody.position.set(0,.042,-.085);slideGroup.add(slideBody);
 
@@ -550,7 +647,6 @@ slideStop.position.set(-.040,.015,-.065);pistol.add(slideStop);
 const magCatch=new THREE.Mesh(new THREE.BoxGeometry(.010,.015,.020),polymerMat);
 magCatch.position.set(.039,.002,.038);pistol.add(magCatch);
 
-// エジェクションポート・エキストラクター・チャンバー・バレル
 const ejectPort=new THREE.Mesh(new THREE.BoxGeometry(.0045,.024,.090),grooveDarkMat);
 ejectPort.position.set(.0385,.049,-.118);slideGroup.add(ejectPort);
 
@@ -566,7 +662,6 @@ barrelTube.rotation.x=Math.PI/2;barrelTube.position.set(0,.040,-.348);slideGroup
 const boreHole=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.012,16),grooveDarkMat);
 boreHole.rotation.x=Math.PI/2;boreHole.position.set(0,.040,-.412);slideGroup.add(boreHole);
 
-// ポリマーフレーム＆アンダーレール＆トリガーガード＆トリガー
 const frameDustCover=new THREE.Mesh(new THREE.BoxGeometry(.070,.022,.385),frameMat);
 frameDustCover.position.set(0,.006,-.056);pistol.add(frameDustCover);
 
@@ -590,7 +685,6 @@ triggerCurved.position.set(0,-.018,-.070);triggerCurved.rotation.x=-.15;pistol.a
 const triggerBlade=new THREE.Mesh(new THREE.BoxGeometry(.0085,.017,.0035),steelDetailMat);
 triggerBlade.position.set(0,-.016,-.077);triggerBlade.rotation.x=-.15;pistol.add(triggerBlade);
 
-// グリップ＆マガジン
 const gripGroup=new THREE.Group();
 gripGroup.position.set(0,-.005,.046);
 gripGroup.rotation.x=.38;
@@ -605,7 +699,6 @@ beavertail.position.set(0,.005,.045);beavertail.rotation.x=.46;gripGroup.add(bea
 const magwell=new THREE.Mesh(new THREE.BoxGeometry(.073,.013,.092),darkMetalMat);
 magwell.position.set(0,-.182,0);gripGroup.add(magwell);
 
-// アイアンサイト（リアサイト＆フロントサイトのラインが画面中央と一致する高さ）
 const sightMat=new THREE.MeshStandardMaterial({color:0x090c0f,metalness:.65,roughness:.25});
 const rearLeft=new THREE.Mesh(new THREE.BoxGeometry(.012,.009,.014),sightMat);
 rearLeft.position.set(-.0185,.075,-.004);slideGroup.add(rearLeft);
@@ -621,7 +714,6 @@ frontPost.position.set(0,.0755,-.284);slideGroup.add(frontPost);
 const frontDot=new THREE.Mesh(new THREE.SphereGeometry(.0024,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
 frontDot.position.set(0,.0785,-.278);slideGroup.add(frontDot);
 
-// マガジン＆リロード用パーツ
 const magazineMesh=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetalMat);
 magazineMesh.position.set(0,-.100,0);gripGroup.add(magazineMesh);
 
@@ -635,11 +727,10 @@ const droppedMag=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetalM
 pistol.add(droppedMag);droppedMag.visible=false;
 let droppedMagActive=false,droppedMagVelocity=0;
 
-const flash=new THREE.Mesh(new THREE.SphereGeometry(.048,10,10),new THREE.MeshBasicMaterial({color:0xffe48f}));
+const flash=new THREE.Mesh(new THREE.SphereGeometry(.052,10,10),new THREE.MeshBasicMaterial({color:0xffe48f}));
 flash.position.set(0,.040,-.46);slideGroup.add(flash);flash.visible=false;
-const muzzleLight=new THREE.PointLight(0xffa642,0,4.5);muzzleLight.position.set(0,.05,-.50);slideGroup.add(muzzleLight);
+const muzzleLight=new THREE.PointLight(0xffa642,0,4.8);muzzleLight.position.set(0,.05,-.50);slideGroup.add(muzzleLight);
 
-/* ADS時にサイトライン（リア＆フロントサイト）が画面のど真ん中（y=0）に一直線に来る位置 */
 const normalPosition=new THREE.Vector3(.25,-.245,-.64);
 const aimPosition=new THREE.Vector3(0,-.075,-.38);
 weapon.position.copy(normalPosition);
@@ -685,7 +776,6 @@ function ejectCasing(){
  });
 }
 
-/* 画面中央（サイト中心）に真っ直ぐ飛ぶ射撃処理 */
 function shoot(){
  if(!fireHeld||!aiming||reloading||ammo<=0||camera.fov>ADS_READY_FOV)return;
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
@@ -693,7 +783,7 @@ function shoot(){
 
  recoil=Math.min(.18,recoil+.12);
  aimKick=0;
- slideTimer=.12;flash.visible=true;muzzleLight.intensity=5.2;flashTime=.045;ejectCasing();
+ slideTimer=.12;flash.visible=true;muzzleLight.intensity=5.5;flashTime=.045;ejectCasing();
 
  camera.updateMatrixWorld(true);
  shotRaycaster.near=.04;shotRaycaster.far=120;
@@ -819,6 +909,7 @@ function updateCamera(){
 }
 
 const botWaypoints=[[-12,-11],[0,-7],[12,-10],[14,1],[10,11],[0,12],[-12,9],[-15,0]];
+const botInitialSpawns=[[-10,-10],[10,-8],[12,10]];
 const flankSides=[-1,1,0];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 function createBot(x,z,index){
@@ -900,7 +991,7 @@ function createBot(x,z,index){
  for(const m of hitMeshes)m.userData.bot=bot;
  bots.push(bot);return bot;
 }
-createBot(-10,-10,0);createBot(10,-8,1);createBot(12,10,2);
+botInitialSpawns.forEach(([sx,sz],idx)=>createBot(sx,sz,idx));
 
 function botBlocked(x,z){
  const r=.39;
@@ -1146,14 +1237,14 @@ const homeSensInput=document.getElementById('homeSens');
 const homeSensVal=document.getElementById('homeSensVal');
 let sensitivity=50;
 try{
- const v=Number(localStorage.getItem('raze-test29-sensitivity')||localStorage.getItem('raze-test26-sensitivity'));
+ const v=Number(localStorage.getItem('raze-test30-sensitivity')||localStorage.getItem('raze-test29-sensitivity'));
  if(v>=10&&v<=100)sensitivity=v;
 }catch(e){}
 function applySensitivity(val){
  sensitivity=THREE.MathUtils.clamp(Number(val)||50,10,100);
  sensitivityInput.value=sensitivity;sensitivityValue.textContent=sensitivity;
  homeSensInput.value=sensitivity;homeSensVal.textContent=sensitivity;
- try{localStorage.setItem('raze-test29-sensitivity',sensitivity)}catch(e){}
+ try{localStorage.setItem('raze-test30-sensitivity',sensitivity)}catch(e){}
 }
 applySensitivity(sensitivity);
 sensitivityInput.addEventListener('input',()=>applySensitivity(sensitivityInput.value));
@@ -1258,7 +1349,7 @@ joyArea.addEventListener('lostpointercapture',()=>{
 const look=document.getElementById('look');
 look.addEventListener('pointerdown',e=>{
  if(dead||layoutEditing)return;
- if(e.clientX<innerWidth*.43)return;
+ if(e.clientX<innerWidth*.46)return;
  e.preventDefault();lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  look.setPointerCapture(e.pointerId);
 });
@@ -1297,12 +1388,12 @@ function saveLayout(){
   const top=THREE.MathUtils.clamp(Math.round(r.top),0,Math.max(0,innerHeight-Math.round(r.height)));
   out[el.id]={left,top,width:Math.round(r.width),height:Math.round(r.height)};
  }
- try{localStorage.setItem('raze-test29-layout',JSON.stringify(out))}catch(e){}
+ try{localStorage.setItem('raze-test30-layout',JSON.stringify(out))}catch(e){}
 }
 
 function restoreLayout(){
  try{
-  const raw=localStorage.getItem('raze-test29-layout')||localStorage.getItem('raze-test26-layout');
+  const raw=localStorage.getItem('raze-test30-layout')||localStorage.getItem('raze-test29-layout');
   if(raw){
    const saved=JSON.parse(raw);
    for(const el of movableElements){
@@ -1356,8 +1447,8 @@ document.getElementById('saveLayout').onclick=()=>{
 };
 document.getElementById('resetLayout').onclick=()=>{
  try{
+  localStorage.removeItem('raze-test30-layout');
   localStorage.removeItem('raze-test29-layout');
-  localStorage.removeItem('raze-test26-layout');
  }catch(e){}
  for(const el of movableElements){
   el.style.left='';el.style.top='';el.style.right='';el.style.bottom='';
@@ -1378,10 +1469,10 @@ function setMode(m){
  document.getElementById('modeB').classList.toggle('selected',m==='B');
  document.getElementById('homeModeA').classList.toggle('selected',m==='A');
  document.getElementById('homeModeB').classList.toggle('selected',m==='B');
- try{localStorage.setItem('raze-test29-fire-mode',m)}catch(e){}
+ try{localStorage.setItem('raze-test30-fire-mode',m)}catch(e){}
 }
 try{
- const m=localStorage.getItem('raze-test29-fire-mode')||localStorage.getItem('raze-test26-fire-mode');
+ const m=localStorage.getItem('raze-test30-fire-mode')||localStorage.getItem('raze-test29-fire-mode');
  if(m==='A'||m==='B')fireMode=m;
 }catch(e){}
 document.getElementById('modeA').onclick=()=>setMode('A');
@@ -1615,13 +1706,16 @@ function resetGame(){
  hitMarkerTime=0;crosshairEl.classList.remove('hit');damageFlash.style.opacity='0';
  joy.x=0;joy.y=0;joy.pointer=null;joyKnob.style.transform='translate(0,0)';
  camera.fov=82;weapon.position.copy(normalPosition);weapon.rotation.set(0,0,0);
- for(const b of bots){
-  b.alive=true;b.hp=100;b.group.visible=true;b.respawn=0;
+ bots.forEach((b,idx)=>{
+  const sp=botInitialSpawns[idx]||[-10,-10];
+  b.group.position.set(sp[0],0,sp[1]);b.group.rotation.set(0,0,0);
+  b.alive=true;b.hp=100;b.group.visible=true;b.respawn=0;b.attack=1+Math.random();
+  b.waypoint=(idx*2)%botWaypoints.length;
   b.hpFill.scale.x=1;b.hpFill.position.x=0;resetBotAI(b);
   b.legPivotL.rotation.set(0,0,0);b.legPivotR.rotation.set(0,0,0);
   b.legL.lower.rotation.set(0,0,0);b.legR.lower.rotation.set(0,0,0);
   b.torso.position.y=1.08;b.torso.rotation.set(0,0,0);
- }
+ });
  document.getElementById('gameOver').style.display='none';
  updateHUD();drawMinimap();
 }
