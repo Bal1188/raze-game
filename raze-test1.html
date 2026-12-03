@@ -6,17 +6,17 @@
 <title>RAZE</title>
 <style>
 :root{
- --bg-void:#06040a;
- --bg-panel:#0c0814;
- --bg-card:#110b1d;
- --violet-bright:#b46cff;
- --violet-mid:#7a38d6;
- --violet-deep:#2d1254;
- --violet-glow:rgba(180,108,255,0.32);
- --line-violet:rgba(180,108,255,0.42);
- --text-main:#f5efff;
- --text-sub:#b39fd4;
- --danger:#ff4666;
+ --bg-void:#07050c;
+ --bg-panel:#0d0916;
+ --bg-card:#130d21;
+ --violet-bright:#b673ff;
+ --violet-mid:#7b38d8;
+ --violet-deep:#29114d;
+ --violet-glow:rgba(182,115,255,0.34);
+ --line-violet:rgba(182,115,255,0.36);
+ --text-main:#f5f2fa;
+ --text-sub:#a89ec0;
+ --danger:#ff4768;
 }
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg-void);color:var(--text-main);touch-action:none;font-family:'Segoe UI','Hiragino Kaku Gothic ProN',Arial,sans-serif}
@@ -29,7 +29,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #status{position:absolute;top:34px;left:14px;font-size:12px;line-height:1.55;color:var(--text-main)}
 .hpWrap{position:absolute;left:14px;top:76px;width:142px;text-align:left;font-size:10px;letter-spacing:1.5px;color:var(--text-sub);font-weight:700}
 .hpBack{height:8px;background:#120b20;border:1px solid var(--line-violet);border-radius:3px;overflow:hidden;margin-top:3px}
-#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#7a38d6,#c58aff);box-shadow:0 0 10px var(--violet-glow)}
+#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#7b38d8,#c58aff);box-shadow:0 0 10px var(--violet-glow)}
 #minimap{position:absolute;left:12px;top:114px;width:116px;height:116px;border:1.5px solid var(--line-violet);border-radius:6px;background:#080510eb;overflow:hidden;box-shadow:0 0 18px rgba(0,0,0,0.8)}
 #minimapCanvas{width:100%;height:100%;display:block}
 #crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
@@ -37,15 +37,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #crosshair:before{width:2px;height:18px;left:8px}
 #crosshair:after{height:2px;width:18px;top:8px}
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
-#joyArea{position:absolute;left:18px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(180,108,255,0.07);border:2px solid rgba(180,108,255,0.48);pointer-events:auto;touch-action:none;z-index:5;box-shadow:inset 0 0 20px rgba(180,108,255,0.12)}
-#joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:rgba(180,108,255,0.38);border:2px solid var(--violet-bright);pointer-events:none;box-shadow:0 0 12px var(--violet-glow)}
-.btn{position:absolute;pointer-events:auto;touch-action:none;border:1.5px solid rgba(180,108,255,0.58);background:rgba(14,9,24,0.88);color:var(--text-main);border-radius:50%;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 4px 16px rgba(0,0,0,0.7)}
+#joyArea{position:absolute;left:18px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(182,115,255,0.07);border:2px solid rgba(182,115,255,0.48);pointer-events:auto;touch-action:none;z-index:5;box-shadow:inset 0 0 20px rgba(182,115,255,0.12)}
+#joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:rgba(182,115,255,0.38);border:2px solid var(--violet-bright);pointer-events:none;box-shadow:0 0 12px var(--violet-glow)}
+.btn{position:absolute;pointer-events:auto;touch-action:none;border:1.5px solid rgba(182,115,255,0.58);background:rgba(14,9,24,0.88);color:var(--text-main);border-radius:50%;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 4px 16px rgba(0,0,0,0.7)}
 #fire{right:20px;bottom:25px;width:88px;height:88px;background:rgba(148,22,52,0.9);border-color:#ff7e96;font-size:16px;box-shadow:0 0 20px rgba(255,70,102,0.3)}
 #jump{right:115px;bottom:43px;width:55px;height:55px;font-size:10px}
 #crouch{right:180px;bottom:43px;width:55px;height:55px;font-size:9px}
 #reload{right:28px;bottom:125px;width:66px;height:48px;border-radius:8px;font-size:11px;background:rgba(38,16,68,0.92)}
 #settingsBtn{position:absolute;right:14px;top:14px;pointer-events:auto;background:rgba(14,9,24,0.9);color:var(--violet-bright);border:1px solid var(--line-violet);border-radius:6px;padding:10px;font-size:12px;font-weight:700;z-index:6}
-#settingsPanel{display:none;position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:rgba(10,6,18,0.97);border:1px solid var(--line-violet);border-radius:8px;pointer-events:auto;text-align:center;touch-action:pan-y;box-shadow:0 0 40px rgba(0,0,0,0.92),0 0 24px rgba(180,108,255,0.16)}
+#settingsPanel{display:none;position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:rgba(10,6,18,0.97);border:1px solid var(--line-violet);border-radius:8px;pointer-events:auto;text-align:center;touch-action:pan-y;box-shadow:0 0 40px rgba(0,0,0,0.92),0 0 24px rgba(182,115,255,0.16)}
 #settingsPanel h3{margin:0 0 10px;color:var(--violet-bright);letter-spacing:2.5px}
 .panelBtn{width:100%;padding:12px;margin:5px 0;border:1px solid var(--line-violet);border-radius:6px;background:#160e26;color:var(--text-main);font-weight:700;cursor:pointer}
 .panelBtn.selected{background:#491d85;border-color:var(--violet-bright);color:#fff;box-shadow:0 0 14px var(--violet-glow)}
@@ -54,138 +54,404 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:rgba(24,11,44,0.95);border:1px solid var(--violet-bright);border-radius:6px;font-size:12px;color:var(--violet-bright);white-space:nowrap;z-index:8}
 .layout-edit .movable{outline:2px dashed var(--violet-bright);outline-offset:4px;background-color:rgba(95,38,175,0.65)!important}
 
-/* 黒×紫の重厚・高級画面共通 */
-.obsidianScreen{
- position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
- padding:20px;pointer-events:auto;touch-action:manipulation;
+/* =========================================================
+   画像デザイン準拠：タイトル画面（RAZE / TAP TO START）
+   ========================================================= */
+#start{
+ position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+ justify-content:space-between;align-items:center;
+ padding:28px 20px 20px;pointer-events:auto;touch-action:manipulation;cursor:pointer;
  background:
-  radial-gradient(circle at 50% 18%, rgba(146,68,255,0.20), transparent 56%),
-  radial-gradient(circle at 80% 85%, rgba(74,24,148,0.18), transparent 50%),
-  linear-gradient(180deg, #08050e 0%, #040207 100%);
+  radial-gradient(ellipse at 52% 24%, rgba(145,70,255,0.22), transparent 52%),
+  radial-gradient(ellipse at 50% 62%, rgba(92,38,175,0.18), transparent 58%),
+  linear-gradient(180deg, #09070f 0%, #110d1b 42%, #09070e 78%, #050408 100%);
  overflow:hidden;
 }
-.obsidianScreen::before{
+#start::before{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:
-  linear-gradient(135deg, rgba(180,108,255,0.05) 0%, transparent 45%),
-  repeating-linear-gradient(
-   90deg,
-   rgba(180,108,255,0.03) 0px,
-   rgba(180,108,255,0.03) 1px,
-   transparent 1px,
-   transparent 44px
-  );
+  linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(12,8,22,0.18) 45%, rgba(4,3,8,0.82) 100%),
+  repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 5px);
+}
+.titleTopBlock{
+ position:relative;z-index:2;text-align:center;margin-top:12px;
+}
+.titleKicker{
+ font-size:11px;letter-spacing:4.5px;color:#d6d0e6;font-weight:700;margin-bottom:6px;
+}
+.titleKicker span{color:var(--violet-bright);text-shadow:0 0 12px var(--violet-glow)}
+.titleMainLogo{
+ margin:0;font-size:66px;line-height:0.95;letter-spacing:14px;font-weight:900;
+ color:#e9e6f0;
+ text-shadow:
+  0 0 24px rgba(176,108,255,0.28),
+  0 5px 0 #1e1929,
+  0 10px 24px rgba(0,0,0,0.95);
+}
+.titleSubBadge{
+ margin-top:10px;font-size:11px;letter-spacing:3.6px;color:#b8b0cc;font-weight:700;
+ display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.titleSubBadge::before,.titleSubBadge::after{
+ content:"";width:22px;height:1px;background:rgba(182,115,255,0.45);
+}
+
+/* 中央シルエット＆フィールド演出 */
+.titleStageArt{
+ position:relative;z-index:2;flex:1;width:100%;max-width:460px;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+ padding-bottom:14px;
+}
+.fieldSign{
+ position:absolute;top:14%;left:50%;transform:translateX(-50%);
+ text-align:center;opacity:0.55;pointer-events:none;
+}
+.fieldSignBanner{
+ border:1px solid rgba(182,115,255,0.35);background:rgba(18,10,32,0.72);
+ padding:6px 14px;font-size:10px;letter-spacing:3px;color:#c99eff;font-weight:800;
+}
+.fieldSignSub{
+ margin-top:4px;font-size:9px;letter-spacing:2.5px;color:#988eb0;font-weight:700;
+}
+.operatorSilhouette{
+ position:relative;width:170px;height:210px;margin-bottom:8px;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+ filter:drop-shadow(0 0 22px rgba(155,82,255,0.22));
+}
+.opHead{
+ width:34px;height:36px;border-radius:10px;background:#120f1a;border:1px solid rgba(182,115,255,0.25);
+ position:relative;margin-bottom:2px;
+}
+.opGoggle{
+ position:absolute;left:4px;right:4px;top:12px;height:7px;border-radius:2px;
+ background:#22123d;border:1px solid rgba(182,115,255,0.45);
+}
+.opTorso{
+ width:78px;height:78px;border-radius:12px 12px 8px 8px;
+ background:linear-gradient(180deg, #171321, #0c0912);
+ border:1px solid rgba(182,115,255,0.28);
+ display:flex;align-items:center;justify-content:center;position:relative;
+}
+.opVestMark{
+ font-size:9px;letter-spacing:2.5px;font-weight:900;color:#b8b0cc;
+ border:1px solid rgba(255,255,255,0.18);padding:2px 6px;
+}
+.opRifle{
+ position:absolute;right:-36px;top:24px;width:92px;height:14px;
+ background:#14111c;border:1px solid rgba(182,115,255,0.32);
+ transform:rotate(-24deg);border-radius:2px;
+}
+.opLegs{
+ display:flex;gap:14px;margin-top:2px;
+}
+.opLeg{
+ width:28px;height:74px;background:linear-gradient(180deg, #120f1a, #08060c);
+ border:1px solid rgba(255,255,255,0.08);border-radius:4px;
+}
+.tapPromptBtn{
+ background:transparent;border:none;color:#ebe6f5;font-size:15px;
+ letter-spacing:5px;font-weight:800;cursor:pointer;padding:10px 18px;
+ text-shadow:0 0 14px rgba(182,115,255,0.45);
+ display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.tapChevron{
+ font-size:12px;color:var(--violet-bright);letter-spacing:0;opacity:0.9;
+}
+.titleFooter{
+ position:relative;z-index:2;width:100%;max-width:460px;
+ display:flex;justify-content:space-between;align-items:flex-end;gap:10px;
+}
+.titleMiniBtn{
+ background:rgba(14,10,24,0.82);border:1px solid rgba(255,255,255,0.14);
+ border-radius:4px;padding:7px 11px;color:#cfc8e0;font-size:10px;
+ font-weight:700;letter-spacing:1px;cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;
+}
+.titleCopyright{
+ flex:1;text-align:center;font-size:9px;letter-spacing:1.4px;color:#78708c;padding-bottom:4px;
+}
+
+/* =========================================================
+   ロード画面
+   ========================================================= */
+#loadingScreen{
+ display:none;position:fixed;inset:0;z-index:52;align-items:center;justify-content:center;
+ padding:20px;pointer-events:auto;
+ background:radial-gradient(circle at 50% 25%, rgba(146,68,255,0.22), transparent 58%), linear-gradient(180deg,#08050e,#040207);
 }
 .obsidianFrame{
- position:relative;z-index:2;width:min(430px,94vw);
- padding:26px 22px;
- background:linear-gradient(165deg, rgba(21,12,38,0.95), rgba(8,5,15,0.98));
- border:1px solid rgba(180,108,255,0.45);
- border-radius:3px;
- box-shadow:
-  0 0 0 1px rgba(180,108,255,0.14) inset,
-  0 24px 64px rgba(0,0,0,0.92),
-  0 0 34px rgba(138,58,255,0.16);
+ position:relative;z-index:2;width:min(440px,95vw);padding:22px 18px;
+ background:linear-gradient(165deg, rgba(22,13,40,0.96), rgba(9,6,16,0.98));
+ border:1px solid rgba(182,115,255,0.42);border-radius:4px;
+ box-shadow:0 24px 64px rgba(0,0,0,0.92), 0 0 30px rgba(140,60,255,0.16);
  text-align:center;
 }
-.frameAccentTop{
- position:absolute;top:0;left:18%;right:18%;height:2px;
- background:linear-gradient(90deg, transparent, var(--violet-bright), transparent);
- box-shadow:0 0 12px var(--violet-glow);
+.loadBarBox{width:100%;height:10px;background:#07040d;border:1px solid var(--line-violet);border-radius:2px;overflow:hidden;padding:2px;margin:14px 0 10px}
+#loadBarFill{height:100%;width:15%;background:linear-gradient(90deg,#5b22ad,#c88eff);box-shadow:0 0 14px var(--violet-glow)}
+.loadMeta{display:flex;justify-content:space-between;font-size:11px;color:var(--violet-bright);letter-spacing:1.2px;font-weight:700}
+#loadLog{margin-top:12px;padding:10px;background:rgba(6,4,12,0.88);border:1px solid rgba(182,115,255,0.2);border-radius:2px;text-align:left;font-size:11px;line-height:1.6;color:var(--text-sub);min-height:52px}
+
+/* =========================================================
+   画像デザイン準拠：ホーム画面（OPERATOR_01 / DEPLOY）
+   ========================================================= */
+#homeScreen{
+ display:none;position:fixed;inset:0;z-index:54;
+ overflow-y:auto;padding:12px 12px 24px;pointer-events:auto;touch-action:pan-y;
+ background:
+  radial-gradient(circle at 68% 32%, rgba(142,68,255,0.16), transparent 48%),
+  linear-gradient(180deg, #090710 0%, #06040b 55%, #040307 100%);
 }
-.frameAccentBottom{
- position:absolute;bottom:0;left:24%;right:24%;height:1px;
- background:linear-gradient(90deg, transparent, rgba(180,108,255,0.6), transparent);
-}
-.crestBadge{
- display:inline-block;padding:4px 12px;font-size:10px;letter-spacing:3.2px;font-weight:700;
- color:var(--violet-bright);border:1px solid rgba(180,108,255,0.38);
- background:rgba(130,58,240,0.12);border-radius:2px;margin-bottom:12px;
-}
-.heroLogo{
- margin:4px 0 8px;font-size:46px;letter-spacing:13px;font-weight:900;
- color:var(--text-main);
- text-shadow:0 0 22px rgba(180,108,255,0.48), 0 4px 0 #1e0b3d;
-}
-.heroSub{
- margin:0 0 18px;font-size:11px;letter-spacing:2.8px;color:var(--violet-bright);opacity:0.92;font-weight:600;
-}
-.descText{
- margin:0 0 18px;font-size:12px;line-height:1.7;color:var(--text-sub);
-}
-.primaryBtn{
- width:100%;padding:14px 20px;border:1px solid var(--violet-bright);
- border-radius:3px;background:linear-gradient(90deg, #2d1256, #5721a8, #2d1256);
- color:#faf5ff;font-size:15px;font-weight:800;letter-spacing:3px;
- cursor:pointer;box-shadow:0 0 22px rgba(152,74,255,0.28);margin-top:6px;
-}
-.primaryBtn:active{transform:scale(0.985)}
-.secondaryBtn{
- width:100%;padding:11px 16px;border:1px solid rgba(180,108,255,0.34);
- border-radius:3px;background:rgba(15,9,28,0.9);
- color:var(--text-main);font-size:12px;font-weight:700;letter-spacing:2px;
- cursor:pointer;margin-top:8px;
+.homeContainer{
+ width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
 }
 
-/* ロード画面 */
-#loadingScreen{display:none;z-index:52}
-.loadBarBox{
- width:100%;height:12px;background:#07040d;border:1px solid var(--line-violet);
- border-radius:2px;overflow:hidden;padding:2px;margin:14px 0 10px;
+/* トップバー */
+.homeTopBar{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:6px 4px;
 }
-#loadBarFill{
- height:100%;width:15%;background:linear-gradient(90deg, #5721a8, #c488ff);
- box-shadow:0 0 16px var(--violet-glow);
+.profileCluster{display:flex;align-items:center;gap:9px}
+.avatarEmblem{
+ width:40px;height:40px;border-radius:6px;
+ background:linear-gradient(145deg,#1d1230,#0d0817);
+ border:1.5px solid rgba(182,115,255,0.55);
+ display:flex;align-items:center;justify-content:center;
+ font-size:18px;box-shadow:0 0 14px rgba(152,78,255,0.22);
 }
-.loadMeta{
- display:flex;justify-content:space-between;font-size:11px;color:var(--violet-bright);letter-spacing:1.2px;font-weight:700;
+.profileMeta{display:flex;flex-direction:column;gap:3px}
+.opNameRow{font-size:12px;font-weight:900;letter-spacing:1.4px;color:#f3effa}
+.opLvRow{display:flex;align-items:center;gap:6px;font-size:10px;color:#b8b0cc;font-weight:700}
+.lvMiniBar{width:66px;height:4px;background:#1c142c;border-radius:2px;overflow:hidden}
+.lvMiniFill{width:68%;height:100%;background:linear-gradient(90deg,#8b44eb,#c68cff)}
+
+.currencyCluster{display:flex;align-items:center;gap:6px}
+.currPill{
+ display:flex;align-items:center;gap:5px;padding:4px 8px;
+ background:rgba(16,11,28,0.92);border:1px solid rgba(182,115,255,0.32);
+ border-radius:4px;font-size:11px;font-weight:800;color:#efeaf8;
 }
-#loadLog{
- margin-top:14px;padding:10px;background:rgba(6,4,12,0.88);border:1px solid rgba(180,108,255,0.2);
- border-radius:2px;text-align:left;font-size:11px;line-height:1.65;color:var(--text-sub);min-height:66px;
+.currDotViolet{width:11px;height:11px;border-radius:2px;background:#9c54ff;transform:rotate(45deg)}
+.currDotGold{width:11px;height:11px;border-radius:50%;background:#d8a34a}
+.plusSquareBtn{
+ width:22px;height:22px;border-radius:4px;border:1px solid rgba(182,115,255,0.45);
+ background:#1b112e;color:#e7d4ff;font-weight:800;cursor:pointer;font-size:13px;line-height:1;
 }
 
-/* ホーム画面（4モードボタン） */
-#homeScreen{display:none;z-index:54}
-.modeGrid{
- display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px;
+.iconActionRow{display:flex;justify-content:flex-end;gap:8px}
+.topIconBtn{
+ position:relative;width:34px;height:30px;border-radius:4px;
+ background:rgba(17,12,28,0.92);border:1px solid rgba(255,255,255,0.14);
+ color:#ded8ec;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
-.modeBtn{
- padding:15px 10px;border-radius:3px;border:1px solid rgba(180,108,255,0.36);
- background:linear-gradient(160deg, rgba(25,14,46,0.92), rgba(11,7,20,0.96));
- color:var(--text-main);font-weight:800;letter-spacing:2px;cursor:pointer;
- display:flex;flex-direction:column;align-items:center;gap:4px;
- box-shadow:0 6px 18px rgba(0,0,0,0.65);
+.topIconBtn.hasDot::after{
+ content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#b875ff;
 }
-.modeBtn .modeCode{font-size:14px;color:var(--violet-bright)}
-.modeBtn .modeTag{font-size:9px;letter-spacing:1.2px;color:var(--text-sub)}
-.modeBtn.activeMode{
- border-color:var(--violet-bright);
- background:linear-gradient(160deg, rgba(78,31,150,0.95), rgba(34,13,68,0.98));
- box-shadow:0 0 22px rgba(162,88,255,0.34);
+
+/* シーズンバナー */
+.seasonBanner{
+ position:relative;border-radius:6px;overflow:hidden;
+ border:1px solid rgba(182,115,255,0.34);
+ background:linear-gradient(90deg, rgba(14,10,24,0.96) 0%, rgba(36,18,68,0.78) 55%, rgba(15,11,26,0.95) 100%);
+ padding:11px 14px;cursor:pointer;
 }
-.modeBtn.lockedMode{
- opacity:0.68;
+.seasonTag{font-size:9px;letter-spacing:2.4px;color:var(--violet-bright);font-weight:800}
+.seasonTitle{margin:2px 0 0;font-size:18px;letter-spacing:2px;font-weight:900;color:#f5f2fc}
+.seasonJp{font-size:11px;color:#c7bfd9;font-weight:600;margin-top:1px}
+.seasonProgRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:#d6cee8;font-weight:700}
+.seasonProgBar{flex:1;max-width:170px;height:4px;background:rgba(255,255,255,0.14);border-radius:2px;overflow:hidden}
+.seasonProgFill{width:45%;height:100%;background:linear-gradient(90deg,#8b44eb,#c68cff)}
+.bannerDots{display:flex;justify-content:center;gap:5px;margin-top:4px}
+.bannerDots span{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.22)}
+.bannerDots span.active{background:var(--violet-bright)}
+
+/* オペレーター表示＋右側メニュー */
+.heroShowcase{
+ display:grid;grid-template-columns:1fr 94px;gap:10px;align-items:stretch;
+ min-height:230px;
 }
+.charStage{
+ position:relative;border-radius:6px;overflow:hidden;
+ border:1px solid rgba(182,115,255,0.28);
+ background:
+  radial-gradient(circle at 55% 38%, rgba(162,88,255,0.24), transparent 62%),
+  linear-gradient(180deg, #140e22 0%, #0b0714 70%, #07050c 100%);
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+ padding:12px 10px 8px;
+}
+.charFigure{
+ display:flex;flex-direction:column;align-items:center;
+ filter:drop-shadow(0 0 18px rgba(152,78,255,0.28));
+}
+.charHelmet{
+ width:58px;height:52px;border-radius:16px 16px 12px 12px;
+ background:linear-gradient(180deg,#262033,#130f1c);
+ border:1.5px solid rgba(182,115,255,0.45);position:relative;
+}
+.charMask{
+ position:absolute;left:9px;right:9px;bottom:4px;height:20px;border-radius:4px 4px 10px 10px;
+ background:#0c0912;border:1px solid rgba(255,255,255,0.12);
+}
+.charRig{
+ width:116px;height:112px;margin-top:2px;border-radius:14px 14px 6px 6px;
+ background:linear-gradient(180deg,#231d30,#100c18);
+ border:1px solid rgba(182,115,255,0.34);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+ position:relative;
+}
+.charPatch{
+ padding:2px 10px;border:1px solid rgba(255,255,255,0.28);
+ font-size:11px;letter-spacing:3px;font-weight:900;color:#f0ecf8;
+ background:rgba(0,0,0,0.45);
+}
+.charCarbine{
+ width:132px;height:18px;border-radius:3px;
+ background:linear-gradient(90deg,#191522,#2e2640,#15111d);
+ border:1px solid rgba(182,115,255,0.45);
+ transform:rotate(-28deg);margin-top:-12px;
+ box-shadow:0 6px 16px rgba(0,0,0,0.8);
+}
+
+.sideMenuCol{display:flex;flex-direction:column;gap:7px}
+.sideTileBtn{
+ position:relative;flex:1;padding:6px 4px;border-radius:5px;
+ background:linear-gradient(165deg, rgba(24,15,44,0.92), rgba(11,7,20,0.96));
+ border:1px solid rgba(182,115,255,0.32);
+ color:#ebe5f7;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ font-size:10px;font-weight:800;letter-spacing:0.6px;
+}
+.sideTileBtn .tileIcon{font-size:15px;color:var(--violet-bright)}
+.sideTileBtn.badgeTile::after{
+ content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--violet-bright);
+}
+
+/* ロードアウト枠 */
+.loadoutCard{
+ background:rgba(13,9,23,0.94);border:1px solid rgba(182,115,255,0.28);
+ border-radius:6px;padding:9px 10px;
+}
+.loadoutHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.loadoutTitle{font-size:10px;letter-spacing:2px;color:#b8b0cc;font-weight:800}
+.customPillBtn{
+ background:rgba(28,17,52,0.9);border:1px solid rgba(182,115,255,0.36);
+ border-radius:4px;padding:2px 8px;color:#e4d6ff;font-size:10px;font-weight:700;cursor:pointer;
+}
+.gunRow{display:grid;grid-template-columns:1.25fr 0.85fr;gap:8px;margin-bottom:8px}
+.gunSlot{
+ background:rgba(8,5,15,0.92);border:1px solid rgba(255,255,255,0.1);
+ border-radius:4px;padding:6px 8px;cursor:pointer;text-align:left;
+}
+.gunSlot.activeSlot{border-color:rgba(182,115,255,0.5)}
+.gunSlotLabel{font-size:8px;letter-spacing:1.4px;color:#998fb0;font-weight:800}
+.gunSlotName{font-size:11px;font-weight:900;color:#f3effa;margin-top:1px}
+.gunPips{display:flex;gap:3px;margin-top:3px}
+.gunPips span{width:6px;height:6px;border-radius:50%;background:var(--violet-bright)}
+.gunSil{margin-top:6px;height:14px;border-radius:2px;background:linear-gradient(90deg,#231e30,#3d3452,#191522);border:1px solid rgba(255,255,255,0.14)}
+
+.gearRow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.gearItem{
+ background:rgba(9,6,17,0.92);border:1px solid rgba(255,255,255,0.1);
+ border-radius:4px;padding:5px 2px;text-align:center;cursor:pointer;
+}
+.gearIcon{font-size:13px;color:#c99eff}
+.gearName{font-size:8px;color:#cfc8e0;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* モード選択（AI出撃可 / ONLINE・WEAPON・TRAININGは準備中） */
+.modeStrip{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
+}
+.modeChip{
+ padding:6px 4px;border-radius:4px;border:1px solid rgba(182,115,255,0.28);
+ background:rgba(15,10,27,0.92);color:#d7d0e8;font-size:10px;font-weight:800;
+ letter-spacing:0.8px;cursor:pointer;text-align:center;
+}
+.modeChip.selectedMode{
+ border-color:var(--violet-bright);background:rgba(82,34,158,0.52);color:#fff;
+ box-shadow:0 0 12px rgba(162,88,255,0.25);
+}
+
+/* 大型 DEPLOY ボタン（画像準拠） */
+.deployHeroBtn{
+ width:100%;padding:12px 16px;border-radius:6px;
+ border:1.5px solid rgba(196,138,255,0.72);
+ background:
+  radial-gradient(circle at 50% 50%, rgba(166,92,255,0.34), transparent 72%),
+  linear-gradient(90deg, #1b0e33 0%, #3a196e 50%, #1b0e33 100%);
+ color:#f6f3fc;cursor:pointer;
+ box-shadow:0 0 24px rgba(152,78,255,0.28), inset 0 0 16px rgba(196,138,255,0.16);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.deployHeroBtn:active{transform:scale(0.985)}
+.deployMainText{font-size:26px;letter-spacing:9px;font-weight:900;line-height:1.05;text-shadow:0 0 16px rgba(196,138,255,0.5)}
+.deploySubText{font-size:10px;letter-spacing:2px;color:#d6c8f2;font-weight:700;margin-top:2px}
+
 #homeNotice{
- min-height:22px;margin:6px 0 8px;font-size:11px;letter-spacing:1px;
- color:#e3beff;font-weight:700;
+ min-height:18px;text-align:center;font-size:11px;font-weight:700;color:#e0baff;letter-spacing:0.6px;
 }
+
+/* 下部5タブ */
+.homeBottomNav{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ background:rgba(12,8,21,0.96);border:1px solid rgba(182,115,255,0.28);
+ border-radius:6px;overflow:hidden;
+}
+.bottomTabBtn{
+ padding:7px 2px;background:transparent;border:none;border-right:1px solid rgba(255,255,255,0.06);
+ color:#b8b0cc;font-size:9px;font-weight:800;cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.bottomTabBtn:last-child{border-right:none}
+.bottomTabBtn.activeTab{
+ background:linear-gradient(180deg, rgba(128,58,235,0.34), rgba(45,17,88,0.42));
+ color:#fff;box-shadow:inset 0 -2px 0 var(--violet-bright);
+}
+.bottomTabBtn .bIcon{font-size:13px}
+
+/* ニュース欄 */
+.newsCard{
+ background:rgba(12,8,21,0.94);border:1px solid rgba(182,115,255,0.26);
+ border-radius:6px;padding:9px 10px;
+}
+.newsHeader{font-size:10px;letter-spacing:2px;color:#c8c0dc;font-weight:800;margin-bottom:7px}
+.newsRow{
+ display:flex;align-items:center;gap:9px;padding:6px 4px;
+ border-top:1px solid rgba(255,255,255,0.06);cursor:pointer;text-align:left;
+}
+.newsRow:first-of-type{border-top:none}
+.newsThumb{
+ width:56px;height:36px;border-radius:3px;flex-shrink:0;
+ background:linear-gradient(135deg,#271544,#110c1d);
+ border:1px solid rgba(182,115,255,0.3);
+ display:flex;align-items:center;justify-content:center;
+ font-size:8px;font-weight:900;color:#d6a8ff;letter-spacing:1px;
+}
+.newsBody{flex:1;min-width:0}
+.newsTitleLine{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#f2eefb}
+.newsNewBadge{background:#8b44eb;color:#fff;font-size:8px;padding:1px 4px;border-radius:2px;letter-spacing:0.6px}
+.newsDescLine{font-size:9px;color:#9d93b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.newsTime{font-size:9px;color:#8e84a6;flex-shrink:0}
+
+.followBar{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:8px 12px;background:rgba(12,8,21,0.94);
+ border:1px solid rgba(182,115,255,0.24);border-radius:6px;
+ font-size:10px;letter-spacing:1.6px;color:#b8b0cc;font-weight:800;
+}
+.socialIcons{display:flex;gap:12px;font-size:12px;color:#dcd5ec}
+.socialIcons span{cursor:pointer}
 
 /* リザルト画面 */
-#gameOver{display:none;z-index:60}
-.resultGrid{
- display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px;
+#gameOver{
+ display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;
+ padding:20px;pointer-events:auto;
+ background:radial-gradient(circle at 50% 25%, rgba(146,68,255,0.22), transparent 58%), linear-gradient(180deg,#08050e,#040207);
 }
-.resultBox{
- padding:12px 10px;background:rgba(13,7,24,0.92);border:1px solid rgba(180,108,255,0.28);border-radius:3px;
-}
+.resultGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
+.resultBox{padding:12px 10px;background:rgba(13,7,24,0.92);border:1px solid rgba(182,115,255,0.28);border-radius:4px}
 .resultKey{font-size:10px;letter-spacing:2px;color:var(--text-sub)}
 .resultNum{font-size:22px;font-weight:900;color:var(--violet-bright);margin-top:4px;text-shadow:0 0 12px var(--violet-glow)}
-.rankBanner{
- margin:6px 0 14px;padding:8px 12px;border:1px solid rgba(180,108,255,0.45);
- background:rgba(140,68,255,0.12);font-size:12px;letter-spacing:2.5px;color:var(--violet-bright);font-weight:800;
-}
+.rankBanner{margin:6px 0 14px;padding:8px 12px;border:1px solid rgba(182,115,255,0.45);background:rgba(140,68,255,0.12);font-size:12px;letter-spacing:2.5px;color:var(--violet-bright);font-weight:800}
+.primaryBtn{width:100%;padding:13px 18px;border:1px solid var(--violet-bright);border-radius:4px;background:linear-gradient(90deg,#2d1256,#5721a8,#2d1256);color:#faf5ff;font-size:14px;font-weight:800;letter-spacing:2.5px;cursor:pointer;box-shadow:0 0 20px rgba(152,74,255,0.28);margin-top:6px}
+.secondaryBtn{width:100%;padding:10px 14px;border:1px solid rgba(182,115,255,0.34);border-radius:4px;background:rgba(15,9,28,0.9);color:var(--text-main);font-size:12px;font-weight:700;letter-spacing:1.8px;cursor:pointer;margin-top:8px}
 </style>
 </head>
 <body>
@@ -210,38 +476,62 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 <div id="settingsPanel">
  <h3>RAZE // CONFIG</h3>
- <p style="font-size:12px;color:#b39fd4;margin:6px 0">射撃操作モード</p>
+ <p style="font-size:12px;color:#b8b0cc;margin:6px 0">射撃操作モード</p>
  <button class="panelBtn" id="modeA" type="button">A：ボタン型</button>
  <button class="panelBtn" id="modeB" type="button">B：スティック型</button>
- <p style="font-size:12px;color:#b39fd4;margin:10px 0 4px">視点感度：<b id="sensitivityValue" style="color:#b46cff">50</b></p>
+ <p style="font-size:12px;color:#b8b0cc;margin:10px 0 4px">視点感度：<b id="sensitivityValue" style="color:#b673ff">50</b></p>
  <input id="sensitivity" type="range" min="10" max="100" step="5" value="50">
- <hr style="border:0;border-top:1px solid rgba(180,108,255,0.22);margin:12px 0">
- <p style="font-size:12px;color:#b39fd4;margin:6px 0">ボタン配置</p>
+ <hr style="border:0;border-top:1px solid rgba(182,115,255,0.22);margin:12px 0">
+ <p style="font-size:12px;color:#b8b0cc;margin:6px 0">ボタン配置</p>
  <button class="panelBtn" id="editLayout" type="button">配置を変更する</button>
  <button class="panelBtn" id="saveLayout" type="button">配置を保存</button>
  <button class="panelBtn" id="resetLayout" type="button">配置を初期状態に戻す</button>
  <button class="panelBtn" id="closeSettings" type="button">閉じる</button>
 </div>
 
-<!-- 1. タイトル画面 -->
-<div id="start" class="obsidianScreen" style="display:flex">
- <div class="obsidianFrame">
-  <div class="frameAccentTop"></div><div class="frameAccentBottom"></div>
-  <div class="crestBadge">NOCTURNAL COMBAT DIVISION</div>
-  <h1 class="heroLogo">RAZE</h1>
-  <div class="heroSub">OBSIDIAN &amp; VIOLET ARENA</div>
-  <p class="descText">重厚な鋼鉄と木材が交錯する84m×48mの戦術区画。<br>高台・ヤグラ・遮蔽物を制し、敵部隊を排除せよ。</p>
-  <button id="startBtn" class="primaryBtn" type="button" onclick="window.__razeStartClick && window.__razeStartClick()">INITIALIZE</button>
+<!-- 1. タイトル画面（画像準拠） -->
+<div id="start" style="display:flex" onclick="window.__razeStartClick && window.__razeStartClick()">
+ <div class="titleTopBlock">
+  <div class="titleKicker">REALIZE YOUR <span>INSTINCT</span></div>
+  <h1 class="titleMainLogo">RAZE</h1>
+  <div class="titleSubBadge">TACTICAL AIRSOFT FPS</div>
+ </div>
+
+ <div class="titleStageArt">
+  <div class="fieldSign">
+   <div class="fieldSignBanner">FIELD 07</div>
+   <div class="fieldSignSub">NOCTURNAL SECTOR</div>
+  </div>
+  <div class="operatorSilhouette" aria-hidden="true">
+   <div class="opHead"><div class="opGoggle"></div></div>
+   <div class="opTorso">
+    <div class="opVestMark">RAZE</div>
+    <div class="opRifle"></div>
+   </div>
+   <div class="opLegs"><div class="opLeg"></div><div class="opLeg"></div></div>
+  </div>
+  <button id="startBtn" class="tapPromptBtn" type="button" onclick="event.stopPropagation(); window.__razeStartClick && window.__razeStartClick()">
+   <span>TAP TO START</span>
+   <span class="tapChevron">⌄</span>
+  </button>
+ </div>
+
+ <div class="titleFooter" onclick="event.stopPropagation()">
+  <button class="titleMiniBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('アカウント連携は準備中です。')">
+   <span>👤</span><span>アカウント</span>
+  </button>
+  <div class="titleCopyright">© 2024 RAZE. ALL RIGHTS RESERVED.</div>
+  <button class="titleMiniBtn" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()">
+   <span>⚙</span><span>設定</span>
+  </button>
  </div>
 </div>
 
 <!-- 2. ロード画面 -->
-<div id="loadingScreen" class="obsidianScreen">
+<div id="loadingScreen">
  <div class="obsidianFrame">
-  <div class="frameAccentTop"></div><div class="frameAccentBottom"></div>
-  <div class="crestBadge">DEPLOYMENT PREPARATION</div>
-  <h2 class="heroLogo" style="font-size:32px;letter-spacing:8px">RAZE</h2>
-  <div class="heroSub">PREPARING SECTOR &amp; UNITS</div>
+  <div style="font-size:10px;letter-spacing:3.2px;color:#b673ff;font-weight:800">FIELD 07 // DEPLOYMENT</div>
+  <h2 style="margin:6px 0 4px;font-size:30px;letter-spacing:9px;font-weight:900;color:#f5f2fc">RAZE</h2>
   <div class="loadBarBox"><div id="loadBarFill" style="width:15%"></div></div>
   <div class="loadMeta">
    <span id="loadStage">MOUNTING ARENA...</span>
@@ -251,48 +541,183 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  </div>
 </div>
 
-<!-- 3. ホーム画面 -->
-<div id="homeScreen" class="obsidianScreen">
- <div class="obsidianFrame">
-  <div class="frameAccentTop"></div><div class="frameAccentBottom"></div>
-  <div class="crestBadge">COMMAND DECK</div>
-  <h2 class="heroLogo" style="font-size:34px;letter-spacing:9px">RAZE</h2>
-  <div class="heroSub">SELECT OPERATION MODE</div>
-  <div class="modeGrid">
-   <button id="homeOnlineBtn" class="modeBtn lockedMode" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('ONLINE')">
-    <span class="modeCode">ONLINE</span>
-    <span class="modeTag">UNAVAILABLE</span>
-   </button>
-   <button id="homeWeaponBtn" class="modeBtn lockedMode" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('WEAPON')">
-    <span class="modeCode">WEAPON</span>
-    <span class="modeTag">UNAVAILABLE</span>
-   </button>
-   <button id="deployBtn" class="modeBtn activeMode" type="button" onclick="window.__razeDeployClick && window.__razeDeployClick()">
-    <span class="modeCode">AI</span>
-    <span class="modeTag">READY // DEPLOY</span>
-   </button>
-   <button id="homeTrainingBtn" class="modeBtn lockedMode" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('TRAINING')">
-    <span class="modeCode">TRAINING</span>
-    <span class="modeTag">UNAVAILABLE</span>
-   </button>
+<!-- 3. ホーム画面（画像準拠：OPERATOR_01 / DEPLOY） -->
+<div id="homeScreen">
+ <div class="homeContainer">
+  <!-- 上部バー -->
+  <div class="homeTopBar">
+   <div class="profileCluster">
+    <div class="avatarEmblem">💀</div>
+    <div class="profileMeta">
+     <div class="opNameRow">OPERATOR_01</div>
+     <div class="opLvRow">
+      <span>LV.27</span>
+      <div class="lvMiniBar"><div class="lvMiniFill"></div></div>
+     </div>
+    </div>
+   </div>
+   <div class="currencyCluster">
+    <div class="currPill"><span class="currDotViolet"></span><span>12,450</span></div>
+    <div class="currPill"><span class="currDotGold"></span><span>2,860</span></div>
+    <button class="plusSquareBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('クレジット補充は現在未実装です。')">+</button>
+   </div>
   </div>
-  <div id="homeNotice">AI モードのみ出撃可能です。</div>
-  <button id="homeConfigBtn" class="secondaryBtn" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()">⚙ CONTROL &amp; LAYOUT</button>
+
+  <div class="iconActionRow">
+   <button class="topIconBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('受信ボックスは現在未実装です。')">✉</button>
+   <button class="topIconBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ギフト機能は現在未実装です。')">🎁</button>
+   <button class="topIconBtn hasDot" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('通知センターは現在未実装です。')">🔔</button>
+   <button class="topIconBtn hasDot" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()">☰</button>
+  </div>
+
+  <!-- シーズンバナー -->
+  <div class="seasonBanner" onclick="window.__razeHomeMessage && window.__razeHomeMessage('SEASON 01 SHADOW FRONT の詳細は準備中です。')">
+   <div class="seasonTag">SEASON 01</div>
+   <div class="seasonTitle">SHADOW FRONT</div>
+   <div class="seasonJp">シャドウ・フロント</div>
+   <div class="seasonProgRow">
+    <span>✦ 450 / 1000</span>
+    <div class="seasonProgBar"><div class="seasonProgFill"></div></div>
+   </div>
+  </div>
+  <div class="bannerDots"><span class="active"></span><span></span><span></span></div>
+
+  <!-- オペレーター＆右サイドメニュー -->
+  <div class="heroShowcase">
+   <div class="charStage">
+    <div class="charFigure">
+     <div class="charHelmet"><div class="charMask"></div></div>
+     <div class="charRig">
+      <div class="charPatch">RAZE</div>
+     </div>
+     <div class="charCarbine"></div>
+    </div>
+   </div>
+   <div class="sideMenuCol">
+    <button class="sideTileBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ミッション機能は現在未実装です。')">
+     <span class="tileIcon">◎</span><span>ミッション</span>
+    </button>
+    <button class="sideTileBtn badgeTile" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('イベント機能は現在未実装です。')">
+     <span class="tileIcon">📅</span><span>イベント</span>
+    </button>
+    <button class="sideTileBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ショップ機能は現在未実装です。')">
+     <span class="tileIcon">🛒</span><span>ショップ</span>
+    </button>
+    <button class="sideTileBtn badgeTile" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ガレージ機能は現在未実装です。')">
+     <span class="tileIcon">🔧</span><span>ガレージ</span>
+    </button>
+    <button class="sideTileBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ランキング機能は現在未実装です。')">
+     <span class="tileIcon">🏆</span><span>ランキング</span>
+    </button>
+   </div>
+  </div>
+
+  <!-- ロードアウト -->
+  <div class="loadoutCard">
+   <div class="loadoutHead">
+    <span class="loadoutTitle">LOADOUT 01</span>
+    <button class="customPillBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('カスタム機能は現在未実装です（現在はAI出撃のみ対応）。')">カスタム ✎</button>
+   </div>
+   <div class="gunRow">
+    <button class="gunSlot activeSlot" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('武器変更（HK416C）は現在未実装です。')">
+     <div class="gunSlotLabel">PRIMARY</div>
+     <div class="gunSlotName">HK416C</div>
+     <div class="gunPips"><span></span><span></span><span></span><span></span></div>
+     <div class="gunSil"></div>
+    </button>
+    <button class="gunSlot" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('武器変更（GLOCK 17）は現在未実装です。')">
+     <div class="gunSlotLabel">SECONDARY</div>
+     <div class="gunSlotName">GLOCK 17</div>
+     <div class="gunPips"><span></span><span></span><span></span></div>
+     <div class="gunSil" style="width:72%"></div>
+    </button>
+   </div>
+   <div class="gearRow">
+    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('スモークは現在未実装です。')"><div class="gearIcon">💨</div><div class="gearName">スモーク</div></button>
+    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('フラッシュは現在未実装です。')"><div class="gearIcon">⚡</div><div class="gearName">フラッシュ</div></button>
+    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('クレイモアは現在未実装です。')"><div class="gearIcon">▣</div><div class="gearName">クレイモア</div></button>
+    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('タクティカルは現在未実装です。')"><div class="gearIcon">🛡</div><div class="gearName">タクティカル</div></button>
+    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('デッドサイレンスは現在未実装です。')"><div class="gearIcon">🔇</div><div class="gearName">デッドサイレンス</div></button>
+   </div>
+  </div>
+
+  <!-- 4モード選択（ONLINE / WEAPON / AI / TRAINING） -->
+  <div class="modeStrip">
+   <button class="modeChip" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('ONLINE')">ONLINE</button>
+   <button class="modeChip" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('WEAPON')">WEAPON</button>
+   <button class="modeChip selectedMode" type="button" onclick="window.__razeSelectAI && window.__razeSelectAI()">AI (READY)</button>
+   <button class="modeChip" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('TRAINING')">TRAINING</button>
+  </div>
+
+  <!-- 大型 DEPLOY ボタン -->
+  <button id="deployBtn" class="deployHeroBtn" type="button" onclick="window.__razeDeployClick && window.__razeDeployClick()">
+   <span class="deployMainText">DEPLOY</span>
+   <span class="deploySubText">出撃する // AI BATTLE</span>
+  </button>
+
+  <div id="homeNotice">AI モード選択中。DEPLOY で出撃できます（他モードは未実装）。</div>
+
+  <!-- 下部5タブ -->
+  <div class="homeBottomNav">
+   <button class="bottomTabBtn activeTab" type="button"><span class="bIcon">🏠</span><span>ホーム</span></button>
+   <button class="bottomTabBtn" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('WEAPON')"><span class="bIcon">🔫</span><span>兵装</span></button>
+   <button class="bottomTabBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('オペレーター変更は現在未実装です。')"><span class="bIcon">👤</span><span>オペレーター</span></button>
+   <button class="bottomTabBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('クラン機能は現在未実装です。')"><span class="bIcon">👥</span><span>クラン</span></button>
+   <button class="bottomTabBtn" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()"><span class="bIcon">•••</span><span>その他</span></button>
+  </div>
+
+  <!-- ニュース欄 -->
+  <div class="newsCard">
+   <div class="newsHeader">NEWS</div>
+   <div class="newsRow" onclick="window.__razeHomeMessage && window.__razeHomeMessage('新マップ OUTPOST 詳細は準備中です。')">
+    <div class="newsThumb">OUTPOST</div>
+    <div class="newsBody">
+     <div class="newsTitleLine"><span class="newsNewBadge">NEW</span><span>新マップ「OUTPOST」追加</span></div>
+     <div class="newsDescLine">森の中の廃墟を舞台にした中〜遠距離戦マップ。</div>
+    </div>
+    <div class="newsTime">2時間前</div>
+   </div>
+   <div class="newsRow" onclick="window.__razeHomeMessage && window.__razeHomeMessage('WEEKEND EVENT 詳細は準備中です。')">
+    <div class="newsThumb">EVENT 2X</div>
+    <div class="newsBody">
+     <div class="newsTitleLine"><span>WEEKEND EVENT開催中</span></div>
+     <div class="newsDescLine">経験値＆クレジット2倍！</div>
+    </div>
+    <div class="newsTime">1日前</div>
+   </div>
+   <div class="newsRow" onclick="window.__razeHomeMessage && window.__razeHomeMessage('新武器 MP7A1 詳細は準備中です。')">
+    <div class="newsThumb">MP7A1</div>
+    <div class="newsBody">
+     <div class="newsTitleLine"><span>新武器「MP7A1」登場</span></div>
+     <div class="newsDescLine">高い連射性能を誇るSMGが登場。</div>
+    </div>
+    <div class="newsTime">3日前</div>
+   </div>
+  </div>
+
+  <div class="followBar">
+   <span>FOLLOW US</span>
+   <div class="socialIcons">
+    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">𝕏</span>
+    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">◎</span>
+    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">▶</span>
+    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">👾</span>
+   </div>
+  </div>
  </div>
 </div>
 
 <!-- 4. リザルト画面 -->
-<div id="gameOver" class="obsidianScreen">
+<div id="gameOver">
  <div class="obsidianFrame">
-  <div class="frameAccentTop"></div><div class="frameAccentBottom"></div>
-  <div class="crestBadge" style="border-color:rgba(255,70,102,0.5);color:#ff8ea2;background:rgba(255,70,102,0.1)">OPERATION ENDED</div>
-  <h2 class="heroLogo" style="font-size:32px;letter-spacing:7px">RESULT</h2>
+  <div style="font-size:10px;letter-spacing:3px;color:#ff8ea2;font-weight:800">OPERATION ENDED</div>
+  <h2 style="margin:6px 0 4px;font-size:30px;letter-spacing:7px;font-weight:900;color:#f5f2fc">RESULT</h2>
   <div id="rankBanner" class="rankBanner">EVALUATION // RANK B</div>
   <div class="resultGrid">
    <div class="resultBox"><div class="resultKey">KILLS</div><div id="resKills" class="resultNum">0</div></div>
    <div class="resultBox"><div class="resultKey">REMAINING HP</div><div id="resHP" class="resultNum">0</div></div>
   </div>
-  <p id="finalStats" class="descText" style="margin-bottom:12px">ELIMINATED: 0</p>
+  <p id="finalStats" style="margin:0 0 12px;font-size:12px;color:#a89ec0">ELIMINATED: 0</p>
   <button id="restartBtn" class="primaryBtn" type="button" onclick="window.__razeDeployClick && window.__razeDeployClick()">REDEPLOY (AI)</button>
   <button id="resultHomeBtn" class="secondaryBtn" type="button" onclick="window.__razeToHomeClick && window.__razeToHomeClick()">RETURN TO HOME</button>
  </div>
@@ -311,7 +736,7 @@ window.__setRazeScreen = function(name){
  var sHud = document.getElementById('hud');
  if(sTitle) sTitle.style.display = (name === 'title') ? 'flex' : 'none';
  if(sLoad) sLoad.style.display = (name === 'loading') ? 'flex' : 'none';
- if(sHome) sHome.style.display = (name === 'home') ? 'flex' : 'none';
+ if(sHome) sHome.style.display = (name === 'home') ? 'block' : 'none';
  if(sRes) sRes.style.display = (name === 'result') ? 'flex' : 'none';
  if(sHud) sHud.style.display = (name === 'play') ? 'block' : 'none';
  window.__razeGameStarted = (name === 'play');
@@ -334,38 +759,41 @@ window.__runRazeLoading = function(){
  if(pct) pct.textContent = cur + '%';
 
  __razeLoadTimer = setInterval(function(){
-  cur += 17;
+  cur += 20;
   if(cur > 100) cur = 100;
   if(fill) fill.style.width = cur + '%';
   if(pct) pct.textContent = cur + '%';
   if(stage){
-   if(cur < 45) stage.textContent = 'BUILDING COLLIDERS...';
-   else if(cur < 80) stage.textContent = 'DEPLOYING OPERATORS...';
-   else if(cur < 100) stage.textContent = 'CALIBRATING OPTICS...';
+   if(cur < 50) stage.textContent = 'BUILDING COLLIDERS...';
+   else if(cur < 90) stage.textContent = 'DEPLOYING OPERATORS...';
    else stage.textContent = 'READY';
   }
-  if(log){
-   log.textContent = 'Loading arena assets... ' + cur + '%';
-  }
+  if(log) log.textContent = 'Syncing FIELD 07 geometry & AI units... ' + cur + '%';
   if(cur >= 100){
    clearInterval(__razeLoadTimer);
    __razeLoadTimer = null;
    __razeDoneTimer = setTimeout(function(){
     window.__setRazeScreen('home');
-   }, 180);
+   }, 160);
   }
- }, 55);
+ }, 50);
 };
 
 window.__razeStartClick = function(){
  window.__runRazeLoading();
 };
 
-window.__razeUnavailableMode = function(modeName){
+window.__razeHomeMessage = function(msg){
  var notice = document.getElementById('homeNotice');
- if(notice){
-  notice.textContent = modeName + ' は現在未実装です。AI を選択してください。';
- }
+ if(notice) notice.textContent = msg;
+};
+
+window.__razeUnavailableMode = function(modeName){
+ window.__razeHomeMessage(modeName + ' は現在未実装です。AI を選択してください。');
+};
+
+window.__razeSelectAI = function(){
+ window.__razeHomeMessage('AI モード選択中。DEPLOY で出撃できます。');
 };
 
 window.__razeDeployClick = function(){
@@ -398,7 +826,8 @@ try {
  scene.background = new THREE.Color(0x0c0a14);
  scene.fog = new THREE.FogExp2(0x0c0a14, 0.012);
 
- const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.04, 180);
+ // 密着時にクリップ（透け）しにくい near 設定
+ const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.14, 180);
  camera.rotation.order = 'YXZ';
  scene.add(camera);
 
@@ -517,7 +946,6 @@ try {
  const hazardTex = makeGridTex('#8c671c', 'rgba(16,16,16,0.78)', 'rgba(22,16,4,0.28)'); hazardTex.repeat.set(2, 1);
  const blueTex = makeCorrugatedTex('#1b3e57', 'rgba(6,14,22,0.58)', 'rgba(115,170,205,0.22)'); blueTex.repeat.set(3, 1);
  const rustTex = makeCorrugatedTex('#693428', 'rgba(22,8,5,0.58)', 'rgba(205,135,115,0.22)'); rustTex.repeat.set(3, 1);
- const oliveTex = makeGridTex('#3b4733', 'rgba(12,16,11,0.62)', 'rgba(8,11,8,0.22)'); oliveTex.repeat.set(3, 2);
  const woodTex = makeWoodTex(); woodTex.repeat.set(4, 4);
 
  const mat = {
@@ -529,8 +957,6 @@ try {
   hazard: new THREE.MeshStandardMaterial({map: hazardTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.62, metalness: 0.38}),
   blue: new THREE.MeshStandardMaterial({map: blueTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.42, metalness: 0.64}),
   rust: new THREE.MeshStandardMaterial({map: rustTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.46, metalness: 0.58}),
-  olive: new THREE.MeshStandardMaterial({map: oliveTex, bumpMap: bumpTex, bumpScale: 0.045, roughness: 0.72, metalness: 0.32}),
-  step: new THREE.MeshStandardMaterial({color: 0x7c5834, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.78, metalness: 0.12}),
   wood: new THREE.MeshStandardMaterial({map: woodTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.78, metalness: 0.10}),
   sand: new THREE.MeshStandardMaterial({color: 0x8a7755, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.92, metalness: 0.05}),
   metal: new THREE.MeshStandardMaterial({color: 0x46505b, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.26, metalness: 0.85}),
@@ -544,7 +970,7 @@ try {
   slide: new THREE.MeshStandardMaterial({color: 0x2a2f36, metalness: 0.86, roughness: 0.26})
  };
 
- const PLAYER_HEIGHT = 1.65, CEILING_BOTTOM = 10.6, radius = 0.32;
+ const PLAYER_HEIGHT = 1.65, CEILING_BOTTOM = 10.6, radius = 0.34;
 
  const floor = new THREE.Mesh(new THREE.PlaneGeometry(88, 52), mat.floor);
  floor.rotation.x = -Math.PI / 2;
@@ -584,7 +1010,7 @@ try {
   if(solid){
    const bottom = y - sy / 2, top = y + sy / 2;
    const t = type === 'auto' ? ((sy <= 1.25 && bottom <= 0.05) ? 'platform' : 'wall') : type;
-   colliders.push({x, z, hx: sx / 2, hz: sz / 2, bottom, top, type: t});
+   colliders.push({x, z, hx: sx / 2, hz: sz / 2, rotY: 0, localHx: sx / 2, localHz: sz / 2, bottom, top, type: t});
   }
   if(shootable) worldTargets.push(m);
   return m;
@@ -598,20 +1024,24 @@ try {
  function highWall(x, z, sx, sz, h = 4.2){
   wall(x, z, sx, sz, mat.highWall, h);
  }
+
+ // コンテナ：回転角度に合わせた正確なローカル半幅・半長（膨らみ・透明な壁を防止）
  function container(x, z, sx, sz, material, rotY = 0){
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
   const body = new THREE.Mesh(new THREE.BoxGeometry(sx, 2.5, sz), material);
   body.position.y = 1.25; body.castShadow = true; body.receiveShadow = true; g.add(body);
   worldTargets.push(body);
-  const topTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.1, 0.1, sz + 0.1), mat.dark);
-  topTrim.position.y = 2.53; topTrim.castShadow = true; g.add(topTrim);
-  const botTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.1, 0.16, sz + 0.1), mat.dark);
-  botTrim.position.y = 0.08; g.add(botTrim);
+  const topTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.04, 0.08, sz + 0.04), mat.dark);
+  topTrim.position.y = 2.52; topTrim.castShadow = true; g.add(topTrim);
+  const botTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.04, 0.12, sz + 0.04), mat.dark);
+  botTrim.position.y = 0.06; g.add(botTrim);
   const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
-  const hx = (sx * cos + sz * sin) / 2 + 0.08, hz = (sx * sin + sz * cos) / 2 + 0.08;
-  colliders.push({x, z, hx, hz, rotY, localHx: sx / 2 + 0.08, localHz: sz / 2 + 0.08, bottom: 0, top: 2.5, type: 'wall'});
+  const localHx = sx / 2, localHz = sz / 2;
+  const hx = (sx * cos + sz * sin) / 2, hz = (sx * sin + sz * cos) / 2;
+  colliders.push({x, z, hx, hz, rotY, localHx, localHz, bottom: 0, top: 2.5, type: 'wall'});
  }
+
  function sandbags(x, z, n, rotY = 0){
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
@@ -623,13 +1053,13 @@ try {
    b2.position.set(bx, 0.38, 0); b2.castShadow = true; b2.receiveShadow = true; g.add(b2); worldTargets.push(b2);
   }
   const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
-  const len = n * 1.05 + 0.2;
-  const hx = Math.max(0.35, (len * cos + 0.6 * sin) / 2), hz = Math.max(0.35, (len * sin + 0.6 * cos) / 2);
-  colliders.push({x, z, hx, hz, rotY, localHx: len / 2, localHz: 0.30, bottom: 0, top: 0.48, type: 'platform'});
+  const len = n * 1.05;
+  const hx = Math.max(0.28, (len * cos + 0.56 * sin) / 2), hz = Math.max(0.28, (len * sin + 0.56 * cos) / 2);
+  colliders.push({x, z, hx, hz, rotY, localHx: len / 2, localHz: 0.28, bottom: 0, top: 0.48, type: 'platform'});
  }
  function crateStack(x, z, w, h, d, material = mat.wood){
   box(x, h / 2, z, w, h, d, material, true, true, 'wall', true, true);
-  box(x, h + 0.03, z, w + 0.05, 0.06, d + 0.05, mat.dark, false, true);
+  box(x, h + 0.03, z, w + 0.04, 0.06, d + 0.04, mat.dark, false, true);
  }
 
  function distToCollider(x, z, c){
@@ -664,29 +1094,22 @@ try {
   box(41.62, CEILING_BOTTOM / 2, pz, 0.26, CEILING_BOTTOM, 0.45, mat.dark, false, true, 'wall', true, true);
  }
 
- // 高台の床を木材に変更
  function buildHighGroundWithStairs(platX, platZ, platW, platD, topY, stairSide){
   box(platX, topY / 2, platZ, platW, topY, platD, mat.wood, true, true, 'platform', true, true);
-  box(platX, topY + 0.03, platZ, platW + 0.08, 0.06, platD + 0.08, mat.wood, false, true, 'platform', true, true);
-  const steps = 6;
-  const stepDepth = 0.68;
-  const stepH = topY / steps;
-  const edgeX = platX + stairSide * (platW / 2);
+  box(platX, topY + 0.03, platZ, platW + 0.06, 0.06, platD + 0.06, mat.wood, false, true, 'platform', true, true);
+  const steps = 6, stepDepth = 0.68, stepH = topY / steps, edgeX = platX + stairSide * (platW / 2);
   for(let i = 0; i < steps; i++){
    const h = stepH * (i + 1);
    const sx = edgeX + stairSide * (stepDepth * (steps - i) - stepDepth / 2);
    box(sx, h / 2, platZ, stepDepth, h, platD * 0.74, mat.wood, true, true, 'step', true, true);
   }
-  const hwH = 2.4;
-  const hwX = platX - stairSide * 0.8;
-  const hwZ = platZ + (stairSide < 0 ? -2.2 : 2.2);
+  const hwH = 2.4, hwX = platX - stairSide * 0.8, hwZ = platZ + (stairSide < 0 ? -2.2 : 2.2);
   box(hwX, topY + hwH / 2, hwZ, 0.45, hwH, 3.4, mat.highWall, true, true, 'wall', true, true);
   box(hwX, topY + hwH + 0.04, hwZ, 0.52, 0.08, 3.48, mat.dark, false, true, 'wall', true, true);
  }
  buildHighGroundWithStairs(-24.4, 0, 8.4, 10.2, 1.8, -1);
  buildHighGroundWithStairs(24.2, 0.5, 9.2, 11.2, 1.8, 1);
 
- // ヤグラの床＆デッキを木材に変更
  const yaguraX = -1.5, yaguraZ = 0.5, yaguraW = 8.6, yaguraD = 8.2, yaguraH = 3.2;
  for(const px of [-4.05, 4.05]){
   for(const pz of [-3.85, 3.85]){
@@ -770,7 +1193,7 @@ try {
  function updateHUD(){
   status.innerHTML = `HP: ${playerHP} | KILLS: ${kills}<br>AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''} | ENEMIES: ${bots.filter(b => b.alive).length}`;
   hpBar.style.width = playerHP + '%';
-  hpBar.style.background = playerHP <= 30 ? '#ff4666' : 'linear-gradient(90deg,#7a38d6,#c58aff)';
+  hpBar.style.background = playerHP <= 30 ? '#ff4768' : 'linear-gradient(90deg,#7b38d8,#c58aff)';
  }
  let reloadProgress = 0;
 
@@ -779,7 +1202,7 @@ try {
  function getPlayerTargetY(){ return player.floorY + player.jump + Math.max(0.38, getPlayerEyeHeight() - 0.35); }
 
  const shotRaycaster = new THREE.Raycaster();
- shotRaycaster.near = 0.04; shotRaycaster.far = 180;
+ shotRaycaster.near = 0.14; shotRaycaster.far = 180;
  const sightRaycaster = new THREE.Raycaster();
  sightRaycaster.near = 0;
  const effects = [], casings = [];
@@ -788,9 +1211,6 @@ try {
  const casingGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.055, 8);
  const casingMat = new THREE.MeshStandardMaterial({color: 0xb18a43, metalness: 0.7});
 
- // =================================
- // FULL DETAIL PLAYER PISTOL & HANDS
- // =================================
  const weapon = new THREE.Group(); camera.add(weapon);
  const pistol = new THREE.Group(); weapon.add(pistol);
  const slideGroup = new THREE.Group(); pistol.add(slideGroup);
@@ -802,10 +1222,8 @@ try {
 
  const slideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.156, 0.108, 0.52), mat.slide);
  slideMesh.position.set(0, 0.082, -0.10); slideGroup.add(slideMesh);
-
  const slideTopLine = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.012, 0.34), mat.black);
  slideTopLine.position.set(0, 0.136, -0.10); slideGroup.add(slideTopLine);
-
  const slideBevelL = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.022, 0.50), mat.slide);
  slideBevelL.position.set(-0.072, 0.130, -0.10); slideBevelL.rotation.z = 0.42; slideGroup.add(slideBevelL);
  const slideBevelR = slideBevelL.clone(); slideBevelR.position.x = 0.072; slideBevelR.rotation.z = -0.42; slideGroup.add(slideBevelR);
@@ -981,7 +1399,7 @@ try {
    if(c.type === 'wall') continue;
    if(c.bottom > feet + 0.55) continue;
    const {d} = distToCollider(x, z, c);
-   if(d <= radius + 0.06 && c.top > h) h = c.top;
+   if(d <= radius + 0.04 && c.top > h) h = c.top;
   }
   return h;
  }
@@ -1007,13 +1425,14 @@ try {
   return false;
  }
  function pushOutOfColliders(feet, height){
+  const minClearance = radius + 0.14;
   for(const c of colliders){
    if(c.type === 'step') continue;
    if(c.type !== 'wall' && (feet >= c.top - 0.06 || feet + height <= c.bottom + 0.02)) continue;
    const {d, nx, nz} = distToCollider(player.x, player.z, c);
    const vx = player.x - nx, vz = player.z - nz;
-   if(d < radius + 0.04){
-    const push = (radius + 0.04) - Math.max(d, 0.0005) + 0.02;
+   if(d < minClearance){
+    const push = (minClearance - Math.max(d, 0.0005)) + 0.015;
     const ux = d > 0.0005 ? vx / d : 1;
     const uz = d > 0.0005 ? vz / d : 0;
     player.x += ux * push;
@@ -1124,9 +1543,6 @@ try {
   camera.rotation.set(player.pitch + aimKick, player.yaw, 0);
  }
 
- // =================================
- // FULL DETAIL SPECIAL FORCES BOT
- // =================================
  const BOT_SCALE = 1.0;
  const ENEMY_SPAWNS = [[34.0, 0.0], [31.0, -12.0], [31.0, 12.0], [20.0, -8.0]];
  const botWaypoints = [[32, 0], [20, -10], [20, 10], [8, -10], [8, 10], [-8, -10], [-8, 10], [-18, -6]];
@@ -1237,7 +1653,7 @@ try {
 
   const hpBack = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.075), new THREE.MeshBasicMaterial({color: 0x1e0914, side: THREE.DoubleSide}));
   hpBack.position.set(0, 1.98, 0); group.add(hpBack);
-  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0xb46cff, side: THREE.DoubleSide}));
+  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0xb673ff, side: THREE.DoubleSide}));
   hpFill.position.set(0, 1.98, -0.006); group.add(hpFill);
 
   const bot = {
@@ -1500,15 +1916,15 @@ try {
 
  let jumpQueued = false, slideJumpBoostTimer = 0, slideJumpDX = 0, slideJumpDZ = 0, slideJumpSpeed = 0;
 
- // スライディング中にジャンプした時、減速せず勢いを維持して飛び出す
+ // スライディング中にジャンプした時の速度を控えめに調整（加速しすぎない）
  hold(document.getElementById('jump'), () => {
   if(player.posture === 3){
    if(canStandAt(player.x, player.z, 0)) player.posture = 0;
    slideJumpDX = slideDX;
    slideJumpDZ = slideDZ;
-   slideJumpSpeed = Math.max(slideSpeed * 1.12, 13.5);
+   slideJumpSpeed = THREE.MathUtils.clamp(slideSpeed * 0.72, 5.6, 8.8);
    slideTime = 0;
-   slideJumpBoostTimer = 0.55;
+   slideJumpBoostTimer = 0.42;
    if(player.grounded) jumpQueued = true;
   }else if(player.posture){
    if(canStandAt(player.x, player.z, 0)) player.posture = 0;
@@ -1533,7 +1949,7 @@ try {
    const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
    const dx = side * c - f * s, dz = -side * s - f * c, len = Math.hypot(dx, dz) || 1;
    slideDX = dx / len; slideDZ = dz / len;
-   slideSpeed = 14.2; slideTime = 0.72; slideCooldown = 0.72; player.posture = 3;
+   slideSpeed = 12.2; slideTime = 0.68; slideCooldown = 0.72; player.posture = 3;
   }else if(player.posture === 0){
    player.posture = 1;
   }else if(canStandAt(player.x, player.z, 0)){
@@ -1641,11 +2057,16 @@ try {
   return {x: cx + (dx * c - dz * s) * scale, y: cy + (dx * s + dz * c) * scale};
  }
  function drawMapRect(o, c, s, cx, cy, scale){
-  const hx = Number.isFinite(o.hx) ? o.hx : 0.2, hz = Number.isFinite(o.hz) ? o.hz : 0.2;
-  const corners = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]];
+  const lx = o.localHx ?? o.hx ?? 0.2;
+  const lz = o.localHz ?? o.hz ?? 0.2;
+  const rot = o.rotY || 0;
+  const cosR = Math.cos(rot), sinR = Math.sin(rot);
+  const corners = [[-lx, -lz], [lx, -lz], [lx, lz], [-lx, lz]];
   ctx.beginPath();
   corners.forEach((p, i) => {
-   const q = mapPoint(o.x + p[0], o.z + p[1], c, s, cx, cy, scale);
+   const wx = o.x + p[0] * cosR - p[1] * sinR;
+   const wz = o.z + p[0] * sinR + p[1] * cosR;
+   const q = mapPoint(wx, wz, c, s, cx, cy, scale);
    if(i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
   });
   ctx.closePath(); ctx.fill();
@@ -1657,13 +2078,13 @@ try {
   ctx.fillStyle = '#080510'; ctx.fillRect(0, 0, W, H);
   for(const o of colliders){
    if(!Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
-   ctx.fillStyle = o.type === 'wall' ? '#68598a' : '#a87846';
+   ctx.fillStyle = o.type === 'wall' ? '#6b5c8f' : '#a87846';
    drawMapRect(o, c, s, cx, cy, scale);
   }
   for(const b of bots){
    if(!b.alive) continue;
    const p = mapPoint(b.group.position.x, b.group.position.z, c, s, cx, cy, scale);
-   ctx.fillStyle = '#ff4666';
+   ctx.fillStyle = '#ff4768';
    ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#c488ff';
@@ -1689,7 +2110,7 @@ try {
 
    if(player.posture === 3){
     slideTime -= dt;
-    slideSpeed = Math.max(2.0, slideSpeed - 5.5 * dt);
+    slideSpeed = Math.max(2.0, slideSpeed - 6.0 * dt);
     movePlayer(slideDX * slideSpeed * dt, slideDZ * slideSpeed * dt);
     if(slideTime <= 0){
      player.posture = canStandAt(player.x, player.z, 0) ? 0 : 1;
@@ -1697,19 +2118,19 @@ try {
     }
    }else if(slideJumpBoostTimer > 0){
     slideJumpBoostTimer = Math.max(0, slideJumpBoostTimer - dt);
-    slideJumpSpeed = Math.max(9.5, slideJumpSpeed - 2.2 * dt);
+    slideJumpSpeed = Math.max(4.4, slideJumpSpeed - 6.5 * dt);
     let steerX = 0, steerZ = 0;
     if(strength > 0.05){
      const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
-     steerX = (side * c - f * s) * 3.2 * dt;
-     steerZ = (-side * s - f * c) * 3.2 * dt;
+     steerX = (side * c - f * s) * 2.4 * dt;
+     steerZ = (-side * s - f * c) * 2.4 * dt;
     }
     movePlayer(slideJumpDX * slideJumpSpeed * dt + steerX, slideJumpDZ * slideJumpSpeed * dt + steerZ);
    }else if(strength > 0.05){
     const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
     const moveX = (side * c - f * s) * speed * dt;
     const moveZ = (-side * s - f * c) * speed * dt;
-    const airBoost = player.grounded ? 1.0 : 1.15;
+    const airBoost = player.grounded ? 1.0 : 1.05;
     movePlayer(moveX * airBoost, moveZ * airBoost);
    }
 
