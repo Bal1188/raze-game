@@ -125,8 +125,8 @@ import * as THREE from 'https://esm.sh/three@0.160.0';
 
 const root = document.getElementById('game');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1d232a);
-scene.fog = new THREE.FogExp2(0x1d232a, 0.0115);
+scene.background = new THREE.Color(0x10141a);
+scene.fog = new THREE.FogExp2(0x10141a, 0.0135);
 
 const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.04, 180);
 camera.rotation.order = 'YXZ';
@@ -137,28 +137,31 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0x8fa9c2, 0x171411, 1.15));
-const sun = new THREE.DirectionalLight(0xffe0b2, 2.85);
-sun.position.set(-24, 44, 18);
+// リアルな室内施設ライティング（環境光を抑え、天井灯と斜め主光源で陰影を強調）
+scene.add(new THREE.HemisphereLight(0x748ca6, 0x16120e, 0.62));
+
+const sun = new THREE.DirectionalLight(0xffdfb8, 2.35);
+sun.position.set(-22, 36, 16);
 sun.castShadow = true;
 sun.shadow.mapSize.width = 2048;
 sun.shadow.mapSize.height = 2048;
 sun.shadow.camera.near = 4;
-sun.shadow.camera.far = 125;
-sun.shadow.camera.left = -48;
-sun.shadow.camera.right = 48;
-sun.shadow.camera.top = 34;
-sun.shadow.camera.bottom = -34;
-sun.shadow.bias = -0.0004;
+sun.shadow.camera.far = 115;
+sun.shadow.camera.left = -46;
+sun.shadow.camera.right = 46;
+sun.shadow.camera.top = 32;
+sun.shadow.camera.bottom = -32;
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.02;
 scene.add(sun);
 
-const rimLight = new THREE.DirectionalLight(0x5c85b5, 1.05);
-rimLight.position.set(26, 22, -22);
+const rimLight = new THREE.DirectionalLight(0x4c74a6, 0.78);
+rimLight.position.set(28, 18, -24);
 scene.add(rimLight);
 
 function makeGridTex(baseHex, lineHex, grainHex, tile = 128){
@@ -166,20 +169,20 @@ function makeGridTex(baseHex, lineHex, grainHex, tile = 128){
  const g = c.getContext('2d');
  g.fillStyle = baseHex; g.fillRect(0, 0, tile, tile);
  for(let i = 0; i < 1400; i++){
-  g.fillStyle = i % 3 === 0 ? grainHex : (i % 3 === 1 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.14)');
+  g.fillStyle = i % 3 === 0 ? grainHex : (i % 3 === 1 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.16)');
   g.fillRect(Math.random() * tile, Math.random() * tile, 2 + Math.random() * 2, 2 + Math.random() * 2);
  }
  for(let i = 0; i < 18; i++){
   const rad = 12 + Math.random() * 26;
   const grad = g.createRadialGradient(Math.random() * tile, Math.random() * tile, 2, Math.random() * tile, Math.random() * tile, rad);
-  grad.addColorStop(0, 'rgba(10,12,14,0.14)');
-  grad.addColorStop(1, 'rgba(10,12,14,0)');
+  grad.addColorStop(0, 'rgba(8,10,12,0.18)');
+  grad.addColorStop(1, 'rgba(8,10,12,0)');
   g.fillStyle = grad; g.fillRect(0, 0, tile, tile);
  }
  g.strokeStyle = lineHex; g.lineWidth = 2.5;
  g.strokeRect(1.5, 1.5, tile - 3, tile - 3);
  g.beginPath(); g.moveTo(tile / 2, 0); g.lineTo(tile / 2, tile); g.moveTo(0, tile / 2); g.lineTo(tile, tile / 2); g.stroke();
- g.fillStyle = 'rgba(255,255,255,0.12)';
+ g.fillStyle = 'rgba(255,255,255,0.14)';
  for(const rx of [8, tile / 2 - 8, tile / 2 + 8, tile - 8]){
   for(const ry of [8, tile - 8]) g.fillRect(rx, ry, 2, 2);
  }
@@ -238,37 +241,37 @@ function makeWoodTex(){
 }
 
 const bumpTex = makeBumpTex(); bumpTex.repeat.set(32, 20);
-const floorTex = makeGridTex('#3f444a', 'rgba(12,15,19,0.65)', 'rgba(8,10,12,0.24)'); floorTex.repeat.set(32, 20);
-const ceilTex = makeGridTex('#252a31', 'rgba(10,12,15,0.65)', 'rgba(6,8,10,0.25)'); ceilTex.repeat.set(24, 14);
-const wallTex = makeGridTex('#525861', 'rgba(14,17,21,0.62)', 'rgba(10,12,14,0.22)'); wallTex.repeat.set(16, 2);
-const highWallTex = makeGridTex('#5c556b', 'rgba(16,14,22,0.65)', 'rgba(10,8,14,0.24)'); highWallTex.repeat.set(8, 2);
-const hazardTex = makeGridTex('#85621c', 'rgba(18,18,18,0.75)', 'rgba(24,18,6,0.25)'); hazardTex.repeat.set(2, 1);
-const blueTex = makeCorrugatedTex('#1b3e57', 'rgba(6,14,22,0.58)', 'rgba(115,170,205,0.18)'); blueTex.repeat.set(3, 1);
-const rustTex = makeCorrugatedTex('#693428', 'rgba(22,8,5,0.58)', 'rgba(205,135,115,0.18)'); rustTex.repeat.set(3, 1);
+const floorTex = makeGridTex('#3b4046', 'rgba(10,13,17,0.68)', 'rgba(6,8,10,0.28)'); floorTex.repeat.set(32, 20);
+const ceilTex = makeGridTex('#21262d', 'rgba(8,10,13,0.70)', 'rgba(5,7,9,0.28)'); ceilTex.repeat.set(24, 14);
+const wallTex = makeGridTex('#4f5660', 'rgba(12,15,19,0.65)', 'rgba(8,10,12,0.25)'); wallTex.repeat.set(16, 4);
+const highWallTex = makeGridTex('#585167', 'rgba(14,12,20,0.68)', 'rgba(8,6,12,0.26)'); highWallTex.repeat.set(8, 2);
+const hazardTex = makeGridTex('#8c671c', 'rgba(16,16,16,0.78)', 'rgba(22,16,4,0.28)'); hazardTex.repeat.set(2, 1);
+const blueTex = makeCorrugatedTex('#1b3e57', 'rgba(6,14,22,0.58)', 'rgba(115,170,205,0.22)'); blueTex.repeat.set(3, 1);
+const rustTex = makeCorrugatedTex('#693428', 'rgba(22,8,5,0.58)', 'rgba(205,135,115,0.22)'); rustTex.repeat.set(3, 1);
 const oliveTex = makeGridTex('#3b4733', 'rgba(12,16,11,0.62)', 'rgba(8,11,8,0.22)'); oliveTex.repeat.set(3, 2);
 const woodTex = makeWoodTex(); woodTex.repeat.set(2, 1);
 
 const mat = {
- floor: new THREE.MeshStandardMaterial({map: floorTex, bumpMap: bumpTex, bumpScale: 0.05, roughness: 0.84, metalness: 0.24}),
- ceiling: new THREE.MeshStandardMaterial({map: ceilTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.88, metalness: 0.32}),
- wall: new THREE.MeshStandardMaterial({map: wallTex, bumpMap: bumpTex, bumpScale: 0.045, roughness: 0.78, metalness: 0.34}),
- highWall: new THREE.MeshStandardMaterial({map: highWallTex, bumpMap: bumpTex, bumpScale: 0.05, roughness: 0.76, metalness: 0.36}),
- dark: new THREE.MeshStandardMaterial({color: 0x161b20, bumpMap: bumpTex, bumpScale: 0.02, roughness: 0.52, metalness: 0.68}),
- hazard: new THREE.MeshStandardMaterial({map: hazardTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.68, metalness: 0.35}),
- blue: new THREE.MeshStandardMaterial({map: blueTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.48, metalness: 0.58}),
- rust: new THREE.MeshStandardMaterial({map: rustTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.52, metalness: 0.54}),
- olive: new THREE.MeshStandardMaterial({map: oliveTex, bumpMap: bumpTex, bumpScale: 0.045, roughness: 0.74, metalness: 0.30}),
- step: new THREE.MeshStandardMaterial({color: 0x6e5f48, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.82, metalness: 0.26}),
- wood: new THREE.MeshStandardMaterial({map: woodTex, bumpMap: bumpTex, bumpScale: 0.035, roughness: 0.82, metalness: 0.08}),
+ floor: new THREE.MeshStandardMaterial({map: floorTex, bumpMap: bumpTex, bumpScale: 0.055, roughness: 0.78, metalness: 0.28}),
+ ceiling: new THREE.MeshStandardMaterial({map: ceilTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.86, metalness: 0.34}),
+ wall: new THREE.MeshStandardMaterial({map: wallTex, bumpMap: bumpTex, bumpScale: 0.048, roughness: 0.74, metalness: 0.36}),
+ highWall: new THREE.MeshStandardMaterial({map: highWallTex, bumpMap: bumpTex, bumpScale: 0.05, roughness: 0.72, metalness: 0.38}),
+ dark: new THREE.MeshStandardMaterial({color: 0x151a1f, bumpMap: bumpTex, bumpScale: 0.02, roughness: 0.46, metalness: 0.72}),
+ hazard: new THREE.MeshStandardMaterial({map: hazardTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.62, metalness: 0.38}),
+ blue: new THREE.MeshStandardMaterial({map: blueTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.42, metalness: 0.64}),
+ rust: new THREE.MeshStandardMaterial({map: rustTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.46, metalness: 0.58}),
+ olive: new THREE.MeshStandardMaterial({map: oliveTex, bumpMap: bumpTex, bumpScale: 0.045, roughness: 0.72, metalness: 0.32}),
+ step: new THREE.MeshStandardMaterial({color: 0x6e5f48, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.80, metalness: 0.28}),
+ wood: new THREE.MeshStandardMaterial({map: woodTex, bumpMap: bumpTex, bumpScale: 0.035, roughness: 0.80, metalness: 0.08}),
  sand: new THREE.MeshStandardMaterial({color: 0x8a7755, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.92, metalness: 0.05}),
- metal: new THREE.MeshStandardMaterial({color: 0x434c56, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.28, metalness: 0.82}),
- skin: new THREE.MeshStandardMaterial({color: 0xb8815f, roughness: 0.72}),
- glove: new THREE.MeshStandardMaterial({color: 0x181c20, roughness: 0.85, metalness: 0.12}),
- black: new THREE.MeshStandardMaterial({color: 0x14171a, metalness: 0.55, roughness: 0.38}),
+ metal: new THREE.MeshStandardMaterial({color: 0x46505b, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.26, metalness: 0.85}),
+ skin: new THREE.MeshStandardMaterial({color: 0xb8815f, roughness: 0.70}),
+ glove: new THREE.MeshStandardMaterial({color: 0x181c20, roughness: 0.84, metalness: 0.14}),
+ black: new THREE.MeshStandardMaterial({color: 0x14171a, metalness: 0.58, roughness: 0.36}),
  slide: new THREE.MeshStandardMaterial({color: 0x7e878d, metalness: 0.92, roughness: 0.22}),
- enemy: new THREE.MeshStandardMaterial({color: 0xa6342e, roughness: 0.72, metalness: 0.15}),
- enemyDark: new THREE.MeshStandardMaterial({color: 0x252b31, roughness: 0.65, metalness: 0.35}),
- visor: new THREE.MeshStandardMaterial({color: 0xffb84d, emissive: 0x883200})
+ enemy: new THREE.MeshStandardMaterial({color: 0xa6342e, roughness: 0.70, metalness: 0.16}),
+ enemyDark: new THREE.MeshStandardMaterial({color: 0x252b31, roughness: 0.62, metalness: 0.38}),
+ visor: new THREE.MeshStandardMaterial({color: 0xffb84d, emissive: 0x993800})
 };
 
 const PLAYER_HEIGHT = 1.65, CEILING_BOTTOM = 10.6, radius = 0.28;
@@ -283,20 +286,22 @@ ceiling.rotation.x = Math.PI / 2;
 ceiling.position.set(0, CEILING_BOTTOM, 0);
 scene.add(ceiling);
 
+// 天井の鉄骨ビーム＆蛍光灯＋リアルなポイントライト
 for(let x = -36; x <= 36; x += 12){
- const beam = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 48.6), mat.dark);
- beam.position.set(x, CEILING_BOTTOM - 0.25, 0);
+ const beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 48.6), mat.dark);
+ beam.position.set(x, CEILING_BOTTOM - 0.275, 0);
  scene.add(beam);
  for(const z of [-12, 12]){
-  const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 0.38), new THREE.MeshBasicMaterial({color: 0xfff0d0}));
-  lamp.position.set(x, CEILING_BOTTOM - 0.54, z);
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.5), mat.dark);
+  housing.position.set(x, CEILING_BOTTOM - 0.56, z);
+  scene.add(housing);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 0.34), new THREE.MeshBasicMaterial({color: 0xfff3d8}));
+  lamp.position.set(x, CEILING_BOTTOM - 0.63, z);
   scene.add(lamp);
+  const pt = new THREE.PointLight(0xffebd0, 32, 26, 2);
+  pt.position.set(x, CEILING_BOTTOM - 0.9, z);
+  scene.add(pt);
  }
-}
-for(const lx of [-24, 0, 24]){
- const pt = new THREE.PointLight(0xffe8c2, 1.4, 26);
- pt.position.set(lx, CEILING_BOTTOM - 0.8, 0);
- scene.add(pt);
 }
 
 const colliders = [], worldTargets = [], ladders = [];
@@ -319,7 +324,7 @@ function wall(x, z, sx, sz, material = mat.wall, h = 3.8){
  box(x, h / 2, z, sx, h, sz, material, true, true, 'wall', true, true);
  const alongX = sx >= sz;
  box(x, 0.16, z, alongX ? sx : sx + 0.1, 0.32, alongX ? sz + 0.1 : sz, mat.dark, false, true, 'wall', false, true);
- box(x, h + 0.04, z, alongX ? sx + 0.06 : sx + 0.12, 0.08, alongX ? sz + 0.12 : sz + 0.06, mat.dark, false, true, 'wall', true, true);
+ box(x, h - 0.04, z, alongX ? sx + 0.06 : sx + 0.12, 0.08, alongX ? sz + 0.12 : sz + 0.06, mat.dark, false, true, 'wall', true, true);
 }
 function highWall(x, z, sx, sz, h = 4.2){
  wall(x, z, sx, sz, mat.highWall, h);
@@ -356,10 +361,21 @@ function crateStack(x, z, w, h, d, material = mat.wood){
  box(x, h + 0.03, z, w + 0.05, 0.06, d + 0.05, mat.dark, false, true);
 }
 
-wall(0, -24, 84.6, 0.6, mat.wall, 4.2);
-wall(0, 24, 84.6, 0.6, mat.wall, 4.2);
-wall(-42, 0, 0.6, 48.6, mat.wall, 4.2);
-wall(42, 0, 0.6, 48.6, mat.wall, 4.2);
+// 外周壁を天井（CEILING_BOTTOM = 10.6m）までしっかり接続
+wall(0, -24, 84.6, 0.6, mat.wall, CEILING_BOTTOM);
+wall(0, 24, 84.6, 0.6, mat.wall, CEILING_BOTTOM);
+wall(-42, 0, 0.6, 48.6, mat.wall, CEILING_BOTTOM);
+wall(42, 0, 0.6, 48.6, mat.wall, CEILING_BOTTOM);
+
+// 外周壁の補強ピラー（陰影と立体感を出す）
+for(let px = -36; px <= 36; px += 12){
+ box(px, CEILING_BOTTOM / 2, -23.62, 0.45, CEILING_BOTTOM, 0.26, mat.dark, false, true, 'wall', true, true);
+ box(px, CEILING_BOTTOM / 2, 23.62, 0.45, CEILING_BOTTOM, 0.26, mat.dark, false, true, 'wall', true, true);
+}
+for(let pz = -18; pz <= 18; pz += 12){
+ box(-41.62, CEILING_BOTTOM / 2, pz, 0.26, CEILING_BOTTOM, 0.45, mat.dark, false, true, 'wall', true, true);
+ box(41.62, CEILING_BOTTOM / 2, pz, 0.26, CEILING_BOTTOM, 0.45, mat.dark, false, true, 'wall', true, true);
+}
 
 function buildHighGroundWithStairs(platX, platZ, platW, platD, topY, stairSide){
  box(platX, topY / 2, platZ, platW, topY, platD, mat.olive, true, true, 'platform', true, true);
@@ -382,6 +398,7 @@ function buildHighGroundWithStairs(platX, platZ, platW, platD, topY, stairSide){
 buildHighGroundWithStairs(-24.4, 0, 8.4, 10.2, 1.8, -1);
 buildHighGroundWithStairs(24.2, 0.5, 9.2, 11.2, 1.8, 1);
 
+// ヤグラ（4本の柱 + 上部デッキ：下を歩いて通り抜けられるように浮遊デッキとして判定）
 const yaguraX = -1.5, yaguraZ = 0.5, yaguraW = 8.6, yaguraD = 8.2, yaguraH = 3.2;
 for(const px of [-4.05, 4.05]){
  for(const pz of [-3.85, 3.85]){
@@ -389,10 +406,11 @@ for(const px of [-4.05, 4.05]){
   box(yaguraX + px, 0.16, yaguraZ + pz, 0.54, 0.32, 0.54, mat.hazard, false, true);
  }
 }
-box(yaguraX, yaguraH - 0.12, yaguraZ, yaguraW, 0.24, yaguraD, mat.metal, true, true, 'platform', true, true);
-box(yaguraX, yaguraH + 0.16, yaguraZ - yaguraD / 2 + 0.12, yaguraW * 0.72, 0.32, 0.16, mat.hazard, true, true, 'platform', true, true);
-box(yaguraX, yaguraH + 0.16, yaguraZ + yaguraD / 2 - 0.12, yaguraW * 0.72, 0.32, 0.16, mat.hazard, true, true, 'platform', true, true);
-box(yaguraX, yaguraH + 0.55, yaguraZ - 0.6, 2.0, 1.1, 1.6, mat.olive, true, true, 'wall', true, true);
+// 浮遊デッキ（bottom: 2.96, top: 3.20 なので下は完全に歩ける）
+box(yaguraX, yaguraH - 0.12, yaguraZ, yaguraW, 0.24, yaguraD, mat.metal, true, true, 'deck', true, true);
+box(yaguraX, yaguraH + 0.16, yaguraZ - yaguraD / 2 + 0.12, yaguraW * 0.72, 0.32, 0.16, mat.hazard, true, true, 'deck', true, true);
+box(yaguraX, yaguraH + 0.16, yaguraZ + yaguraD / 2 - 0.12, yaguraW * 0.72, 0.32, 0.16, mat.hazard, true, true, 'deck', true, true);
+box(yaguraX, yaguraH + 0.55, yaguraZ - 0.6, 2.0, 1.1, 1.6, mat.olive, true, true, 'deck', true, true);
 
 const ladX = yaguraX, ladZ = yaguraZ + yaguraD / 2 + 0.32;
 for(const rx of [-0.4, 0.4]){
@@ -634,7 +652,7 @@ pistol.add(droppedMag); droppedMag.visible = false;
 let droppedMagActive = false, droppedMagVelocity = 0;
 const flash = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({color: 0xffdf83}));
 flash.position.set(0, 0.066, -0.50); slideGroup.add(flash); flash.visible = false;
-const muzzleLight = new THREE.PointLight(0xffa344, 0, 4); muzzleLight.position.set(0, 0.07, -0.55); slideGroup.add(muzzleLight);
+const muzzleLight = new THREE.PointLight(0xffa344, 0, 5, 2); muzzleLight.position.set(0, 0.07, -0.55); slideGroup.add(muzzleLight);
 const normalPosition = new THREE.Vector3(0.33, -0.30, -0.68), aimPosition = new THREE.Vector3(0.013, -0.198, -0.46);
 weapon.position.copy(normalPosition);
 let slideTimer = 0, moveBob = 0, weaponSwayX = 0, weaponSwayY = 0;
@@ -670,7 +688,7 @@ function shoot(){
  lastShotTime = now; ammo--; updateHUD();
  recoil = Math.min(0.20, recoil + 0.12);
  aimKick = Math.min(0.06, aimKick + 0.018);
- slideTimer = 0.11; flash.visible = true; muzzleLight.intensity = 5.5; flashTime = 0.045; ejectCasing();
+ slideTimer = 0.11; flash.visible = true; muzzleLight.intensity = 14; flashTime = 0.045; ejectCasing();
  camera.updateMatrixWorld(true);
  shotRaycaster.near = 0.04; shotRaycaster.far = 180;
  shotRaycaster.setFromCamera(new THREE.Vector2((Math.random() - 0.5) * 0.002, (Math.random() - 0.5) * 0.002), camera);
@@ -687,10 +705,12 @@ function shoot(){
  if(ammo === 0 && reserveAmmo > 0) startReload();
 }
 
-function getFloorHeight(x, z){
+// 床の高さ判定：プレイヤーの足元（feet）より下にある足場だけに乗る（ヤグラの頭上デッキに吸われない）
+function getFloorHeight(x, z, feet = player.floorY + player.jump){
  let h = 0;
  for(const c of colliders){
   if(c.type === 'wall') continue;
+  if(c.bottom > feet + 0.55) continue;
   const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
   const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
   const inside = Math.hypot(x - nx, z - nz) <= radius + 0.06;
@@ -725,8 +745,7 @@ function blocked(x, z, feet, height = getPlayerBodyHeight()){
 function pushOutOfColliders(feet, height){
  for(const c of colliders){
   if(c.type === 'step') continue;
-  if(c.type === 'platform' && feet >= c.top - 0.06) continue;
-  if(c.type === 'platform' && feet + height <= c.bottom + 0.02) continue;
+  if(c.type !== 'wall' && (feet >= c.top - 0.06 || feet + height <= c.bottom + 0.02)) continue;
   const nx = THREE.MathUtils.clamp(player.x, c.x - c.hx, c.x + c.hx);
   const nz = THREE.MathUtils.clamp(player.z, c.z - c.hz, c.z + c.hz);
   const vx = player.x - nx, vz = player.z - nz;
@@ -747,16 +766,17 @@ function canStandAt(x, z, targetPosture = 0){
  return !blocked(x, z, feet, h);
 }
 function canMoveTo(x, z){
- const nf = getFloorHeight(x, z);
+ const feet = player.floorY + player.jump;
+ const nf = getFloorHeight(x, z, feet);
  if(player.grounded){
   if(nf - player.floorY > 0.55) return false;
   return !blocked(x, z, nf);
  }
- return !blocked(x, z, player.floorY + player.jump);
+ return !blocked(x, z, feet);
 }
 function tryMove(x, z){
  if(!canMoveTo(x, z)) return false;
- const old = player.floorY, nf = getFloorHeight(x, z);
+ const old = player.floorY, nf = getFloorHeight(x, z, player.floorY + player.jump);
  player.x = x; player.z = z;
  if(player.grounded && old - nf > 0.32){
   player.grounded = false; player.jump = old - nf; player.floorY = nf; player.vy = 0;
@@ -795,7 +815,7 @@ function updateLadderClimb(dt){
 function updateVertical(dt){
  if(updateLadderClimb(dt)) return;
  if(player.grounded){
-  const target = getFloorHeight(player.x, player.z), d = target - player.floorY;
+  const target = getFloorHeight(player.x, player.z, player.floorY), d = target - player.floorY;
   if(Math.abs(d) <= 0.55){
    const step = 8.5 * dt; player.floorY = Math.abs(d) <= step ? target : player.floorY + Math.sign(d) * step;
   }else if(d < -0.32){
@@ -812,8 +832,21 @@ function updateVertical(dt){
  if(player.vy > 0 && cur + bodyH >= CEILING_BOTTOM){
   player.jump = CEILING_BOTTOM - player.floorY - bodyH; player.vy = 0; cur = player.floorY + player.jump;
  }
+ // 頭上にある浮遊デッキにぶつかったら上昇を止める
  for(const c of colliders){
-  if(c.type !== 'platform') continue;
+  if(c.type !== 'deck') continue;
+  const nx = THREE.MathUtils.clamp(player.x, c.x - c.hx, c.x + c.hx);
+  const nz = THREE.MathUtils.clamp(player.z, c.z - c.hz, c.z + c.hz);
+  if(Math.hypot(player.x - nx, player.z - nz) < radius){
+   if(player.vy > 0 && prev + bodyH <= c.bottom + 0.05 && cur + bodyH >= c.bottom){
+    player.jump = c.bottom - player.floorY - bodyH;
+    player.vy = 0;
+    cur = player.floorY + player.jump;
+   }
+  }
+ }
+ for(const c of colliders){
+  if(c.type !== 'platform' && c.type !== 'deck') continue;
   const nx = THREE.MathUtils.clamp(player.x, c.x - c.hx, c.x + c.hx);
   const nz = THREE.MathUtils.clamp(player.z, c.z - c.hz, c.z + c.hz);
   if(Math.hypot(player.x - nx, player.z - nz) <= radius + 0.04){
@@ -844,7 +877,7 @@ const invisibleHitMaterial = new THREE.MeshBasicMaterial({transparent: true, opa
 function botBlocked(x, z){
  const r = 0.44;
  for(const c of colliders){
-  if(c.type === 'step' || c.top < 0.55) continue;
+  if(c.type === 'step' || c.type === 'deck' || c.top < 0.55) continue;
   const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
   const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
   if(Math.hypot(x - nx, z - nz) < r) return true;
@@ -971,7 +1004,7 @@ function chooseCover(b){
  const ex = b.group.position.x, ez = b.group.position.z;
  let best = null, bestScore = Infinity;
  for(const c of colliders){
-  if(c.type === 'step' || c.top < 0.85) continue;
+  if(c.type === 'step' || c.type === 'deck' || c.top < 0.85) continue;
   const ox = c.hx + 0.75, oz = c.hz + 0.75;
   const candidates = [
    [c.x - ox, c.z], [c.x + ox, c.z], [c.x, c.z - oz], [c.x, c.z + oz],
@@ -1436,7 +1469,7 @@ function drawMinimap(){
  ctx.closePath(); ctx.stroke();
  for(const o of colliders){
   if(!Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
-  ctx.fillStyle = o.type === 'wall' ? '#98a3a8' : o.type === 'step' ? '#d9a35f' : o.type === 'platform' ? '#64a87c' : '#688da3';
+  ctx.fillStyle = o.type === 'wall' ? '#98a3a8' : o.type === 'step' ? '#d9a35f' : (o.type === 'platform' || o.type === 'deck') ? '#64a87c' : '#688da3';
   ctx.strokeStyle = 'rgba(15,20,23,0.85)'; ctx.lineWidth = 1.2;
   drawMapRect(o, c, s, cx, cy, scale); ctx.stroke();
  }
