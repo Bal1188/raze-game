@@ -6,14 +6,14 @@
 <title>RAZE 3D TEST29</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0d10;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090c0f;touch-action:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%}
-#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 54%,rgba(0,0,0,0.48) 100%);transition:opacity .15s ease}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at center,rgba(0,0,0,0) 54%,rgba(0,0,0,0.52) 100%);transition:opacity .15s ease}
 #damageFlash{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle at center,rgba(180,18,18,0) 40%,rgba(205,22,22,0.58) 100%);transition:opacity .08s ease-out}
 #hud{position:fixed;inset:0;color:#f3f6f8;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.85);z-index:4}
-#title{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));font-size:14px;font-weight:700;letter-spacing:3px;color:#e6edf2}
-#status{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:12px;line-height:1.55;background:rgba(13,19,25,.48);padding:6px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.14)}
+#title{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));font-size:14px;font-weight:800;letter-spacing:3px;color:#e6edf2}
+#status{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 22px);left:max(14px,env(safe-area-inset-left));font-size:12px;line-height:1.55;background:rgba(13,19,25,.58);padding:6px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16)}
 #minimap{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 76px);width:124px;height:124px;border:2px solid rgba(220,228,234,.75);border-radius:10px;background:rgba(12,18,24,.88);overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #minimapCanvas{width:100%;height:100%;display:block}
 #crosshair{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-50%);transition:opacity .12s ease,transform .08s ease}
@@ -24,28 +24,28 @@ canvas{display:block;width:100%;height:100%}
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
 #joyArea{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at center,rgba(255,255,255,.14),rgba(255,255,255,.04));border:2px solid rgba(255,255,255,.42);pointer-events:auto;touch-action:none;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 #joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(200,210,220,.65));border:2px solid rgba(255,255,255,.9);pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}
-.btn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.68);background:rgba(24,32,42,.82);color:#fff;border-radius:50%;font-weight:700;display:flex;align-items:center;justify-content:center;user-select:none;z-index:4;box-shadow:0 5px 14px rgba(0,0,0,.4)}
+.btn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid rgba(255,255,255,.68);background:rgba(24,32,42,.85);color:#fff;border-radius:50%;font-weight:800;display:flex;align-items:center;justify-content:center;user-select:none;z-index:4;box-shadow:0 5px 14px rgba(0,0,0,.45)}
 .btn:active{transform:scale(.96)}
 #fire{right:max(20px,env(safe-area-inset-right));bottom:max(25px,env(safe-area-inset-bottom));width:88px;height:88px;background:radial-gradient(circle at 35% 30%,#cf3228,#8c1914);border-color:#ffc2b5;font-size:16px;letter-spacing:1px}
 #jump{right:calc(max(20px,env(safe-area-inset-right)) + 95px);bottom:calc(max(25px,env(safe-area-inset-bottom)) + 18px);width:55px;height:55px;font-size:10px}
 #crouch{right:calc(max(20px,env(safe-area-inset-right)) + 160px);bottom:calc(max(25px,env(safe-area-inset-bottom)) + 18px);width:55px;height:55px;font-size:9px}
 #reload{right:calc(max(20px,env(safe-area-inset-right)) + 8px);bottom:calc(max(25px,env(safe-area-inset-bottom)) + 100px);width:66px;height:48px;border-radius:12px;font-size:11px;background:rgba(44,68,90,.88)}
-#settingsBtn{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));pointer-events:auto;background:rgba(24,32,42,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:10px 12px;font-size:12px;font-weight:700;z-index:6}
+#settingsBtn{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));pointer-events:auto;background:rgba(24,32,42,.88);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:10px 12px;font-size:12px;font-weight:700;z-index:6}
 #settingsPanel{display:none;position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:rgba(20,29,39,.96);border:1px solid rgba(160,178,196,.45);border-radius:14px;pointer-events:auto;text-align:center;touch-action:pan-y;box-shadow:0 14px 36px rgba(0,0,0,.65)}
 #settingsPanel h3{margin:0 0 10px;letter-spacing:1.5px;font-size:15px}
 #settingsPanel p{margin:8px 0 6px;font-size:12px;color:#d6e0e8}
 .panelBtn{width:100%;padding:12px;margin:5px 0;border:1px solid rgba(150,170,190,.45);border-radius:8px;background:#293b4d;color:#fff;font-weight:700;font-size:13px}
 .panelBtn.selected{background:#176b49;border-color:#68e0ad}
 #sensitivity{width:100%;accent-color:#45bd91;touch-action:pan-x;margin:6px 0 10px}
-#hint{position:absolute;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 144px);left:50%;transform:translateX(-50%);font-size:11px;color:rgba(240,246,250,.85);background:rgba(12,18,24,.45);padding:3px 10px;border-radius:999px;white-space:nowrap}
+#hint{position:absolute;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 144px);left:50%;transform:translateX(-50%);font-size:11px;color:rgba(240,246,250,.85);background:rgba(12,18,24,.5);padding:3px 10px;border-radius:999px;white-space:nowrap}
 
-#start,#gameOver{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,rgba(26,38,50,.88),rgba(8,12,16,.97));color:#fff;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
-#gameOver{display:none;background:radial-gradient(circle at center,rgba(45,14,14,.86),rgba(14,8,8,.96));z-index:30}
-.homeCard{width:min(420px,94vw);background:rgba(15,22,29,.88);border:1px solid rgba(175,196,214,.28);border-radius:16px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.65);backdrop-filter:blur(6px)}
-.homeTag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:2.5px;color:#74e3ad;background:rgba(23,107,73,.28);border:1px solid rgba(104,224,173,.4);padding:3px 10px;border-radius:999px;margin-bottom:8px}
+#start,#gameOver{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,rgba(26,38,50,.90),rgba(8,12,16,.98));color:#fff;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
+#gameOver{display:none;background:radial-gradient(circle at center,rgba(45,14,14,.88),rgba(14,8,8,.97));z-index:30}
+.homeCard{width:min(420px,94vw);background:rgba(15,22,29,.90);border:1px solid rgba(175,196,214,.28);border-radius:16px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.7);backdrop-filter:blur(6px)}
+.homeTag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:2.5px;color:#74e3ad;background:rgba(23,107,73,.28);border:1px solid rgba(104,224,173,.4);padding:3px 10px;border-radius:999px;margin-bottom:8px}
 .overlay h1{margin:0 0 4px;letter-spacing:4px;font-size:28px}
 .overlay .subTitle{margin:0 0 14px;color:#9eb0c0;font-size:12px;letter-spacing:1.2px}
-.homeBox{background:rgba(9,13,18,.62);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px;margin:10px 0;text-align:left}
+.homeBox{background:rgba(9,13,18,.65);border:1px solid rgba(255,255,255,.1);border-radius:11px;padding:12px;margin:10px 0;text-align:left}
 .homeBoxLabel{font-size:11px;font-weight:700;color:#b9c8d6;letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .modeRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .homeModeBtn{padding:9px 8px;border-radius:8px;border:1px solid rgba(150,170,190,.35);background:#223140;color:#eef4f8;font-size:12px;font-weight:700}
@@ -133,25 +133,25 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x5d666c);
-scene.fog=new THREE.FogExp2(0x5d666c,0.022);
+scene.background=new THREE.Color(0x525b62);
+scene.fog=new THREE.FogExp2(0x525b62,0.020);
 
 const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,100);
 camera.rotation.order='YXZ';
 scene.add(camera);
 
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.22;
+renderer.toneMappingExposure=1.2;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xe4edf5,0x2f2b25,1.45));
-const sun=new THREE.DirectionalLight(0xffe4bd,2.35);
+scene.add(new THREE.HemisphereLight(0xdce7f0,0x2a2621,1.4));
+const sun=new THREE.DirectionalLight(0xffe2ba,2.3);
 sun.position.set(-10,16,9);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
@@ -163,7 +163,7 @@ sun.shadow.camera.top=dCam;sun.shadow.camera.bottom=-dCam;
 sun.shadow.bias=-0.0005;
 scene.add(sun);
 
-const rimLight=new THREE.DirectionalLight(0x7ea2c4,.55);
+const rimLight=new THREE.DirectionalLight(0x7ca2c4,.55);
 rimLight.position.set(12,8,-12);
 scene.add(rimLight);
 
@@ -184,20 +184,15 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
  const rand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
 
  if(type==='concreteFloor'){
-  ctx.fillStyle='#5c5b56';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#595853';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#c8c8c8';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<65;i++){
-   const x=rand()*S,y=rand()*S,rad=25+rand()*90;
+  for(let i=0;i<50;i++){
+   const x=rand()*S,y=rand()*S,rad=28+rand()*85;
    const g=ctx.createRadialGradient(x,y,2,x,y,rad);
    const dark=rand()>.45;
-   g.addColorStop(0,dark?'rgba(32,31,28,0.22)':'rgba(130,128,120,0.14)');
+   g.addColorStop(0,dark?'rgba(32,31,28,0.20)':'rgba(130,128,120,0.12)');
    g.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
-
-   const rg=rctx.createRadialGradient(x,y,2,x,y,rad);
-   rg.addColorStop(0,dark?'rgba(95,95,95,0.28)':'rgba(235,235,235,0.2)');
-   rg.addColorStop(1,'rgba(180,180,180,0)');
-   rctx.fillStyle=rg;rctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);rctx.fill();
   }
   ctx.strokeStyle='rgba(26,25,22,0.55)';ctx.lineWidth=3;
   bctx.strokeStyle='#353535';bctx.lineWidth=4;
@@ -208,200 +203,96 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
    bctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,S);bctx.stroke();
    bctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(S,p);bctx.stroke();
   }
-  ctx.strokeStyle='rgba(22,21,19,0.45)';ctx.lineWidth=1.4;
-  bctx.strokeStyle='#444444';bctx.lineWidth=2;
-  for(let c=0;c<12;c++){
-   let cx=rand()*S,cy=rand()*S;
-   ctx.beginPath();bctx.beginPath();
-   ctx.moveTo(cx,cy);bctx.moveTo(cx,cy);
-   for(let s=0;s<8;s++){
-    cx+=(rand()-.5)*36;cy+=(rand()-.5)*36;
-    ctx.lineTo(cx,cy);bctx.lineTo(cx,cy);
-   }
-   ctx.stroke();bctx.stroke();
-  }
  }else if(type==='concreteWall'){
-  ctx.fillStyle='#7c7a73';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#78766f';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#d2d2d2';rctx.fillRect(0,0,S,S);
   const cols=4,rows=2;
   for(let gx=0;gx<cols;gx++){
    for(let gy=0;gy<rows;gy++){
     const x=gx*(S/cols),y=gy*(S/rows),w=S/cols,h=S/rows;
-    const tone=Math.floor((rand()-.5)*16);
-    ctx.fillStyle=`rgba(${124+tone},${122+tone},${115+tone},0.35)`;
-    ctx.fillRect(x+2,y+2,w-4,h-4);
     ctx.strokeStyle='rgba(36,35,31,0.5)';ctx.lineWidth=2.5;
     ctx.strokeRect(x,y,w,h);
     bctx.strokeStyle='#3d3d3d';bctx.lineWidth=3;
     bctx.strokeRect(x,y,w,h);
-    for(const px of [x+18,x+w-18]){
-     for(const py of [y+24,y+h-24]){
-      ctx.fillStyle='rgba(30,29,26,0.65)';
-      ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);ctx.fill();
-      bctx.fillStyle='#222222';
-      ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill();
-     }
-    }
    }
   }
-  const dirt=ctx.createLinearGradient(0,S*.55,0,S);
-  dirt.addColorStop(0,'rgba(28,26,22,0)');
-  dirt.addColorStop(1,'rgba(24,22,18,0.48)');
-  ctx.fillStyle=dirt;ctx.fillRect(0,S*.55,S,S*.45);
  }else if(type==='ceiling'){
-  ctx.fillStyle='#4b4f52';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#9e9e9e';rctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#484c50';ctx.fillRect(0,0,S,S);
   for(let i=0;i<16;i++){
    const y=(S/16)*i;
    ctx.fillStyle=i%2===0?'rgba(30,33,36,0.45)':'rgba(95,100,104,0.22)';
    ctx.fillRect(0,y,S,S/16);
-   bctx.fillStyle=i%2===0?'#555555':'#a5a5a5';
-   bctx.fillRect(0,y,S,S/32);
   }
-  ctx.strokeStyle='rgba(20,22,24,0.6)';ctx.lineWidth=3;
-  for(let x=0;x<=S;x+=128){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,S);ctx.stroke();}
  }else if(type==='containerBlue'||type==='containerRed'){
   const base=type==='containerBlue'?'#234759':'#6e342d';
   const hi=type==='containerBlue'?'#34647c':'#8f483f';
   const lo=type==='containerBlue'?'#152d39':'#471e19';
   ctx.fillStyle=base;ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#787878';rctx.fillRect(0,0,S,S);
   const ribs=16,rw=S/ribs;
   for(let i=0;i<ribs;i++){
    const x=i*rw;
    const g=ctx.createLinearGradient(x,0,x+rw,0);
    g.addColorStop(0,lo);g.addColorStop(.35,hi);g.addColorStop(.7,base);g.addColorStop(1,lo);
    ctx.fillStyle=g;ctx.fillRect(x,0,rw,S);
-
-   const bg=bctx.createLinearGradient(x,0,x+rw,0);
-   bg.addColorStop(0,'#454545');bg.addColorStop(.4,'#d0d0d0');bg.addColorStop(1,'#454545');
-   bctx.fillStyle=bg;bctx.fillRect(x,0,rw,S);
-  }
-  for(let s=0;s<40;s++){
-   const sx=rand()*S,sy=rand()*S,sw=4+rand()*24,sh=2+rand()*8;
-   ctx.fillStyle=rand()>.5?'rgba(82,46,28,0.55)':'rgba(155,165,172,0.35)';
-   ctx.fillRect(sx,sy,sw,sh);
-   rctx.fillStyle='#e2e2e2';rctx.fillRect(sx,sy,sw,sh);
   }
  }else if(type==='wood'){
   ctx.fillStyle='#6f5030';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#b5b5b5';rctx.fillRect(0,0,S,S);
   const planks=6,ph=S/planks;
   for(let p=0;p<planks;p++){
    const y=p*ph;
-   ctx.fillStyle=`rgba(${105+Math.floor(rand()*24)},${74+Math.floor(rand()*18)},${42+Math.floor(rand()*14)},0.9)`;
-   ctx.fillRect(0,y,S,ph-2);
-   for(let g=0;g<14;g++){
-    ctx.strokeStyle='rgba(42,27,12,0.28)';ctx.lineWidth=1+rand()*1.5;
-    ctx.beginPath();
-    let gy=y+rand()*ph;ctx.moveTo(0,gy);
-    for(let x=0;x<=S;x+=32)ctx.lineTo(x,gy+Math.sin(x*.03+p)*2.5);
-    ctx.stroke();
-   }
+   ctx.fillStyle='rgba(105,74,42,0.92)';ctx.fillRect(0,y,S,ph-2);
    ctx.fillStyle='#24170a';ctx.fillRect(0,y+ph-2,S,2);
-   bctx.fillStyle='#2b2b2b';bctx.fillRect(0,y+ph-3,S,3);
   }
  }else if(type==='sandbag'){
   ctx.fillStyle='#96815c';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#dedede';rctx.fillRect(0,0,S,S);
-  ctx.strokeStyle='rgba(58,47,30,0.22)';ctx.lineWidth=1;
-  bctx.strokeStyle='#606060';bctx.lineWidth=1;
-  for(let i=0;i<S;i+=4){
-   ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,S);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(S,i);ctx.stroke();
-   bctx.beginPath();bctx.moveTo(i,0);bctx.lineTo(i,S);bctx.stroke();
-   bctx.beginPath();bctx.moveTo(0,i);bctx.lineTo(S,i);bctx.stroke();
-  }
   for(let r=0;r<4;r++){
    const y=r*(S/4);
-   const g=ctx.createLinearGradient(0,y,0,y+S/4);
-   g.addColorStop(0,'rgba(40,32,20,0.42)');
-   g.addColorStop(.5,'rgba(180,160,122,0.18)');
-   g.addColorStop(1,'rgba(35,28,18,0.48)');
-   ctx.fillStyle=g;ctx.fillRect(0,y,S,S/4);
+   ctx.strokeStyle='rgba(40,32,20,0.42)';ctx.lineWidth=2;
+   ctx.strokeRect(2,y+2,S-4,S/4-4);
   }
  }else if(type==='metal'){
-  ctx.fillStyle='#4a5156';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#5c5c5c';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<240;i++){
+  ctx.fillStyle='#3b4147';ctx.fillRect(0,0,S,S);
+  rctx.fillStyle='#686868';rctx.fillRect(0,0,S,S);
+  for(let i=0;i<120;i++){
    const y=rand()*S;
-   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.08)';
+   ctx.strokeStyle=rand()>.5?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.06)';
    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(S,y);ctx.stroke();
   }
-  ctx.strokeStyle='rgba(20,23,26,0.45)';ctx.lineWidth=2;
-  ctx.strokeRect(4,4,S-8,S-8);
-  bctx.strokeStyle='#404040';bctx.lineWidth=3;
-  bctx.strokeRect(4,4,S-8,S-8);
  }else if(type==='glockGrip'){
-  ctx.fillStyle='#191c20';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#dfdfdf';rctx.fillRect(0,0,S,S);
-  bctx.fillStyle='#787878';ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#171a1e';ctx.fillRect(0,0,S,S);
+  rctx.fillStyle='#d8d8d8';rctx.fillRect(0,0,S,S);
+  bctx.fillStyle='#787878';bctx.fillRect(0,0,S,S);
   for(let x=0;x<S;x+=6){
    for(let y=0;y<S;y+=6){
     const diag=((x+y)/6)%2===0;
-    ctx.fillStyle=diag?'rgba(42,47,53,0.75)':'rgba(10,12,15,0.75)';
+    ctx.fillStyle=diag?'rgba(38,43,49,0.7)':'rgba(10,12,15,0.75)';
     ctx.fillRect(x,y,5,5);
-    bctx.fillStyle=diag?'#b8b8b8':'#323232';
+    bctx.fillStyle=diag?'#b0b0b0':'#383838';
     bctx.fillRect(x,y,5,5);
-    rctx.fillStyle=diag?'#b8b8b8':'#f2f2f2';
-    rctx.fillRect(x,y,5,5);
    }
   }
  }else if(type==='skin'){
   ctx.fillStyle='#c48966';ctx.fillRect(0,0,S,S);
   rctx.fillStyle='#9e9e9e';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<110;i++){
-   const x=rand()*S,y=rand()*S,rad=10+rand()*34;
+  for(let i=0;i<40;i++){
+   const x=rand()*S,y=rand()*S,rad=12+rand()*30;
    const g=ctx.createRadialGradient(x,y,1,x,y,rad);
-   g.addColorStop(0,rand()>.5?'rgba(154,88,60,0.16)':'rgba(226,172,136,0.14)');
+   g.addColorStop(0,rand()>.5?'rgba(154,88,60,0.12)':'rgba(226,172,136,0.11)');
    g.addColorStop(1,'rgba(0,0,0,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
   }
-  ctx.strokeStyle='rgba(75,92,110,0.15)';ctx.lineWidth=1.8;
-  for(let v=0;v<10;v++){
-   let vx=rand()*S,vy=0;ctx.beginPath();ctx.moveTo(vx,vy);
-   while(vy<S){vy+=36;vx+=(rand()-.5)*22;ctx.lineTo(vx,vy);}
-   ctx.stroke();
-  }
-  ctx.strokeStyle='rgba(120,68,48,0.14)';ctx.lineWidth=1;
-  for(let k=0;k<48;k++){
-   const kx=rand()*S,ky=rand()*S;
-   ctx.beginPath();ctx.moveTo(kx-8,ky);ctx.lineTo(kx+8,ky+2);ctx.stroke();
-   bctx.strokeStyle='#5a5a5a';bctx.lineWidth=1.2;
-   bctx.beginPath();ctx.moveTo(kx-8,ky);bctx.lineTo(kx+8,ky+2);bctx.stroke();
-  }
  }else if(type==='enemyCloth'){
-  ctx.fillStyle='#8c2924';ctx.fillRect(0,0,S,S);
-  rctx.fillStyle='#c4c4c4';rctx.fillRect(0,0,S,S);
-  for(let i=0;i<55;i++){
-   const x=rand()*S,y=rand()*S,w=20+rand()*55,h=12+rand()*35;
-   ctx.fillStyle=rand()>.5?'rgba(48,16,14,0.34)':'rgba(165,62,54,0.24)';
-   ctx.fillRect(x,y,w,h);
-  }
-  ctx.strokeStyle='rgba(25,10,10,0.18)';ctx.lineWidth=1;
-  bctx.strokeStyle='#686868';bctx.lineWidth=1;
-  for(let i=0;i<S;i+=6){
-   ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,S);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(S,i);ctx.stroke();
-   bctx.beginPath();bctx.moveTo(i,0);bctx.lineTo(i,S);bctx.stroke();
-   bctx.beginPath();bctx.moveTo(0,i);bctx.lineTo(S,i);bctx.stroke();
-  }
+  ctx.fillStyle='#862621';ctx.fillRect(0,0,S,S);
  }
 
  const img=ctx.getImageData(0,0,S,S),d=img.data;
- const bimg=bctx.getImageData(0,0,S,S),bd=bimg.data;
  for(let i=0;i<d.length;i+=4){
-  const n=(rand()-.5)*24;
+  const n=(rand()-.5)*12;
   d[i]=THREE.MathUtils.clamp(d[i]+n,0,255);
   d[i+1]=THREE.MathUtils.clamp(d[i+1]+n,0,255);
   d[i+2]=THREE.MathUtils.clamp(d[i+2]+n,0,255);
-  const bn=(rand()-.5)*28;
-  bd[i]=THREE.MathUtils.clamp(bd[i]+bn,0,255);
-  bd[i+1]=THREE.MathUtils.clamp(bd[i+1]+bn,0,255);
-  bd[i+2]=THREE.MathUtils.clamp(bd[i+2]+bn,0,255);
  }
  ctx.putImageData(img,0,0);
- bctx.putImageData(bimg,0,0);
 
  const map=new THREE.CanvasTexture(colC);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;
@@ -432,20 +323,19 @@ const skinMaps=createDetailedMaps('skin',1,1);
 const enemyClothMaps=createDetailedMaps('enemyCloth',1,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.055,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
- wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.05,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
- ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.045,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
+ floor:new THREE.MeshStandardMaterial({map:floorMaps.map,bumpMap:floorMaps.bumpMap,bumpScale:.05,roughnessMap:floorMaps.roughnessMap,roughness:.92,metalness:.06}),
+ wall:new THREE.MeshStandardMaterial({map:wallMaps.map,bumpMap:wallMaps.bumpMap,bumpScale:.045,roughnessMap:wallMaps.roughnessMap,roughness:.9,metalness:.06}),
+ ceiling:new THREE.MeshStandardMaterial({map:ceilMaps.map,bumpMap:ceilMaps.bumpMap,bumpScale:.04,roughnessMap:ceilMaps.roughnessMap,roughness:.85,metalness:.2,side:THREE.DoubleSide}),
  dark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x32373c,roughness:.58,metalness:.45}),
- blue:new THREE.MeshStandardMaterial({map:blueMaps.map,bumpMap:blueMaps.bumpMap,bumpScale:.055,roughnessMap:blueMaps.roughnessMap,roughness:.68,metalness:.32}),
- red:new THREE.MeshStandardMaterial({map:redMaps.map,bumpMap:redMaps.bumpMap,bumpScale:.055,roughnessMap:redMaps.roughnessMap,roughness:.68,metalness:.32}),
- wood:new THREE.MeshStandardMaterial({map:woodMaps.map,bumpMap:woodMaps.bumpMap,bumpScale:.05,roughnessMap:woodMaps.roughnessMap,roughness:.84,metalness:.06}),
- sand:new THREE.MeshStandardMaterial({map:sandMaps.map,bumpMap:sandMaps.bumpMap,bumpScale:.06,roughnessMap:sandMaps.roughnessMap,roughness:.94,metalness:.02}),
- metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.03,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
- skin:new THREE.MeshStandardMaterial({map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.024,roughnessMap:skinMaps.roughnessMap,roughness:.62,metalness:.03}),
+ blue:new THREE.MeshStandardMaterial({map:blueMaps.map,bumpMap:blueMaps.bumpMap,bumpScale:.05,roughnessMap:blueMaps.roughnessMap,roughness:.68,metalness:.32}),
+ red:new THREE.MeshStandardMaterial({map:redMaps.map,bumpMap:redMaps.bumpMap,bumpScale:.05,roughnessMap:redMaps.roughnessMap,roughness:.68,metalness:.32}),
+ wood:new THREE.MeshStandardMaterial({map:woodMaps.map,bumpMap:woodMaps.bumpMap,bumpScale:.045,roughnessMap:woodMaps.roughnessMap,roughness:.84,metalness:.06}),
+ sand:new THREE.MeshStandardMaterial({map:sandMaps.map,bumpMap:sandMaps.bumpMap,bumpScale:.05,roughnessMap:sandMaps.roughnessMap,roughness:.94,metalness:.02}),
+ metal:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.025,roughnessMap:metalMaps.roughnessMap,roughness:.32,metalness:.78}),
+ skin:new THREE.MeshStandardMaterial({map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.02,roughnessMap:skinMaps.roughnessMap,roughness:.6,metalness:.03}),
  black:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.02,color:0x181c20,roughness:.44,metalness:.58}),
- slide:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.018,color:0x2b3036,roughness:.31,metalness:.86}),
- enemy:new THREE.MeshStandardMaterial({map:enemyClothMaps.map,bumpMap:enemyClothMaps.bumpMap,bumpScale:.035,roughnessMap:enemyClothMaps.roughnessMap,roughness:.76,metalness:.14}),
- enemyDark:new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.03,color:0x2b3138,roughness:.52,metalness:.46}),
+ enemy:new THREE.MeshStandardMaterial({map:enemyClothMaps.map,roughness:.76,metalness:.14}),
+ enemyDark:new THREE.MeshStandardMaterial({map:metalMaps.map,color:0x2b3138,roughness:.52,metalness:.46}),
  visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x7a2b00,roughness:.18,metalness:.6})
 };
 
@@ -604,39 +494,162 @@ casingGeo.rotateZ(Math.PI/2);
 const casingMat=new THREE.MeshStandardMaterial({color:0xc89e4c,metalness:.82,roughness:.24});
 
 /* ============================================================================
-   GLOCK 17 GEN4 完コピ志向モデル＋関節付きリアルハンドモデル
+   GLOCK 17 造形リビルド＆関節付きリアルハンド（手首・手のひら・指関節）
    ============================================================================ */
 const weapon=new THREE.Group();camera.add(weapon);
 const pistol=new THREE.Group();weapon.add(pistol);
 const slideGroup=new THREE.Group();pistol.add(slideGroup);
 
-const glockSlideMat=new THREE.MeshStandardMaterial({
+// スライド（角張り＋トップ面取り＋セレーション＋エジェクションポート）
+const slideMat=new THREE.MeshStandardMaterial({
  map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.012,
- roughnessMap:metalMaps.roughnessMap,color:0x22262a,roughness:.32,metalness:.85
+ roughnessMap:metalMaps.roughnessMap,color:0x22262a,roughness:.30,metalness:.86
 });
-const glockSlideEdgeMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0x32373d,roughness:.28,metalness:.88
+const slideEdgeMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x383e45,roughness:.26,metalness:.90
 });
-const glockBarrelMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.01,
- color:0x525860,roughness:.24,metalness:.9
+const barrelMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x585f68,roughness:.22,metalness:.92
 });
-const glockPolymerMat=new THREE.MeshStandardMaterial({
- map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.026,
- roughnessMap:glockGripMaps.roughnessMap,color:0x191c20,roughness:.78,metalness:.12
+const polymerMat=new THREE.MeshStandardMaterial({
+ map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.028,
+ roughnessMap:glockGripMaps.roughnessMap,color:0x181b1f,roughness:.78,metalness:.14
 });
-const glockFrameMat=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0x1c2024,roughness:.68,metalness:.2
+const frameMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x1c2024,roughness:.66,metalness:.22
 });
-const detailMetal=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0x9aa2aa,metalness:.92,roughness:.2
+const steelDetailMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0xa4acb4,roughness:.18,metalness:.94
 });
-const darkMetal=new THREE.MeshStandardMaterial({
- map:metalMaps.map,color:0x121518,metalness:.84,roughness:.28
+const darkMetalMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x121518,roughness:.28,metalness:.85
 });
-const grooveMat=new THREE.MeshStandardMaterial({
- color:0x0c0f12,metalness:.75,roughness:.48
+const grooveDarkMat=new THREE.MeshStandardMaterial({
+ color:0x0b0e11,roughness:.45,metalness:.75
 });
+
+// スライド本体（グロック特有のブロック形状）
+const slideBody=new THREE.Mesh(new THREE.BoxGeometry(.076,.054,.435),slideMat);
+slideBody.position.set(0,.042,-.085);slideGroup.add(slideBody);
+
+// スライド上面の面取り＆フラットトップ
+const slideTopFlat=new THREE.Mesh(new THREE.BoxGeometry(.058,.004,.432),slideEdgeMat);
+slideTopFlat.position.set(0,.0705,-.085);slideGroup.add(slideTopFlat);
+
+const slideBevelL=new THREE.Mesh(new THREE.BoxGeometry(.012,.005,.432),slideEdgeMat);
+slideBevelL.position.set(-.033,.069,-.085);slideBevelL.rotation.z=.44;slideGroup.add(slideBevelL);
+
+const slideBevelR=slideBevelL.clone();
+slideBevelR.position.x=.033;slideBevelR.rotation.z=-.44;slideGroup.add(slideBevelR);
+
+// フロント＆リアセレーション（9本＋6本）＆レバー類
+for(const side of [-1,1]){
+ for(let i=0;i<9;i++){
+  const ser=new THREE.Mesh(new THREE.BoxGeometry(.0035,.034,.004),grooveDarkMat);
+  ser.position.set(side*.0385,.044,.072+i*.0125);slideGroup.add(ser);
+ }
+ for(let i=0;i<6;i++){
+  const ser=new THREE.Mesh(new THREE.BoxGeometry(.0035,.034,.004),grooveDarkMat);
+  ser.position.set(side*.0385,.044,-.280+i*.0125);slideGroup.add(ser);
+ }
+ const takedown=new THREE.Mesh(new THREE.BoxGeometry(.013,.009,.018),darkMetalMat);
+ takedown.position.set(side*.040,.007,-.195);pistol.add(takedown);
+}
+const slideStop=new THREE.Mesh(new THREE.BoxGeometry(.0065,.008,.054),darkMetalMat);
+slideStop.position.set(-.040,.015,-.065);pistol.add(slideStop);
+const magCatch=new THREE.Mesh(new THREE.BoxGeometry(.010,.015,.020),polymerMat);
+magCatch.position.set(.039,.002,.038);pistol.add(magCatch);
+
+// エジェクションポート・エキストラクター・チャンバー
+const ejectPort=new THREE.Mesh(new THREE.BoxGeometry(.0045,.024,.090),grooveDarkMat);
+ejectPort.position.set(.0385,.049,-.118);slideGroup.add(ejectPort);
+
+const extractor=new THREE.Mesh(new THREE.BoxGeometry(.005,.010,.095),steelDetailMat);
+extractor.position.set(.0395,.055,-.118);slideGroup.add(extractor);
+
+const chamberBlock=new THREE.Mesh(new THREE.BoxGeometry(.030,.009,.082),barrelMat);
+chamberBlock.position.set(.017,.064,-.118);slideGroup.add(chamberBlock);
+
+// バレル＆銃口＆リコイルスプリングガイド
+const barrelTube=new THREE.Mesh(new THREE.CylinderGeometry(.0175,.0175,.135,20),barrelMat);
+barrelTube.rotation.x=Math.PI/2;barrelTube.position.set(0,.040,-.348);slideGroup.add(barrelTube);
+
+const boreHole=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.012,16),grooveDarkMat);
+boreHole.rotation.x=Math.PI/2;boreHole.position.set(0,.040,-.412);slideGroup.add(boreHole);
+
+const recoilRod=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.09,12),steelDetailMat);
+recoilRod.rotation.x=Math.PI/2;recoilRod.position.set(0,.017,-.315);pistol.add(recoilRod);
+
+// ポリマーフレーム＆アンダーレール
+const frameDustCover=new THREE.Mesh(new THREE.BoxGeometry(.070,.022,.385),frameMat);
+frameDustCover.position.set(0,.006,-.056);pistol.add(frameDustCover);
+
+for(let i=0;i<3;i++){
+ const railSlot=new THREE.Mesh(new THREE.BoxGeometry(.073,.0055,.009),grooveDarkMat);
+ railSlot.position.set(0,-.003,-.212+i*.024);pistol.add(railSlot);
+}
+
+// トリガーガード＆グロック特有のブレード型トリガー
+const guardFront=new THREE.Mesh(new THREE.BoxGeometry(.013,.043,.011),polymerMat);
+guardFront.position.set(0,-.024,-.116);guardFront.rotation.x=.22;pistol.add(guardFront);
+
+const guardBottom=new THREE.Mesh(new THREE.BoxGeometry(.013,.010,.088),polymerMat);
+guardBottom.position.set(0,-.042,-.072);pistol.add(guardBottom);
+
+const guardRear=new THREE.Mesh(new THREE.BoxGeometry(.013,.032,.011),polymerMat);
+guardRear.position.set(0,-.026,-.028);guardRear.rotation.x=-.24;pistol.add(guardRear);
+
+const triggerCurved=new THREE.Mesh(new THREE.BoxGeometry(.0075,.026,.011),darkMetalMat);
+triggerCurved.position.set(0,-.018,-.070);triggerCurved.rotation.x=-.15;pistol.add(triggerCurved);
+
+const triggerBlade=new THREE.Mesh(new THREE.BoxGeometry(.0085,.017,.0035),steelDetailMat);
+triggerBlade.position.set(0,-.016,-.077);triggerBlade.rotation.x=-.15;pistol.add(triggerBlade);
+
+// グリップ（傾斜角・ビーバーテイル・バックストラップ・マグウェル）
+const gripGroup=new THREE.Group();
+gripGroup.position.set(0,-.005,.046);
+gripGroup.rotation.x=.38;
+pistol.add(gripGroup);
+
+const gripBody=new THREE.Mesh(new THREE.BoxGeometry(.066,.182,.084),polymerMat);
+gripBody.position.set(0,-.091,0);gripGroup.add(gripBody);
+
+const backstrap=new THREE.Mesh(new THREE.BoxGeometry(.056,.176,.024),polymerMat);
+backstrap.position.set(0,-.090,.036);backstrap.rotation.x=.04;gripGroup.add(backstrap);
+
+const beavertail=new THREE.Mesh(new THREE.BoxGeometry(.056,.020,.036),polymerMat);
+beavertail.position.set(0,.005,.045);beavertail.rotation.x=.46;gripGroup.add(beavertail);
+
+const magwell=new THREE.Mesh(new THREE.BoxGeometry(.073,.013,.092),darkMetalMat);
+magwell.position.set(0,-.182,0);gripGroup.add(magwell);
+
+// アイアンサイト（リアU字ホワイト＆フロントドット：ADSで画面中央と揃う高さに配置）
+const sightMat=new THREE.MeshStandardMaterial({color:0x090c0f,metalness:.65,roughness:.25});
+const rearLeft=new THREE.Mesh(new THREE.BoxGeometry(.012,.009,.014),sightMat);
+rearLeft.position.set(-.0185,.075,-.004);slideGroup.add(rearLeft);
+const rearRight=rearLeft.clone();rearRight.position.x=.0185;slideGroup.add(rearRight);
+
+const rearDotL=new THREE.Mesh(new THREE.BoxGeometry(.007,.0042,.002),new THREE.MeshBasicMaterial({color:0xf2f6fa}));
+rearDotL.position.set(-.0185,.075,.0035);slideGroup.add(rearDotL);
+const rearDotR=rearDotL.clone();rearDotR.position.x=.0185;slideGroup.add(rearDotR);
+
+const frontPost=new THREE.Mesh(new THREE.BoxGeometry(.0065,.010,.011),sightMat);
+frontPost.position.set(0,.0755,-.284);slideGroup.add(frontPost);
+
+const frontDot=new THREE.Mesh(new THREE.SphereGeometry(.0024,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+frontDot.position.set(0,.0785,-.278);slideGroup.add(frontDot);
+
+// マガジン＆ベースプレート
+const magazineMesh=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetalMat);
+magazineMesh.position.set(0,-.100,0);gripGroup.add(magazineMesh);
+
+const magBasePlate=new THREE.Mesh(new THREE.BoxGeometry(.058,.011,.080),polymerMat);
+magBasePlate.position.set(0,-.171,0);gripGroup.add(magBasePlate);
+
+const freshMagazine=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetalMat);
+freshMagazine.position.set(0,-.34,.085);pistol.add(freshMagazine);freshMagazine.visible=false;
+
+/* リアルハンド（手の甲・掌パッド・関節球・親指＆4指の関節曲げ・手首〜前腕） */
 const gloveBackMat=new THREE.MeshStandardMaterial({
  map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.022,
  color:0x20252a,roughness:.85,metalness:.08
@@ -645,157 +658,25 @@ const glovePadMat=new THREE.MeshStandardMaterial({
  map:glockGripMaps.map,color:0x14171a,roughness:.9,metalness:.05
 });
 const handSkinMat=new THREE.MeshStandardMaterial({
- map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.024,
+ map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.022,
  roughnessMap:skinMaps.roughnessMap,color:0xc88d6b,roughness:.58,metalness:.03
 });
 const knuckleMat=new THREE.MeshStandardMaterial({
- map:skinMaps.map,color:0xb57858,roughness:.64,metalness:.02
+ map:skinMaps.map,color:0xb27555,roughness:.64,metalness:.02
 });
 
-// 1. スライド本体・面取りトップ・フロント/リアセレーション
-const slideCore=new THREE.Mesh(new THREE.BoxGeometry(.076,.054,.436),glockSlideMat);
-slideCore.position.set(0,.044,-.086);slideGroup.add(slideCore);
-
-const slideTopFlat=new THREE.Mesh(new THREE.BoxGeometry(.060,.005,.432),glockSlideEdgeMat);
-slideTopFlat.position.set(0,.073,-.086);slideGroup.add(slideTopFlat);
-
-const slideChamferL=new THREE.Mesh(new THREE.BoxGeometry(.011,.006,.432),glockSlideEdgeMat);
-slideChamferL.position.set(-.0335,.0715,-.086);slideChamferL.rotation.z=.42;slideGroup.add(slideChamferL);
-
-const slideChamferR=slideChamferL.clone();
-slideChamferR.position.x=.0335;slideChamferR.rotation.z=-.42;slideGroup.add(slideChamferR);
-
-// マズル側スライド面取り（グロック特有の斜めカット）
-const muzzleBevel=new THREE.Mesh(new THREE.BoxGeometry(.074,.014,.024),glockSlideEdgeMat);
-muzzleBevel.position.set(0,.064,-.296);muzzleBevel.rotation.x=.55;slideGroup.add(muzzleBevel);
-
-for(const side of [-1,1]){
- // リアセレーション（9本）＆フロントセレーション（6本）
- for(let i=0;i<9;i++){
-  const s=new THREE.Mesh(new THREE.BoxGeometry(.0035,.033,.0045),grooveMat);
-  s.position.set(side*.0385,.046,.072+i*.0125);slideGroup.add(s);
- }
- for(let i=0;i<6;i++){
-  const s=new THREE.Mesh(new THREE.BoxGeometry(.0035,.033,.0045),grooveMat);
-  s.position.set(side*.0385,.046,-.282+i*.0125);slideGroup.add(s);
- }
- // スライド下部のフレームレール溝ライン
- const railLine=new THREE.Mesh(new THREE.BoxGeometry(.0025,.006,.42),grooveMat);
- railLine.position.set(side*.0385,.022,-.086);slideGroup.add(railLine);
-}
-
-// エジェクションポート・エキストラクター・チャンバー
-const ejectCut=new THREE.Mesh(new THREE.BoxGeometry(.0045,.024,.092),grooveMat);
-ejectCut.position.set(.0385,.051,-.118);slideGroup.add(ejectCut);
-
-const extractor=new THREE.Mesh(new THREE.BoxGeometry(.005,.011,.096),detailMetal);
-extractor.position.set(.0395,.057,-.118);slideGroup.add(extractor);
-
-const chamberBlock=new THREE.Mesh(new THREE.BoxGeometry(.030,.010,.084),glockBarrelMat);
-chamberBlock.position.set(.017,.066,-.118);slideGroup.add(chamberBlock);
-
-// バレル＆マズルクラウン＆リコイルスプリングガイド
-const barrelTube=new THREE.Mesh(new THREE.CylinderGeometry(.0175,.0175,.135,20),glockBarrelMat);
-barrelTube.rotation.x=Math.PI/2;barrelTube.position.set(0,.042,-.348);slideGroup.add(barrelTube);
-
-const muzzleHole=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.012,16),grooveMat);
-muzzleHole.rotation.x=Math.PI/2;muzzleHole.position.set(0,.042,-.412);slideGroup.add(muzzleHole);
-
-const guideRod=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.09,12),detailMetal);
-guideRod.rotation.x=Math.PI/2;guideRod.position.set(0,.018,-.315);pistol.add(guideRod);
-
-// 2. ポリマーフレーム・ピカティニーレール・コントロールレバー
-const frameDustCover=new THREE.Mesh(new THREE.BoxGeometry(.070,.022,.385),glockFrameMat);
-frameDustCover.position.set(0,.007,-.056);pistol.add(frameDustCover);
-
-for(let i=0;i<3;i++){
- const slot=new THREE.Mesh(new THREE.BoxGeometry(.073,.0055,.009),grooveMat);
- slot.position.set(0,-.002,-.212+i*.024);pistol.add(slot);
-}
-
-for(const side of [-1,1]){
- const takedownLatch=new THREE.Mesh(new THREE.BoxGeometry(.013,.009,.018),darkMetal);
- takedownLatch.position.set(side*.040,.008,-.195);pistol.add(takedownLatch);
-}
-const slideStopLever=new THREE.Mesh(new THREE.BoxGeometry(.0065,.008,.054),darkMetal);
-slideStopLever.position.set(-.040,.016,-.066);pistol.add(slideStopLever);
-
-const magReleaseBtn=new THREE.Mesh(new THREE.BoxGeometry(.010,.015,.020),glockPolymerMat);
-magReleaseBtn.position.set(.039,.002,.038);pistol.add(magReleaseBtn);
-
-// 3. トリガーガード＆グロック特有のブレード付きトリガー
-const guardFront=new THREE.Mesh(new THREE.BoxGeometry(.013,.043,.011),glockPolymerMat);
-guardFront.position.set(0,-.023,-.116);guardFront.rotation.x=.22;pistol.add(guardFront);
-
-const guardBottom=new THREE.Mesh(new THREE.BoxGeometry(.013,.010,.088),glockPolymerMat);
-guardBottom.position.set(0,-.041,-.072);pistol.add(guardBottom);
-
-const guardRear=new THREE.Mesh(new THREE.BoxGeometry(.013,.032,.011),glockPolymerMat);
-guardRear.position.set(0,-.025,-.028);guardRear.rotation.x=-.24;pistol.add(guardRear);
-
-const triggerCurved=new THREE.Mesh(new THREE.BoxGeometry(.0075,.026,.011),darkMetal);
-triggerCurved.position.set(0,-.017,-.070);triggerCurved.rotation.x=-.15;pistol.add(triggerCurved);
-
-const triggerBlade=new THREE.Mesh(new THREE.BoxGeometry(.0085,.017,.0035),detailMetal);
-triggerBlade.position.set(0,-.015,-.077);triggerBlade.rotation.x=-.15;pistol.add(triggerBlade);
-
-// 4. グリップ（約22度傾斜・バックストラップ・ビーバーテイル・マグウェル）
-const gripGroup=new THREE.Group();
-gripGroup.position.set(0,-.005,.046);
-gripGroup.rotation.x=.38;
-pistol.add(gripGroup);
-
-const gripCore=new THREE.Mesh(new THREE.BoxGeometry(.066,.182,.084),glockPolymerMat);
-gripCore.position.set(0,-.091,0);gripGroup.add(gripCore);
-
-const backstrap=new THREE.Mesh(new THREE.BoxGeometry(.056,.176,.024),glockPolymerMat);
-backstrap.position.set(0,-.090,.036);backstrap.rotation.x=.04;gripGroup.add(backstrap);
-
-const beavertail=new THREE.Mesh(new THREE.BoxGeometry(.056,.020,.036),glockPolymerMat);
-beavertail.position.set(0,.005,.045);beavertail.rotation.x=.46;gripGroup.add(beavertail);
-
-const magwell=new THREE.Mesh(new THREE.BoxGeometry(.073,.013,.092),darkMetal);
-magwell.position.set(0,-.182,0);gripGroup.add(magwell);
-
-// 5. アイアンサイト（リアサイトU字ホワイト＆フロントサイトホワイトドット）
-const sightBodyMat=new THREE.MeshStandardMaterial({color:0x0a0d10,metalness:.65,roughness:.25});
-const rearSightL=new THREE.Mesh(new THREE.BoxGeometry(.012,.0095,.014),sightBodyMat);
-rearSightL.position.set(-.0185,.0775,-.004);slideGroup.add(rearSightL);
-const rearSightR=rearSightL.clone();rearSightR.position.x=.0185;slideGroup.add(rearSightR);
-
-const rearDotL=new THREE.Mesh(new THREE.BoxGeometry(.007,.0045,.002),new THREE.MeshBasicMaterial({color:0xf2f6fa}));
-rearDotL.position.set(-.0185,.0775,.0035);slideGroup.add(rearDotL);
-const rearDotR=rearDotL.clone();rearDotR.position.x=.0185;slideGroup.add(rearDotR);
-
-const frontSightPost=new THREE.Mesh(new THREE.BoxGeometry(.0065,.0105,.011),sightBodyMat);
-frontSightPost.position.set(0,.0785,-.284);slideGroup.add(frontSightPost);
-
-const frontSightDot=new THREE.Mesh(new THREE.SphereGeometry(.0024,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
-frontSightDot.position.set(0,.0815,-.278);slideGroup.add(frontSightDot);
-
-// 6. マガジン＆ベースプレート＆リロード用パーツ
-const magazineMesh=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetal);
-magazineMesh.position.set(0,-.100,0);gripGroup.add(magazineMesh);
-
-const magBasePlate=new THREE.Mesh(new THREE.BoxGeometry(.058,.011,.080),glockPolymerMat);
-magBasePlate.position.set(0,-.171,0);gripGroup.add(magBasePlate);
-
-const freshMagazine=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetal);
-freshMagazine.position.set(0,-.34,.085);pistol.add(freshMagazine);freshMagazine.visible=false;
-
-/* 関節（MCP・PIP関節）と指の曲がり・手のひらの厚みを付けたリアルハンド構築 */
 function createArticulatedHand(isLeft,scale=1){
  const hand=new THREE.Group();
  const s=isLeft?-1:1;
 
- // 手のひら（甲側＆掌パッド）
+ // 手のひら（厚みと丸みを持たせた甲＋掌）
  const palmBack=new THREE.Mesh(new THREE.BoxGeometry(.074*scale,.022*scale,.086*scale),gloveBackMat);
  palmBack.position.set(0,.012*scale,0);hand.add(palmBack);
 
  const palmInner=new THREE.Mesh(new THREE.BoxGeometry(.068*scale,.020*scale,.080*scale),glovePadMat);
  palmInner.position.set(0,-.008*scale,.002*scale);hand.add(palmInner);
 
- // 親指（母指球＋基節＋末節）
+ // 親指（母指球＋基節＋関節＋末節）
  const thumbMount=new THREE.Mesh(new THREE.SphereGeometry(.016*scale,10,8),glovePadMat);
  thumbMount.scale.set(1,.85,1.25);
  thumbMount.position.set(s*.036*scale,-.006*scale,-.014*scale);
@@ -820,7 +701,7 @@ function createArticulatedHand(isLeft,scale=1){
  thumbTip.position.set(0,-.006*scale,-.037*scale);
  thumbBase.add(thumbTip);
 
- // 4本の指（人差し指・中指・薬指・小指）を個別関節で曲げ込み
+ // 4本の指（人差し指〜小指）をMCP・PIP関節で曲げ込み
  const fingerSpecs=[
   {x:-.025,len1:.023,len2:.017,curl1:.42,curl2:.68,r:.0082},
   {x:-.008,len1:.025,len2:.018,curl1:.58,curl2:.85,r:.0085},
@@ -864,13 +745,11 @@ function createArticulatedHand(isLeft,scale=1){
  return hand;
 }
 
-// 右手（グリップを握り込み、人差し指をトリガー付近へ配置）
 const rightHandGroup=createArticulatedHand(false,.96);
 rightHandGroup.position.set(0,-.078,.052);
 rightHandGroup.rotation.set(.32,0,0);
 pistol.add(rightHandGroup);
 
-// 右手首＆前腕（手首カフ＋前腕テーパー）
 const rightWristCuff=new THREE.Mesh(new THREE.CylinderGeometry(.034,.037,.045,12),glovePadMat);
 rightWristCuff.rotation.x=Math.PI/2.25;
 rightWristCuff.position.set(.014,-.112,.108);
@@ -881,7 +760,6 @@ rightForearm.rotation.x=Math.PI/2.18;
 rightForearm.position.set(.024,-.142,.232);
 pistol.add(rightForearm);
 
-// 左手（サポートハンド：グリップ左側面＆親指をフレーム前方へ添える）
 const leftHandGroup=createArticulatedHand(true,.94);
 leftHandGroup.position.set(-.068,-.066,-.025);
 leftHandGroup.rotation.set(.24,.36,.34);
@@ -901,17 +779,17 @@ const reloadHand=createArticulatedHand(true,.94);
 pistol.add(reloadHand);
 reloadHand.visible=false;
 
-const droppedMag=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetal);
+const droppedMag=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetalMat);
 pistol.add(droppedMag);droppedMag.visible=false;
 let droppedMagActive=false,droppedMagVelocity=0;
 
 const flash=new THREE.Mesh(new THREE.SphereGeometry(.048,10,10),new THREE.MeshBasicMaterial({color:0xffe48f}));
-flash.position.set(0,.042,-.46);slideGroup.add(flash);flash.visible=false;
+flash.position.set(0,.040,-.46);slideGroup.add(flash);flash.visible=false;
 const muzzleLight=new THREE.PointLight(0xffa642,0,4.5);muzzleLight.position.set(0,.05,-.50);slideGroup.add(muzzleLight);
 
-/* ADS時にリアサイト・フロントサイト・カメラ視線が一直線になる位置 */
+/* ADS時にリアサイト＆フロントサイトが画面中央（狙点）と揃う位置 */
 const normalPosition=new THREE.Vector3(.25,-.245,-.64);
-const aimPosition=new THREE.Vector3(0,-.159,-.43);
+const aimPosition=new THREE.Vector3(0,-.157,-.42);
 weapon.position.copy(normalPosition);
 let slideTimer=0,moveBob=0,weaponSwayX=0,weaponSwayY=0,weaponRollSway=0;
 
@@ -944,7 +822,7 @@ function addImpact(p){
 
 function ejectCasing(){
  const c=new THREE.Mesh(casingGeo,casingMat);
- const p=new THREE.Vector3();barrelMeshWorld(p);
+ const p=new THREE.Vector3();barrelTube.getWorldPosition(p);
  c.position.copy(p);c.position.x+=.11;
  c.rotation.set(Math.random()*.5,Math.random()*.5,Math.PI/2);
  scene.add(c);
@@ -954,28 +832,23 @@ function ejectCasing(){
   life:2.8
  });
 }
-function barrelMeshWorld(target){
- barrelTube.getWorldPosition(target);
-}
 
 /* ============================================================================
-   サイトで狙った位置に素直に着弾させる射撃処理
+   サイトで合わせた場所に真っ直ぐ飛ぶ射撃処理（上ブレ補正済み）
    ============================================================================ */
 function shoot(){
  if(!fireHeld||!aiming||reloading||ammo<=0||camera.fov>ADS_READY_FOV)return;
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
  lastShotTime=now;ammo--;updateHUD();
 
- // 銃身＆視覚的な反動（カメラの狙い点自体は上へズレ続けないように制御）
- recoil=Math.min(.24,recoil+.15);
- aimKick=Math.min(.022,aimKick+.008);
+ // 銃の見た目の反動は抑えつつ、弾道はサイトを合わせた画面中央へ真っ直ぐ飛ばす
+ recoil=Math.min(.18,recoil+.12);
+ aimKick=0;
  slideTimer=.12;flash.visible=true;muzzleLight.intensity=5.2;flashTime=.045;ejectCasing();
 
  camera.updateMatrixWorld(true);
  shotRaycaster.near=.04;shotRaycaster.far=120;
- // ADS中は画面中央（0, 0）のサイトラインに極めて高い精度で着弾
- const spread=aiming?.0004:.008;
- shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
+ shotRaycaster.setFromCamera(new THREE.Vector2(0,0),camera);
 
  const botMeshes=bots.filter(b=>b.alive).flatMap(b=>b.hitMeshes);
  const hits=shotRaycaster.intersectObjects([...botMeshes,...worldTargets],false);
@@ -1780,8 +1653,8 @@ function animate(){
   if(hitMarkerTime<=0)crosshairEl.classList.remove('hit');
  }
 
- recoil=THREE.MathUtils.damp(recoil,0,11,dt);
- aimKick=THREE.MathUtils.damp(aimKick,0,12,dt);
+ recoil=THREE.MathUtils.damp(recoil,0,14,dt);
+ aimKick=THREE.MathUtils.damp(aimKick,0,16,dt);
  if(slideTimer>0){
   slideTimer=Math.max(0,slideTimer-dt);
   slideGroup.position.z=.11*Math.sin((1-slideTimer/.12)*Math.PI);
@@ -1873,15 +1746,15 @@ function animate(){
   reloadHand.visible=false;droppedMag.visible=false;droppedMagActive=false;slideGroup.position.z=0;
  }
 
- const recoilLift=aiming?recoil*.018:recoil*.028;
- const recoilBack=aiming?recoil*.055:recoil*.085;
- const recoilRotX=aiming?recoil*.035:recoil*.065;
+ const recoilLift=aiming?recoil*.012:recoil*.024;
+ const recoilBack=aiming?recoil*.045:recoil*.080;
+ const recoilRotX=aiming?recoil*.022:recoil*.055;
 
- weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX+(moving&&!aiming?Math.cos(moveBob)*.007:0),12,dt);
- weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:.0015)+weaponSwayY-recoilLift-reloadDip,12,dt);
- weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoilBack+reloadZ,12,dt);
- weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoilRotX+reloadTilt,12,dt);
- weapon.rotation.z=THREE.MathUtils.damp(weapon.rotation.z,reloadRoll+weaponRollSway,12,dt);
+ weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX+(moving&&!aiming?Math.cos(moveBob)*.007:0),14,dt);
+ weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:.0015)+weaponSwayY-recoilLift-reloadDip,14,dt);
+ weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoilBack+reloadZ,14,dt);
+ weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoilRotX+reloadTilt,14,dt);
+ weapon.rotation.z=THREE.MathUtils.damp(weapon.rotation.z,reloadRoll+weaponRollSway,14,dt);
  document.getElementById('crosshair').style.opacity=aiming?'0':'1';
  updateCamera();
  miniTimer+=dt;if(miniTimer>.12){drawMinimap();miniTimer=0}
@@ -1916,7 +1789,7 @@ document.getElementById('restartBtn').addEventListener('click',resetGame);
 
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  clampMovablesToViewport();
  drawMinimap();
 }
