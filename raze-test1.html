@@ -3,52 +3,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RAZE 3D KILLHOUSE WIDE</title>
+<title>RAZE</title>
 <style>
+:root{
+ --bg-void:#050807;
+ --bg-panel:#09110e;
+ --bg-card:#0c1713;
+ --green-bright:#39ff88;
+ --green-mid:#14b85c;
+ --green-dim:#0a4726;
+ --green-glow:rgba(57,255,136,0.28);
+ --line-green:rgba(57,255,136,0.36);
+ --text-main:#e6fff0;
+ --text-sub:#7cb896;
+ --danger:#ff4655;
+}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action:none;font-family:Arial,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg-void);color:var(--text-main);touch-action:none;font-family:'Courier New',Courier,Arial,sans-serif}
 #game{position:fixed;inset:0;touch-action:none}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;color:#fff;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.92);touch-action:none}
-#title{position:absolute;top:12px;left:14px;font-size:13px;letter-spacing:2px;font-weight:bold;max-width:calc(100vw - 120px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{position:absolute;top:34px;left:14px;font-size:12px;line-height:1.55}
-.hpWrap{position:absolute;left:14px;top:76px;width:136px;text-align:left;font-size:11px}
-.hpBack{height:8px;background:#321d1d;border:1px solid #ddd;border-radius:8px;overflow:hidden;margin-top:3px}
-#hpBar{height:100%;width:100%;background:#55d77d}
-#minimap{position:absolute;left:12px;top:114px;width:116px;height:116px;border:2px solid #d5d9dc;border-radius:9px;background:#0b131aeb;overflow:hidden}
+
+/* HUD */
+#hud{display:none;position:fixed;inset:0;color:var(--text-main);pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.95);touch-action:none}
+#title{position:absolute;top:12px;left:14px;font-size:15px;letter-spacing:4px;font-weight:bold;color:var(--green-bright);max-width:calc(100vw - 130px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 12px var(--green-glow)}
+#status{position:absolute;top:34px;left:14px;font-size:12px;line-height:1.55;color:var(--text-main)}
+.hpWrap{position:absolute;left:14px;top:76px;width:138px;text-align:left;font-size:11px;letter-spacing:1px;color:var(--text-sub)}
+.hpBack{height:8px;background:#091711;border:1px solid var(--line-green);border-radius:4px;overflow:hidden;margin-top:3px}
+#hpBar{height:100%;width:100%;background:var(--green-bright);box-shadow:0 0 8px var(--green-glow)}
+#minimap{position:absolute;left:12px;top:114px;width:116px;height:116px;border:1.5px solid var(--line-green);border-radius:8px;background:#050c09eb;overflow:hidden;box-shadow:0 0 16px rgba(0,0,0,0.75)}
 #minimapCanvas{width:100%;height:100%;display:block}
 #crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px rgba(0,0,0,0.85)}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:var(--green-bright);box-shadow:0 0 6px var(--green-glow)}
 #crosshair:before{width:2px;height:18px;left:8px}
 #crosshair:after{height:2px;width:18px;top:8px}
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
-#joyArea{position:absolute;left:18px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff66;pointer-events:auto;touch-action:none;z-index:5}
-#joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:#ffffff88;border:2px solid #fff;pointer-events:none}
-.btn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid #ffffffaa;background:#202832dd;color:#fff;border-radius:50%;font-weight:bold;display:flex;align-items:center;justify-content:center;z-index:4}
-#fire{right:20px;bottom:25px;width:88px;height:88px;background:#a52222e8;border-color:#ffb0a0;font-size:16px}
+#joyArea{position:absolute;left:18px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(57,255,136,0.06);border:2px solid rgba(57,255,136,0.45);pointer-events:auto;touch-action:none;z-index:5;box-shadow:inset 0 0 18px rgba(57,255,136,0.08)}
+#joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:rgba(57,255,136,0.36);border:2px solid var(--green-bright);pointer-events:none;box-shadow:0 0 10px var(--green-glow)}
+.btn{position:absolute;pointer-events:auto;touch-action:none;border:1.5px solid rgba(57,255,136,0.55);background:rgba(8,18,14,0.86);color:var(--text-main);border-radius:50%;font-weight:bold;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,0.65)}
+#fire{right:20px;bottom:25px;width:88px;height:88px;background:rgba(145,22,36,0.88);border-color:#ff7a88;font-size:16px;box-shadow:0 0 18px rgba(255,70,85,0.28)}
 #jump{right:115px;bottom:43px;width:55px;height:55px;font-size:10px}
 #crouch{right:180px;bottom:43px;width:55px;height:55px;font-size:9px}
-#reload{right:28px;bottom:125px;width:66px;height:48px;border-radius:12px;font-size:11px;background:#344b5ddd}
-#settingsBtn{position:absolute;right:14px;top:14px;pointer-events:auto;background:#202832dd;color:#fff;border:1px solid #aaa;border-radius:9px;padding:10px;font-size:12px;z-index:6}
-#settingsPanel{display:none;position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:#17212df2;border:1px solid #8996a5;border-radius:14px;pointer-events:auto;text-align:center;touch-action:pan-y}
-.panelBtn{width:100%;padding:12px;margin:5px 0;border:1px solid #8996a5;border-radius:8px;background:#293b4d;color:#fff;font-weight:bold}
-.panelBtn.selected{background:#176b49}
-#sensitivity{width:100%;accent-color:#45bd91;touch-action:pan-x}
-#hint{position:absolute;bottom:184px;left:50%;transform:translateX(-50%);font-size:10px;line-height:1.4;text-align:center;max-width:92vw;white-space:normal}
-#start,#gameOver{position:fixed;inset:0;background:#0c1218ed;color:#fff;display:flex;align-items:center;justify-content:center;z-index:50;text-align:center;padding:25px;pointer-events:auto;touch-action:manipulation}
-#gameOver{display:none;background:#160d0df0;z-index:60}
-.overlay button{padding:14px 34px;border:0;border-radius:10px;background:#c43b2e;color:#fff;font-size:18px;font-weight:bold;margin-top:15px;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-#layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:#102b23ee;border:1px solid #65d9a1;border-radius:8px;font-size:12px;white-space:nowrap;z-index:8}
-.layout-edit .movable{outline:2px dashed #66f0ad;outline-offset:4px;background-color:#1c755dcc!important}
+#reload{right:28px;bottom:125px;width:66px;height:48px;border-radius:10px;font-size:11px;background:rgba(10,36,24,0.9)}
+#settingsBtn{position:absolute;right:14px;top:14px;pointer-events:auto;background:rgba(8,19,14,0.88);color:var(--green-bright);border:1px solid var(--line-green);border-radius:8px;padding:10px;font-size:12px;font-weight:bold;z-index:6}
+#settingsPanel{display:none;position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:rgba(6,13,10,0.96);border:1px solid var(--line-green);border-radius:12px;pointer-events:auto;text-align:center;touch-action:pan-y;box-shadow:0 0 36px rgba(0,0,0,0.9),0 0 20px rgba(57,255,136,0.12)}
+#settingsPanel h3{margin:0 0 10px;color:var(--green-bright);letter-spacing:2px}
+.panelBtn{width:100%;padding:12px;margin:5px 0;border:1px solid var(--line-green);border-radius:8px;background:#0e2019;color:var(--text-main);font-weight:bold;cursor:pointer}
+.panelBtn.selected{background:#125934;border-color:var(--green-bright);color:#fff;box-shadow:0 0 12px var(--green-glow)}
+#sensitivity{width:100%;accent-color:var(--green-bright);touch-action:pan-x}
+#hint{position:absolute;bottom:184px;left:50%;transform:translateX(-50%);font-size:10px;line-height:1.4;text-align:center;max-width:92vw;white-space:normal;color:var(--text-sub)}
+#layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:rgba(8,28,19,0.94);border:1px solid var(--green-bright);border-radius:8px;font-size:12px;color:var(--green-bright);white-space:nowrap;z-index:8}
+.layout-edit .movable{outline:2px dashed var(--green-bright);outline-offset:4px;background-color:rgba(20,120,66,0.65)!important}
+
+/* 重厚＆高級ハッカー画面共通（Title / Loading / Home / Result） */
+.cyberScreen{
+ position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+ padding:20px;pointer-events:auto;touch-action:manipulation;
+ background:
+  radial-gradient(circle at 50% 20%, rgba(57,255,136,0.13), transparent 55%),
+  linear-gradient(180deg, #050908 0%, #030605 100%);
+ overflow:hidden;
+}
+.cyberScreen::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:
+  linear-gradient(rgba(57,255,136,0.045) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(57,255,136,0.045) 1px, transparent 1px);
+ background-size:28px 28px;
+ mask-image:radial-gradient(circle at center, #000 35%, transparent 92%);
+}
+.cyberScreen::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(
+  0deg,
+  rgba(0,255,120,0.025) 0px,
+  rgba(0,255,120,0.025) 1px,
+  transparent 1px,
+  transparent 4px
+ );
+}
+.cyberFrame{
+ position:relative;z-index:2;width:min(420px,94vw);
+ padding:24px 20px;
+ background:linear-gradient(160deg, rgba(11,22,17,0.94), rgba(5,11,9,0.97));
+ border:1px solid rgba(57,255,136,0.42);
+ border-radius:4px;
+ box-shadow:
+  0 0 0 1px rgba(57,255,136,0.12) inset,
+  0 20px 60px rgba(0,0,0,0.9),
+  0 0 28px rgba(57,255,136,0.12);
+ text-align:center;
+}
+.cyberCorner{
+ position:absolute;width:14px;height:14px;border-color:var(--green-bright);border-style:solid;pointer-events:none;
+}
+.c-tl{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.c-tr{top:-1px;right:-1px;border-width:2px 2px 0 0}
+.c-bl{bottom:-1px;left:-1px;border-width:0 0 2px 2px}
+.c-br{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+
+.tagBadge{
+ display:inline-block;padding:4px 10px;font-size:10px;letter-spacing:3px;
+ color:var(--green-bright);border:1px solid rgba(57,255,136,0.35);
+ background:rgba(57,255,136,0.07);border-radius:2px;margin-bottom:12px;
+}
+.heroLogo{
+ margin:4px 0 8px;font-size:44px;letter-spacing:12px;font-weight:900;
+ color:var(--text-main);
+ text-shadow:0 0 18px rgba(57,255,136,0.45), 0 4px 0 #072213;
+}
+.heroSub{
+ margin:0 0 18px;font-size:11px;letter-spacing:2.5px;color:var(--green-bright);opacity:0.9;
+}
+.descText{
+ margin:0 0 18px;font-size:12px;line-height:1.65;color:var(--text-sub);
+}
+.primaryBtn{
+ width:100%;padding:14px 20px;border:1px solid var(--green-bright);
+ border-radius:4px;background:linear-gradient(90deg, #0d3b22, #156137);
+ color:#eafff2;font-size:15px;font-weight:bold;letter-spacing:3px;
+ cursor:pointer;box-shadow:0 0 20px rgba(57,255,136,0.22);margin-top:6px;
+}
+.primaryBtn:active{transform:scale(0.985)}
+.secondaryBtn{
+ width:100%;padding:11px 16px;border:1px solid rgba(57,255,136,0.32);
+ border-radius:4px;background:rgba(9,19,15,0.88);
+ color:var(--text-main);font-size:12px;font-weight:bold;letter-spacing:2px;
+ cursor:pointer;margin-top:8px;
+}
+
+/* ロード画面 */
+#loadingScreen{display:flex;z-index:52}
+.loadBarBox{
+ width:100%;height:12px;background:#040a07;border:1px solid var(--line-green);
+ border-radius:2px;overflow:hidden;padding:2px;margin:14px 0 10px;
+}
+#loadBarFill{
+ height:100%;width:0%;background:linear-gradient(90deg, #0fa954, var(--green-bright));
+ box-shadow:0 0 14px var(--green-glow);transition:width 0.12s linear;
+}
+.loadMeta{
+ display:flex;justify-content:space-between;font-size:11px;color:var(--green-bright);letter-spacing:1px;
+}
+#loadLog{
+ margin-top:14px;padding:10px;background:rgba(3,8,6,0.85);border:1px solid rgba(57,255,136,0.18);
+ border-radius:2px;text-align:left;font-size:10px;line-height:1.6;color:var(--text-sub);min-height:68px;
+}
+
+/* ホーム画面 */
+#homeScreen{display:none;z-index:54}
+.specGrid{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 16px;text-align:left;
+}
+.specCard{
+ padding:10px 12px;background:rgba(7,16,12,0.9);border:1px solid rgba(57,255,136,0.22);border-radius:3px;
+}
+.specLabel{font-size:9px;letter-spacing:1.5px;color:var(--text-sub)}
+.specVal{font-size:13px;font-weight:bold;color:var(--green-bright);margin-top:3px}
+
+/* リザルト画面 */
+#gameOver{display:none;z-index:60}
+.resultGrid{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px;
+}
+.resultBox{
+ padding:12px 10px;background:rgba(7,16,12,0.92);border:1px solid rgba(57,255,136,0.26);border-radius:3px;
+}
+.resultKey{font-size:10px;letter-spacing:2px;color:var(--text-sub)}
+.resultNum{font-size:22px;font-weight:900;color:var(--green-bright);margin-top:4px;text-shadow:0 0 12px var(--green-glow)}
+.rankBanner{
+ margin:6px 0 14px;padding:8px 12px;border:1px solid rgba(57,255,136,0.4);
+ background:rgba(57,255,136,0.08);font-size:12px;letter-spacing:2.5px;color:var(--green-bright);font-weight:bold;
+}
+
 #errBanner{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:999;padding:10px 12px;border-radius:8px;background:#5c1414f2;border:1px solid #ff8a8a;color:#fff;font-size:12px;word-break:break-word;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="game"></div>
+
 <div id="hud">
- <div id="title">RAZE / KILLHOUSE WIDE</div>
+ <div id="title">RAZE</div>
  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 4</div>
- <div class="hpWrap">PLAYER HP<div class="hpBack"><div id="hpBar"></div></div></div>
+ <div class="hpWrap">OPERATOR INTEGRITY<div class="hpBack"><div id="hpBar"></div></div></div>
  <div id="minimap"><canvas id="minimapCanvas" width="256" height="256"></canvas></div>
  <div id="crosshair"></div>
  <div id="look"></div>
@@ -60,29 +196,91 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  <div class="btn movable" id="fire">FIRE</div>
  <div id="layoutHint">ボタンをドラッグして配置。完了したら設定画面で保存</div>
  <button id="settingsBtn" type="button">⚙ SETTINGS</button>
- <div id="settingsPanel">
-  <h3>CONTROL SETTINGS</h3>
-  <p>射撃操作モード</p>
-  <button class="panelBtn" id="modeA" type="button">A：ボタン型</button>
-  <button class="panelBtn" id="modeB" type="button">B：スティック型</button>
-  <p>視点感度：<b id="sensitivityValue">50</b></p>
-  <input id="sensitivity" type="range" min="10" max="100" step="5" value="50">
-  <hr><p>ボタン配置</p>
-  <button class="panelBtn" id="editLayout" type="button">配置を変更する</button>
-  <button class="panelBtn" id="saveLayout" type="button">配置を保存</button>
-  <button class="panelBtn" id="resetLayout" type="button">配置を初期状態に戻す</button>
-  <button class="panelBtn" id="closeSettings" type="button">閉じる</button>
+</div>
+
+<div id="settingsPanel">
+ <h3>RAZE // CONFIG</h3>
+ <p style="font-size:12px;color:#7cb896;margin:6px 0">射撃操作モード</p>
+ <button class="panelBtn" id="modeA" type="button">A：ボタン型</button>
+ <button class="panelBtn" id="modeB" type="button">B：スティック型</button>
+ <p style="font-size:12px;color:#7cb896;margin:10px 0 4px">視点感度：<b id="sensitivityValue" style="color:#39ff88">50</b></p>
+ <input id="sensitivity" type="range" min="10" max="100" step="5" value="50">
+ <hr style="border:0;border-top:1px solid rgba(57,255,136,0.2);margin:12px 0">
+ <p style="font-size:12px;color:#7cb896;margin:6px 0">ボタン配置</p>
+ <button class="panelBtn" id="editLayout" type="button">配置を変更する</button>
+ <button class="panelBtn" id="saveLayout" type="button">配置を保存</button>
+ <button class="panelBtn" id="resetLayout" type="button">配置を初期状態に戻す</button>
+ <button class="panelBtn" id="closeSettings" type="button">閉じる</button>
+</div>
+
+<!-- 1. タイトル画面 -->
+<div id="start" class="cyberScreen" style="display:flex">
+ <div class="cyberFrame">
+  <div class="cyberCorner c-tl"></div><div class="cyberCorner c-tr"></div>
+  <div class="cyberCorner c-bl"></div><div class="cyberCorner c-br"></div>
+  <div class="tagBadge">TACTICAL BREACH SYSTEM // V4.0</div>
+  <h1 class="heroLogo">RAZE</h1>
+  <div class="heroSub">BLACK-GREEN INTRUSION PROTOCOL</div>
+  <p class="descText">重武装オペレーターが交錯する84m×48mキルハウス。<br>高台・ヤグラ・遮蔽物を利用し、全ターゲットを制圧せよ。</p>
+  <button id="startBtn" class="primaryBtn" type="button">INITIALIZE</button>
  </div>
 </div>
-<div id="start" class="overlay"><div>
- <h1>RAZE 3D</h1><p>KILLHOUSE WIDE ARENA (84m x 48m)</p>
- <p>端の階段から高台へ、高層ヤグラの下やデッキを活かして敵を制圧せよ。</p>
- <button id="startBtn" type="button">START</button>
-</div></div>
-<div id="gameOver" class="overlay"><div>
- <h1>GAME OVER</h1><p id="finalStats"></p>
- <button id="restartBtn" type="button">RESTART</button>
-</div></div>
+
+<!-- 2. ロード画面 -->
+<div id="loadingScreen" class="cyberScreen">
+ <div class="cyberFrame">
+  <div class="cyberCorner c-tl"></div><div class="cyberCorner c-tr"></div>
+  <div class="cyberCorner c-bl"></div><div class="cyberCorner c-br"></div>
+  <div class="tagBadge">SYSTEM BOOT SEQUENCE</div>
+  <h2 class="heroLogo" style="font-size:32px;letter-spacing:8px">RAZE</h2>
+  <div class="heroSub">LOADING ARENA &amp; OPERATOR ASSETS</div>
+  <div class="loadBarBox"><div id="loadBarFill"></div></div>
+  <div class="loadMeta">
+   <span id="loadStage">MOUNTING GEOMETRY...</span>
+   <span id="loadPercent">0%</span>
+  </div>
+  <div id="loadLog">&gt; Initializing WebGL pipeline...<br>&gt; Calibrating collider mesh boundaries...</div>
+ </div>
+</div>
+
+<!-- 3. ホーム画面 -->
+<div id="homeScreen" class="cyberScreen">
+ <div class="cyberFrame">
+  <div class="cyberCorner c-tl"></div><div class="cyberCorner c-tr"></div>
+  <div class="cyberCorner c-bl"></div><div class="cyberCorner c-br"></div>
+  <div class="tagBadge">COMMAND HUB // READY</div>
+  <h2 class="heroLogo" style="font-size:34px;letter-spacing:9px">RAZE</h2>
+  <div class="heroSub">KILLHOUSE SECTOR 01</div>
+  <div class="specGrid">
+   <div class="specCard"><div class="specLabel">SECTOR SIZE</div><div class="specVal">84m × 48m</div></div>
+   <div class="specCard"><div class="specLabel">HOSTILES</div><div class="specVal">4 OPERATORS</div></div>
+   <div class="specCard"><div class="specLabel">SIDEARM</div><div class="specVal">17 / 51 RDS</div></div>
+   <div class="specCard"><div class="specLabel">TACTICS</div><div class="specVal">HIGHGROUND / LADDER</div></div>
+  </div>
+  <p class="descText">端の階段から高台へ展開し、中央ヤグラの下層や上部デッキを活かして敵特殊部隊を排除せよ。</p>
+  <button id="deployBtn" class="primaryBtn" type="button">DEPLOY MISSION</button>
+  <button id="homeConfigBtn" class="secondaryBtn" type="button">⚙ CONTROL &amp; LAYOUT</button>
+ </div>
+</div>
+
+<!-- 4. リザルト画面 -->
+<div id="gameOver" class="cyberScreen">
+ <div class="cyberFrame">
+  <div class="cyberCorner c-tl"></div><div class="cyberCorner c-tr"></div>
+  <div class="cyberCorner c-bl"></div><div class="cyberCorner c-br"></div>
+  <div class="tagBadge" style="border-color:rgba(255,70,85,0.5);color:#ff7a88;background:rgba(255,70,85,0.08)">MISSION TERMINATED</div>
+  <h2 class="heroLogo" style="font-size:32px;letter-spacing:7px">RESULT</h2>
+  <div id="rankBanner" class="rankBanner">COMBAT RATING // RANK B</div>
+  <div class="resultGrid">
+   <div class="resultBox"><div class="resultKey">KILLS</div><div id="resKills" class="resultNum">0</div></div>
+   <div class="resultBox"><div class="resultKey">REMAINING HP</div><div id="resHP" class="resultNum">0</div></div>
+  </div>
+  <p id="finalStats" class="descText" style="margin-bottom:12px">HOSTILES ELIMINATED: 0</p>
+  <button id="restartBtn" class="primaryBtn" type="button">REDEPLOY</button>
+  <button id="resultHomeBtn" class="secondaryBtn" type="button">RETURN TO HOME</button>
+ </div>
+</div>
+
 <div id="errBanner"></div>
 
 <script>
@@ -100,22 +298,68 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise rejected';
   showErr(reason);
  });
- function enterGame(){
-  window.__razeGameStarted = true;
-  var startEl = document.getElementById('start');
-  if(startEl) startEl.style.display = 'none';
+
+ var screens = {
+  title: document.getElementById('start'),
+  loading: document.getElementById('loadingScreen'),
+  home: document.getElementById('homeScreen'),
+  result: document.getElementById('gameOver'),
+  hud: document.getElementById('hud')
+ };
+ window.__razeScreen = 'title';
+ window.__razeDeployed = false;
+
+ function setScreen(name){
+  window.__razeScreen = name;
+  screens.title.style.display = name === 'title' ? 'flex' : 'none';
+  screens.loading.style.display = name === 'loading' ? 'flex' : 'none';
+  screens.home.style.display = name === 'home' ? 'flex' : 'none';
+  screens.result.style.display = name === 'result' ? 'flex' : 'none';
+  screens.hud.style.display = name === 'play' ? 'block' : 'none';
+  window.__razeGameStarted = (name === 'play');
  }
- window.__enterRazeGame = enterGame;
- var btn = document.getElementById('startBtn');
- if(btn){
-  btn.addEventListener('click', function(e){
+ window.__setRazeScreen = setScreen;
+
+ function runLoadingToHome(){
+  setScreen('loading');
+  var fill = document.getElementById('loadBarFill');
+  var pctEl = document.getElementById('loadPercent');
+  var stageEl = document.getElementById('loadStage');
+  var logEl = document.getElementById('loadLog');
+  var steps = [
+   {p: 22, s: 'BUILDING COLLIDERS...', l: '&gt; Synchronizing container &amp; highground boxes...'},
+   {p: 54, s: 'DEPLOYING OPERATORS...', l: '&gt; Spawning special forces AI &amp; rifle rigs...'},
+   {p: 82, s: 'CALIBRATING OPTICS...', l: '&gt; Link established // Green-black HUD active...'},
+   {p: 100, s: 'SYSTEM READY', l: '&gt; Sector 01 online. Standing by for deployment.'}
+  ];
+  var idx = 0;
+  var cur = 0;
+  var timer = setInterval(function(){
+   cur += 6;
+   if(cur > 100) cur = 100;
+   if(fill) fill.style.width = cur + '%';
+   if(pctEl) pctEl.textContent = cur + '%';
+   while(idx < steps.length && cur >= steps[idx].p){
+    if(stageEl) stageEl.textContent = steps[idx].s;
+    if(logEl) logEl.innerHTML = '&gt; Initializing RAZE engine...<br>' + steps[idx].l;
+    idx++;
+   }
+   if(cur >= 100){
+    clearInterval(timer);
+    setTimeout(function(){
+     setScreen('home');
+    }, 240);
+   }
+  }, 45);
+ }
+ window.__runRazeLoading = runLoadingToHome;
+
+ var startBtn = document.getElementById('startBtn');
+ if(startBtn){
+  startBtn.addEventListener('click', function(e){
    e.stopPropagation();
-   enterGame();
+   runLoadingToHome();
   });
-  btn.addEventListener('touchend', function(e){
-   e.stopPropagation();
-   enterGame();
-  }, {passive: true});
  }
 })();
 </script>
@@ -125,8 +369,8 @@ import * as THREE from 'https://esm.sh/three@0.160.0';
 
 const root = document.getElementById('game');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x10141a);
-scene.fog = new THREE.FogExp2(0x10141a, 0.0135);
+scene.background = new THREE.Color(0x0c1115);
+scene.fog = new THREE.FogExp2(0x0c1115, 0.0125);
 
 const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.04, 180);
 camera.rotation.order = 'YXZ';
@@ -142,7 +386,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0x748ca6, 0x16120e, 0.62));
+scene.add(new THREE.HemisphereLight(0x7892ab, 0x16120e, 0.65));
 
 const sun = new THREE.DirectionalLight(0xffdfb8, 2.35);
 sun.position.set(-22, 36, 16);
@@ -342,7 +586,8 @@ function container(x, z, sx, sz, material, rotY = 0){
  const botTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.1, 0.16, sz + 0.1), mat.dark);
  botTrim.position.y = 0.08; g.add(botTrim);
  const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
- colliders.push({x, z, hx: (sx * cos + sz * sin) / 2, hz: (sx * sin + sz * cos) / 2, bottom: 0, top: 2.5, type: 'wall'});
+ const hx = (sx * cos + sz * sin) / 2, hz = (sx * sin + sz * cos) / 2;
+ colliders.push({x, z, hx, hz, rotY, localHx: sx / 2, localHz: sz / 2, bottom: 0, top: 2.5, type: 'wall'});
 }
 function sandbags(x, z, n, rotY = 0){
  const g = new THREE.Group();
@@ -356,11 +601,31 @@ function sandbags(x, z, n, rotY = 0){
  }
  const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
  const len = n * 1.05 + 0.2;
- colliders.push({x, z, hx: Math.max(0.35, (len * cos + 0.6 * sin) / 2), hz: Math.max(0.35, (len * sin + 0.6 * cos) / 2), bottom: 0, top: 0.48, type: 'platform'});
+ const hx = Math.max(0.35, (len * cos + 0.6 * sin) / 2), hz = Math.max(0.35, (len * sin + 0.6 * cos) / 2);
+ colliders.push({x, z, hx, hz, rotY, localHx: len / 2, localHz: 0.30, bottom: 0, top: 0.48, type: 'platform'});
 }
 function crateStack(x, z, w, h, d, material = mat.wood){
  box(x, h / 2, z, w, h, d, material, true, true, 'wall', true, true);
  box(x, h + 0.03, z, w + 0.05, 0.06, d + 0.05, mat.dark, false, true);
+}
+
+// 回転対応の距離計算（コンテナや砂嚢の角の「透明な壁」感をなくし、見た目の箱にぴったり合わせる）
+function distToCollider(x, z, c){
+ if(c.rotY && Math.abs(c.rotY) > 0.0001 && c.localHx !== undefined){
+  const dx = x - c.x, dz = z - c.z;
+  const cos = Math.cos(-c.rotY), sin = Math.sin(-c.rotY);
+  const lx = dx * cos - dz * sin;
+  const lz = dx * sin + dz * cos;
+  const clx = THREE.MathUtils.clamp(lx, -c.localHx, c.localHx);
+  const clz = THREE.MathUtils.clamp(lz, -c.localHz, c.localHz);
+  const d = Math.hypot(lx - clx, lz - clz);
+  const wx = c.x + clx * Math.cos(c.rotY) - clz * Math.sin(c.rotY);
+  const wz = c.z + clx * Math.sin(c.rotY) + clz * Math.cos(c.rotY);
+  return {d, nx: wx, nz: wz};
+ }
+ const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
+ const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
+ return {d: Math.hypot(x - nx, z - nz), nx, nz};
 }
 
 wall(0, -24, 84.6, 0.6, mat.wall, CEILING_BOTTOM);
@@ -477,11 +742,11 @@ let playerHP = 100, kills = 0, dead = false, settingsOpen = false;
 const status = document.getElementById('status'), hpBar = document.getElementById('hpBar');
 const bots = [];
 
-function isGameStarted(){ return Boolean(window.__razeGameStarted); }
+function isGameStarted(){ return Boolean(window.__razeGameStarted) && window.__razeScreen === 'play'; }
 function updateHUD(){
  status.innerHTML = `HP: ${playerHP} | KILLS: ${kills}<br>AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''} | ENEMIES: ${bots.filter(b => b.alive).length}`;
  hpBar.style.width = playerHP + '%';
- hpBar.style.background = playerHP <= 30 ? '#e54848' : '#55d77d';
+ hpBar.style.background = playerHP <= 30 ? '#ff4655' : '#39ff88';
 }
 let reloadProgress = 0;
 
@@ -506,7 +771,7 @@ const casingGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.055, 8);
 const casingMat = new THREE.MeshStandardMaterial({color: 0xb18a43, metalness: 0.7});
 
 // =================================
-// PLAYER PISTOL (REBUILT FROM SAMPLE + REALISTIC DETAILS)
+// PLAYER PISTOL
 // =================================
 const weapon = new THREE.Group(); camera.add(weapon);
 const pistol = new THREE.Group(); weapon.add(pistol);
@@ -518,11 +783,9 @@ const grooveMat = new THREE.MeshStandardMaterial({color: 0x0d1013, metalness: 0.
 const rubberMat = new THREE.MeshStandardMaterial({color: 0x111419, roughness: 0.88, metalness: 0.16});
 const gripPanelMat = new THREE.MeshStandardMaterial({color: 0x1b2026, roughness: 0.84, metalness: 0.20});
 
-// スライド（ローカル -Z が銃口側、+Z が後端）
 const slideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.156, 0.108, 0.52), mat.slide);
 slideMesh.position.set(0, 0.082, -0.10); slideGroup.add(slideMesh);
 
-// 架空の装飾ライン／トップリブ
 const slideTopLine = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.012, 0.34), mat.black);
 slideTopLine.position.set(0, 0.136, -0.10); slideGroup.add(slideTopLine);
 
@@ -530,7 +793,6 @@ const slideBevelL = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.022, 0.50), ma
 slideBevelL.position.set(-0.072, 0.130, -0.10); slideBevelL.rotation.z = 0.42; slideGroup.add(slideBevelL);
 const slideBevelR = slideBevelL.clone(); slideBevelR.position.x = 0.072; slideBevelR.rotation.z = -0.42; slideGroup.add(slideBevelR);
 
-// スライドセレーション（前後に刻み）
 for(const side of [-1, 1]){
  for(let i = 0; i < 6; i++){
   const groove = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.056, 0.011), grooveMat);
@@ -540,7 +802,6 @@ for(const side of [-1, 1]){
  }
 }
 
-// バレル・マズル・エジェクションポート
 const barrelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.14, 20), detailMetal);
 barrelMesh.rotation.x = Math.PI / 2; barrelMesh.position.set(0, 0.074, -0.37); slideGroup.add(barrelMesh);
 const muzzleRing = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.016, 22), darkMetal);
@@ -551,7 +812,6 @@ muzzleHole.position.set(0, 0.074, -0.444); slideGroup.add(muzzleHole);
 const ejectionPort = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.040, 0.11), grooveMat);
 ejectionPort.position.set(0.080, 0.092, -0.14); slideGroup.add(ejectionPort);
 
-// フレーム（ポリマーフレーム）
 const frame = new THREE.Mesh(new THREE.BoxGeometry(0.146, 0.088, 0.38), mat.polymer);
 frame.position.set(0, 0.012, -0.055); pistol.add(frame);
 
@@ -562,13 +822,11 @@ for(let i = 0; i < 3; i++){
  lug.position.set(0, -0.032, -0.24 + i * 0.042); pistol.add(lug);
 }
 
-// トリガーガード＆トリガー
 const triggerGuard = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.011, 8, 22, Math.PI), mat.polymer);
 triggerGuard.rotation.z = Math.PI; triggerGuard.position.set(0, -0.036, -0.085); pistol.add(triggerGuard);
 const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.056, 0.016), detailMetal);
 trigger.position.set(0, -0.026, -0.115); trigger.rotation.x = -0.18; pistol.add(trigger);
 
-// グリップ＆グリップ背面
 const grip = new THREE.Mesh(new THREE.BoxGeometry(0.136, 0.30, 0.165), mat.polymer);
 grip.position.set(0, -0.175, 0.095); grip.rotation.x = 0.14; pistol.add(grip);
 const backstrap = new THREE.Mesh(new THREE.BoxGeometry(0.142, 0.065, 0.032), mat.polymer);
@@ -583,17 +841,15 @@ for(const side of [-1, 1]){
  }
 }
 
-// 前後サイト
 const sightMat = new THREE.MeshStandardMaterial({color: 0x0c0f12, metalness: 0.45, roughness: 0.35});
 const rearLeft = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.024, 0.024), sightMat);
 rearLeft.position.set(-0.036, 0.148, 0.10); slideGroup.add(rearLeft);
 const rearRight = rearLeft.clone(); rearRight.position.x = 0.036; slideGroup.add(rearRight);
 const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.026, 0.024), sightMat);
 frontSight.position.set(0, 0.150, -0.33); slideGroup.add(frontSight);
-const frontDot = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0x7cf5b2}));
+const frontDot = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0x39ff88}));
 frontDot.position.set(0, 0.163, -0.33); slideGroup.add(frontDot);
 
-// マガジン＆リロード演出用パーツ
 const magazineMesh = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.18, 0.12), darkMetal);
 magazineMesh.position.set(0, -0.115, 0.072); pistol.add(magazineMesh);
 const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.020, 0.136), detailMetal);
@@ -708,10 +964,8 @@ function getFloorHeight(x, z, feet = player.floorY + player.jump){
  for(const c of colliders){
   if(c.type === 'wall') continue;
   if(c.bottom > feet + 0.55) continue;
-  const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
-  const inside = Math.hypot(x - nx, z - nz) <= radius + 0.06;
-  if(inside && c.top > h) h = c.top;
+  const {d} = distToCollider(x, z, c);
+  if(d <= radius + 0.06 && c.top > h) h = c.top;
  }
  return h;
 }
@@ -719,10 +973,8 @@ function getLandingSurface(x, z, prev, cur){
  let h = null;
  for(const c of colliders){
   if(c.type === 'wall') continue;
-  const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
-  const inside = Math.hypot(x - nx, z - nz) <= radius * 0.78;
-  if(inside && prev >= c.top - 0.08 && cur <= c.top && (h === null || c.top > h)) h = c.top;
+  const {d} = distToCollider(x, z, c);
+  if(d <= radius * 0.78 && prev >= c.top - 0.08 && cur <= c.top && (h === null || c.top > h)) h = c.top;
  }
  if(prev >= -0.02 && cur <= 0 && (h === null || h < 0)) h = 0;
  return h;
@@ -730,9 +982,8 @@ function getLandingSurface(x, z, prev, cur){
 function blocked(x, z, feet, height = getPlayerBodyHeight()){
  for(const c of colliders){
   if(c.type === 'step') continue;
-  const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
-  if(Math.hypot(x - nx, z - nz) >= radius) continue;
+  const {d} = distToCollider(x, z, c);
+  if(d >= radius) continue;
   if(c.type === 'wall') return true;
   if(feet >= c.top - 0.06 || feet + height <= c.bottom + 0.02) continue;
   return true;
@@ -743,10 +994,8 @@ function pushOutOfColliders(feet, height){
  for(const c of colliders){
   if(c.type === 'step') continue;
   if(c.type !== 'wall' && (feet >= c.top - 0.06 || feet + height <= c.bottom + 0.02)) continue;
-  const nx = THREE.MathUtils.clamp(player.x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(player.z, c.z - c.hz, c.z + c.hz);
+  const {d, nx, nz} = distToCollider(player.x, player.z, c);
   const vx = player.x - nx, vz = player.z - nz;
-  const d = Math.hypot(vx, vz);
   if(d < radius){
    const push = radius - Math.max(d, 0.0005) + 0.015;
    const ux = d > 0.0005 ? vx / d : 1;
@@ -831,24 +1080,18 @@ function updateVertical(dt){
  }
  for(const c of colliders){
   if(c.type !== 'deck') continue;
-  const nx = THREE.MathUtils.clamp(player.x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(player.z, c.z - c.hz, c.z + c.hz);
-  if(Math.hypot(player.x - nx, player.z - nz) < radius){
-   if(player.vy > 0 && prev + bodyH <= c.bottom + 0.05 && cur + bodyH >= c.bottom){
-    player.jump = c.bottom - player.floorY - bodyH;
-    player.vy = 0;
-    cur = player.floorY + player.jump;
-   }
+  const {d} = distToCollider(player.x, player.z, c);
+  if(d < radius && player.vy > 0 && prev + bodyH <= c.bottom + 0.05 && cur + bodyH >= c.bottom){
+   player.jump = c.bottom - player.floorY - bodyH;
+   player.vy = 0;
+   cur = player.floorY + player.jump;
   }
  }
  for(const c of colliders){
   if(c.type !== 'platform' && c.type !== 'deck') continue;
-  const nx = THREE.MathUtils.clamp(player.x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(player.z, c.z - c.hz, c.z + c.hz);
-  if(Math.hypot(player.x - nx, player.z - nz) <= radius + 0.04){
-   if(cur >= c.top - 0.38 && cur <= c.top + 0.12 && player.vy <= 1.5){
-    player.floorY = c.top; player.jump = 0; player.vy = 0; player.grounded = true; return;
-   }
+  const {d} = distToCollider(player.x, player.z, c);
+  if(d <= radius + 0.04 && cur >= c.top - 0.38 && cur <= c.top + 0.12 && player.vy <= 1.5){
+   player.floorY = c.top; player.jump = 0; player.vy = 0; player.grounded = true; return;
   }
  }
  pushOutOfColliders(cur, bodyH);
@@ -865,7 +1108,7 @@ function updateCamera(){
 }
 
 // =================================
-// SPECIAL FORCES BOT + RIFLE PROP (THREE.JS)
+// SPECIAL FORCES BOT + COLLIDER SYNC
 // =================================
 const BOT_SCALE = 1.0;
 const ENEMY_SPAWNS = [[34.0, 0.0], [31.0, -12.0], [31.0, 12.0], [20.0, -8.0]];
@@ -873,24 +1116,26 @@ const botWaypoints = [[32, 0], [20, -10], [20, 10], [8, -10], [8, 10], [-8, -10]
 const flankSides = [-1, 1, 0, -1];
 const invisibleHitMaterial = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, colorWrite: false, depthWrite: false, side: THREE.DoubleSide});
 
-function botBlocked(x, z){
+function botBlocked(x, z, feetY = 0){
  const r = 0.44;
  for(const c of colliders){
-  if(c.type === 'step' || c.type === 'deck' || c.top < 0.55) continue;
-  const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
-  const nz = THREE.MathUtils.clamp(z, c.z - c.hz, c.z + c.hz);
-  if(Math.hypot(x - nx, z - nz) < r) return true;
+  if(c.type === 'deck') continue;
+  if(c.type === 'step') continue;
+  if(c.type === 'platform' && feetY >= c.top - 0.12) continue;
+  if(c.type === 'platform' && c.top <= 0.55) continue;
+  const {d} = distToCollider(x, z, c);
+  if(d < r) return true;
  }
  return false;
 }
 function findSafeSpawnPoint(preferredX, preferredZ){
- if(!botBlocked(preferredX, preferredZ)) return {x: preferredX, z: preferredZ};
+ if(!botBlocked(preferredX, preferredZ, 0)) return {x: preferredX, z: preferredZ};
  for(let radiusStep = 0.5; radiusStep <= 7.0; radiusStep += 0.5){
   for(let i = 0; i < 16; i++){
    const a = (i / 16) * Math.PI * 2;
    const sx = THREE.MathUtils.clamp(preferredX + Math.cos(a) * radiusStep, 6.0, 37.5);
    const sz = THREE.MathUtils.clamp(preferredZ + Math.sin(a) * radiusStep, -21.5, 21.5);
-   if(!botBlocked(sx, sz)) return {x: sx, z: sz};
+   if(!botBlocked(sx, sz, 0)) return {x: sx, z: sz};
   }
  }
  return {x: 34, z: 0};
@@ -909,11 +1154,10 @@ function createBot(x, z, index){
   parent.add(m); m.userData.bot = null; hitMeshes.push(m); return m;
  }
 
- // Head group（正面は -Z）
  const headGroup = new THREE.Group();
  headGroup.position.set(0, 1.56, 0);
  group.add(headGroup);
- const head = part(new THREE.SphereGeometry(0.145, 14, 12), mat.skin, 0, 0, 0, headGroup);
+ part(new THREE.SphereGeometry(0.145, 14, 12), mat.skin, 0, 0, 0, headGroup);
  const helmet = part(new THREE.SphereGeometry(0.165, 14, 12), mat.armorMat, 0, 0.08, 0, headGroup);
  helmet.scale.set(1.02, 0.78, 1.06);
  part(new THREE.BoxGeometry(0.09, 0.065, 0.024), mat.armorGray, 0, 0.08, -0.165, headGroup);
@@ -922,7 +1166,6 @@ function createBot(x, z, index){
  part(new THREE.BoxGeometry(0.15, 0.12, 0.09), mat.black, 0, -0.075, -0.10, headGroup);
  part(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 12), mat.skin, 0, -0.20, 0, group);
 
- // Torso & Body Armor
  const torsoGroup = new THREE.Group();
  torsoGroup.position.set(0, 1.12, 0);
  group.add(torsoGroup);
@@ -934,13 +1177,10 @@ function createBot(x, z, index){
  for(const px of [-0.15, -0.05, 0.05, 0.15]){
   part(new THREE.BoxGeometry(0.068, 0.10, 0.065), mat.black, px, -0.13, -0.12, torsoGroup);
  }
- // Radio & antenna
  part(new THREE.BoxGeometry(0.07, 0.16, 0.06), mat.armorGray, -0.24, 0.15, 0.04, torsoGroup);
  part(new THREE.CylinderGeometry(0.007, 0.007, 0.12, 8), mat.black, -0.24, 0.28, 0.04, torsoGroup);
- // Belt
  part(new THREE.BoxGeometry(0.41, 0.07, 0.22), mat.black, 0, -0.28, 0, torsoGroup);
 
- // Arms & Rifle Prop
  const armL = new THREE.Group(); armL.position.set(-0.27, 1.34, 0); group.add(armL);
  const armR = new THREE.Group(); armR.position.set(0.27, 1.34, 0); group.add(armR);
 
@@ -956,7 +1196,6 @@ function createBot(x, z, index){
  buildArm(armL, -1);
  buildArm(armR, 1);
 
- // Rifle Prop attached to right arm / forward grip (-Z forward)
  const enemyGun = new THREE.Group();
  enemyGun.position.set(0.14, 1.14, -0.26);
  group.add(enemyGun);
@@ -965,7 +1204,6 @@ function createBot(x, z, index){
  part(new THREE.BoxGeometry(0.048, 0.13, 0.07), mat.armorGray, 0, -0.08, -0.02, enemyGun);
  part(new THREE.BoxGeometry(0.072, 0.045, 0.10), mat.black, 0, 0.055, -0.02, enemyGun);
 
- // Legs
  const legPivotL = new THREE.Group(), legPivotR = new THREE.Group();
  legPivotL.position.set(-0.11, 0.82, 0); legPivotR.position.set(0.11, 0.82, 0);
  group.add(legPivotL, legPivotR);
@@ -978,7 +1216,6 @@ function createBot(x, z, index){
  }
  const legL = addLeg(legPivotL), legR = addLeg(legPivotR);
 
- // Hit proxies for reliable shooting
  function hitProxy(geo, px, py, pz, sx = 1, sy = 1, sz = 1){
   const m = new THREE.Mesh(geo, invisibleHitMaterial);
   m.position.set(px, py, pz); m.scale.set(sx, sy, sz); group.add(m); hitMeshes.push(m); return m;
@@ -990,9 +1227,9 @@ function createBot(x, z, index){
  hitProxy(new THREE.SphereGeometry(1, 10, 8), -0.11, 0.42, 0, 0.15, 0.46, 0.18);
  hitProxy(new THREE.SphereGeometry(1, 10, 8), 0.11, 0.42, 0, 0.15, 0.46, 0.18);
 
- const hpBack = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.075), new THREE.MeshBasicMaterial({color: 0x251313, side: THREE.DoubleSide}));
+ const hpBack = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.075), new THREE.MeshBasicMaterial({color: 0x1a0b0e, side: THREE.DoubleSide}));
  hpBack.position.set(0, 1.98, 0); group.add(hpBack);
- const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0x55dd77, side: THREE.DoubleSide}));
+ const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0x39ff88, side: THREE.DoubleSide}));
  hpFill.position.set(0, 1.98, -0.006); group.add(hpFill);
 
  const bot = {
@@ -1009,11 +1246,12 @@ ENEMY_SPAWNS.forEach((sp, i) => createBot(sp[0], sp[1], i));
 
 function moveBot(g, dx, dz){
  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.06)), sx = dx / n, sz = dz / n;
+ const feetY = g.position.y;
  for(let i = 0; i < n; i++){
   const nx = g.position.x + sx, nz = g.position.z + sz;
-  if(!botBlocked(nx, nz)){ g.position.x = nx; g.position.z = nz; continue; }
-  if(!botBlocked(nx, g.position.z)) g.position.x = nx;
-  if(!botBlocked(g.position.x, nz)) g.position.z = nz;
+  if(!botBlocked(nx, nz, feetY)){ g.position.x = nx; g.position.z = nz; continue; }
+  if(!botBlocked(nx, g.position.z, feetY)) g.position.x = nx;
+  if(!botBlocked(g.position.x, nz, feetY)) g.position.z = nz;
  }
 }
 function lineOfSight(from, to){
@@ -1024,7 +1262,7 @@ function lineOfSight(from, to){
  return !hits.length || hits[0].distance > len - 0.35;
 }
 function botSeesPlayer(b){
- const from = new THREE.Vector3(b.group.position.x, 1.35, b.group.position.z);
+ const from = new THREE.Vector3(b.group.position.x, b.group.position.y + 1.35, b.group.position.z);
  const to = new THREE.Vector3(player.x, getPlayerTargetY(), player.z);
  return Math.hypot(player.x - b.group.position.x, player.z - b.group.position.z) < 28 && lineOfSight(from, to);
 }
@@ -1033,15 +1271,15 @@ function chooseCover(b){
  let best = null, bestScore = Infinity;
  for(const c of colliders){
   if(c.type === 'step' || c.type === 'deck' || c.top < 0.85) continue;
-  const ox = c.hx + 0.75, oz = c.hz + 0.75;
+  const ox = c.hx + 0.78, oz = c.hz + 0.78;
   const candidates = [
    [c.x - ox, c.z], [c.x + ox, c.z], [c.x, c.z - oz], [c.x, c.z + oz],
    [c.x - ox, c.z - oz], [c.x + ox, c.z - oz], [c.x - ox, c.z + oz], [c.x + ox, c.z + oz]
   ];
   for(const p of candidates){
    const [x, z] = p, fromEnemy = Math.hypot(x - ex, z - ez), fromPlayer = Math.hypot(x - player.x, z - player.z);
-   if(fromEnemy > 11 || fromEnemy < 0.5 || fromPlayer < 2.5 || fromPlayer > 18 || botBlocked(x, z)) continue;
-   const hidden = !lineOfSight(new THREE.Vector3(x, 1.3, z), new THREE.Vector3(player.x, getPlayerTargetY(), player.z));
+   if(fromEnemy > 11 || fromEnemy < 0.5 || fromPlayer < 2.5 || fromPlayer > 18 || botBlocked(x, z, b.group.position.y)) continue;
+   const hidden = !lineOfSight(new THREE.Vector3(x, b.group.position.y + 1.3, z), new THREE.Vector3(player.x, getPlayerTargetY(), player.z));
    if(!hidden) continue;
    const score = fromEnemy + Math.abs(fromPlayer - 7) * 0.35;
    if(score < bestScore){ bestScore = score; best = {x, z}; }
@@ -1072,13 +1310,23 @@ function respawnBot(bot){
  bot.hpFill.scale.x = 1; bot.hpFill.position.x = 0; bot.attack = 1 + Math.random();
  bot.waypoint = (bot.waypoint + 2) % botWaypoints.length; resetBotAI(bot);
 }
+
+function showResultScreen(){
+ dead = true; fireHeld = false; aiming = false; firePointer = null;
+ const rating = kills >= 6 ? 'RANK S // APEX INTRUDER' : kills >= 3 ? 'RANK A // TACTICAL OPERATOR' : 'RANK B // FIELD AGENT';
+ document.getElementById('rankBanner').textContent = 'COMBAT RATING // ' + rating;
+ document.getElementById('resKills').textContent = String(kills);
+ document.getElementById('resHP').textContent = String(playerHP);
+ document.getElementById('finalStats').textContent = `HOSTILES ELIMINATED: ${kills}  |  REMAINING INTEGRITY: ${playerHP}%`;
+ window.__setRazeScreen('result');
+}
+window.__showRazeResult = showResultScreen;
+
 function hurtPlayer(amount){
  if(dead || !isGameStarted() || settingsOpen) return;
  playerHP = Math.max(0, playerHP - amount); updateHUD();
  if(playerHP <= 0){
-  dead = true; fireHeld = false; aiming = false; firePointer = null;
-  document.getElementById('gameOver').style.display = 'flex';
-  document.getElementById('finalStats').textContent = `KILLS: ${kills}`;
+  showResultScreen();
  }
 }
 function faceBotPlayer(g, dx, dz){ g.rotation.y = Math.atan2(-dx, -dz); }
@@ -1107,7 +1355,7 @@ function updateBots(dt){
   }else if(b.lastSeen) b.searchTimer = Math.max(0, b.searchTimer - dt);
   let moving = false;
   if(b.state === 'cover'){
-   if(!b.coverTarget || botBlocked(b.coverTarget.x, b.coverTarget.z)){
+   if(!b.coverTarget || botBlocked(b.coverTarget.x, b.coverTarget.z, g.position.y)){
     b.coverTarget = chooseCover(b); if(!b.coverTarget) b.state = 'retreat';
    }
    if(b.state === 'cover' && b.coverTarget){
@@ -1219,17 +1467,17 @@ function updateBots(dt){
 const sensitivityInput = document.getElementById('sensitivity');
 const sensitivityValue = document.getElementById('sensitivityValue');
 let sensitivity = 50;
-try{ const v = Number(localStorage.getItem('raze-test26-sensitivity')); if(v >= 10 && v <= 100) sensitivity = v; }catch(e){}
+try{ const v = Number(localStorage.getItem('raze-v4-sensitivity')); if(v >= 10 && v <= 100) sensitivity = v; }catch(e){}
 sensitivityInput.value = sensitivity; sensitivityValue.textContent = sensitivity;
 sensitivityInput.addEventListener('input', () => {
  sensitivity = Number(sensitivityInput.value); sensitivityValue.textContent = sensitivity;
- try{ localStorage.setItem('raze-test26-sensitivity', sensitivity); }catch(e){}
+ try{ localStorage.setItem('raze-v4-sensitivity', sensitivity); }catch(e){}
 });
 const lookSens = () => sensitivity / 50;
 
 const fire = document.getElementById('fire');
 fire.addEventListener('pointerdown', e => {
- e.preventDefault(); if(dead || reloading || layoutEditing || settingsOpen) return;
+ e.preventDefault(); if(dead || reloading || layoutEditing || settingsOpen || !isGameStarted()) return;
  if(ammo <= 0){ if(reserveAmmo > 0) startReload(); return; }
  fire.setPointerCapture(e.pointerId); firePointer = e.pointerId;
  fireLastX = e.clientX; fireLastY = e.clientY; fireHeld = true; aiming = true;
@@ -1247,7 +1495,7 @@ fire.addEventListener('lostpointercapture', () => { firePointer = null; fireHeld
 
 function hold(el, down, up = () => {}){
  el.addEventListener('pointerdown', e => {
-  e.preventDefault(); if(dead || layoutEditing || settingsOpen) return;
+  e.preventDefault(); if(dead || layoutEditing || settingsOpen || !isGameStarted()) return;
   el.setPointerCapture(e.pointerId); down(e);
  });
  el.addEventListener('pointerup', e => { e.preventDefault(); up(e); });
@@ -1274,7 +1522,7 @@ hold(document.getElementById('jump'), () => {
 let crouchPressStart = 0, crouchHolding = false, proneTriggeredByHold = false;
 const crouch = document.getElementById('crouch');
 crouch.addEventListener('pointerdown', e => {
- e.preventDefault(); if(dead || layoutEditing || settingsOpen) return;
+ e.preventDefault(); if(dead || layoutEditing || settingsOpen || !isGameStarted()) return;
  crouch.setPointerCapture(e.pointerId);
  crouchPressStart = performance.now();
  crouchHolding = true;
@@ -1312,7 +1560,7 @@ function setJoy(e){
  joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
 }
 joyArea.addEventListener('pointerdown', e => {
- if(layoutEditing || dead || settingsOpen) return;
+ if(layoutEditing || dead || settingsOpen || !isGameStarted()) return;
  e.preventDefault(); e.stopPropagation();
  joy.pointer = e.pointerId; joyArea.setPointerCapture(e.pointerId); setJoy(e);
 });
@@ -1331,7 +1579,7 @@ joyArea.addEventListener('lostpointercapture', () => {
 
 const look = document.getElementById('look');
 look.addEventListener('pointerdown', e => {
- if(dead || layoutEditing || settingsOpen) return;
+ if(dead || layoutEditing || settingsOpen || !isGameStarted()) return;
  if(e.clientX < innerWidth * 0.43) return;
  e.preventDefault(); lookPointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
  look.setPointerCapture(e.pointerId);
@@ -1348,7 +1596,7 @@ look.addEventListener('lostpointercapture', endLook);
 
 let lastTapTime = 0;
 document.addEventListener('touchend', e => {
- if(e.target.closest('#start,#gameOver,#settingsPanel,button') || e.target.tagName === 'INPUT') return;
+ if(e.target.closest('.cyberScreen,#settingsPanel,button') || e.target.tagName === 'INPUT') return;
  const now = Date.now();
  if(now - lastTapTime < 320) e.preventDefault();
  lastTapTime = now;
@@ -1375,11 +1623,11 @@ function saveLayout(){
   const r = el.getBoundingClientRect();
   out[el.id] = {left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height)};
  }
- try{ localStorage.setItem('raze-test26-layout', JSON.stringify(out)); }catch(e){}
+ try{ localStorage.setItem('raze-v4-layout', JSON.stringify(out)); }catch(e){}
 }
 function restoreLayout(){
  try{
-  const raw = localStorage.getItem('raze-test26-layout');
+  const raw = localStorage.getItem('raze-v4-layout');
   if(raw){
    const saved = JSON.parse(raw);
    for(const el of movableElements){
@@ -1435,7 +1683,7 @@ document.getElementById('saveLayout').onclick = () => {
  setTimeout(() => { document.getElementById('saveLayout').textContent = '配置を保存'; }, 1200);
 };
 document.getElementById('resetLayout').onclick = () => {
- try{ localStorage.removeItem('raze-test26-layout'); }catch(e){}
+ try{ localStorage.removeItem('raze-v4-layout'); }catch(e){}
  for(const el of movableElements){
   el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
   el.style.width = ''; el.style.height = '';
@@ -1449,6 +1697,9 @@ document.getElementById('settingsBtn').addEventListener('click', () => {
  }
  resetActiveInputs(); panel.style.display = 'block'; settingsOpen = true;
 });
+document.getElementById('homeConfigBtn').addEventListener('click', () => {
+ resetActiveInputs(); panel.style.display = 'block'; settingsOpen = true;
+});
 document.getElementById('closeSettings').addEventListener('click', () => {
  if(layoutEditing) setLayoutEditing(false); panel.style.display = 'none'; settingsOpen = false;
 });
@@ -1456,9 +1707,9 @@ function setMode(m){
  fireMode = m;
  document.getElementById('modeA').classList.toggle('selected', m === 'A');
  document.getElementById('modeB').classList.toggle('selected', m === 'B');
- try{ localStorage.setItem('raze-test26-fire-mode', m); }catch(e){}
+ try{ localStorage.setItem('raze-v4-fire-mode', m); }catch(e){}
 }
-try{ const m = localStorage.getItem('raze-test26-fire-mode'); if(m === 'A' || m === 'B') fireMode = m; }catch(e){}
+try{ const m = localStorage.getItem('raze-v4-fire-mode'); if(m === 'A' || m === 'B') fireMode = m; }catch(e){}
 document.getElementById('modeA').onclick = () => setMode('A');
 document.getElementById('modeB').onclick = () => setMode('B');
 setMode(fireMode);
@@ -1483,12 +1734,12 @@ function drawMinimap(){
  const scale = 2.1, c = Math.cos(player.yaw), s = Math.sin(player.yaw);
  ctx.clearRect(0, 0, W, H); ctx.save();
  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
- ctx.fillStyle = '#0a1219'; ctx.fillRect(0, 0, W, H);
- ctx.strokeStyle = 'rgba(155,180,190,0.12)'; ctx.lineWidth = 1;
+ ctx.fillStyle = '#050c09'; ctx.fillRect(0, 0, W, H);
+ ctx.strokeStyle = 'rgba(57,255,136,0.12)'; ctx.lineWidth = 1;
  const grid = 4 * scale;
  for(let x = cx % grid; x < W; x += grid){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
  for(let y = cy % grid; y < H; y += grid){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
- ctx.strokeStyle = '#7a8b94'; ctx.lineWidth = 3;
+ ctx.strokeStyle = '#39ff88'; ctx.lineWidth = 2.5;
  const boundary = [[-42, -24], [42, -24], [42, 24], [-42, 24]];
  ctx.beginPath();
  boundary.forEach((p, i) => {
@@ -1498,18 +1749,18 @@ function drawMinimap(){
  ctx.closePath(); ctx.stroke();
  for(const o of colliders){
   if(!Number.isFinite(o.x) || !Number.isFinite(o.z)) continue;
-  ctx.fillStyle = o.type === 'wall' ? '#98a3a8' : o.type === 'step' ? '#d9a35f' : (o.type === 'platform' || o.type === 'deck') ? '#64a87c' : '#688da3';
-  ctx.strokeStyle = 'rgba(15,20,23,0.85)'; ctx.lineWidth = 1.2;
+  ctx.fillStyle = o.type === 'wall' ? '#587867' : o.type === 'step' ? '#9cb868' : (o.type === 'platform' || o.type === 'deck') ? '#26a662' : '#3a7a60';
+  ctx.strokeStyle = 'rgba(6,14,10,0.85)'; ctx.lineWidth = 1.2;
   drawMapRect(o, c, s, cx, cy, scale); ctx.stroke();
  }
  for(const b of bots){
   if(!b.alive) continue;
   const p = mapPoint(b.group.position.x, b.group.position.z, c, s, cx, cy, scale);
   if(p.x < -8 || p.x > W + 8 || p.y < -8 || p.y > H + 8) continue;
-  ctx.fillStyle = '#ff5148'; ctx.strokeStyle = '#ffd1c9'; ctx.lineWidth = 1.5;
+  ctx.fillStyle = '#ff4655'; ctx.strokeStyle = '#ffd1d5'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
  }
- ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#53e5a0'; ctx.strokeStyle = '#e1fff1'; ctx.lineWidth = 2;
+ ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#39ff88'; ctx.strokeStyle = '#eafff2'; ctx.lineWidth = 2;
  ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 10); ctx.lineTo(0, 6); ctx.lineTo(-9, 10);
  ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
  ctx.restore();
@@ -1679,7 +1930,7 @@ function animate(){
 }
 animate();
 
-function resetGame(){
+function resetGameState(){
  player.x = PLAYER_SPAWN.x; player.z = PLAYER_SPAWN.z; player.yaw = PLAYER_SPAWN.yaw; player.pitch = 0;
  player.jump = 0; player.vy = 0; player.floorY = 0; player.grounded = true; player.posture = 0;
  slideJumpBoostTimer = 0;
@@ -1697,13 +1948,22 @@ function resetGame(){
   b.legL.lower.rotation.set(0, 0, 0); b.legR.lower.rotation.set(0, 0, 0);
   b.torso.position.y = 1.12; b.torso.rotation.set(0, 0, 0);
  });
- document.getElementById('gameOver').style.display = 'none';
  updateHUD(); drawMinimap();
 }
-document.getElementById('startBtn').addEventListener('click', () => {
- window.__enterRazeGame();
+
+document.getElementById('deployBtn').addEventListener('click', () => {
+ resetGameState();
+ window.__setRazeScreen('play');
 });
-document.getElementById('restartBtn').addEventListener('click', resetGame);
+document.getElementById('restartBtn').addEventListener('click', () => {
+ resetGameState();
+ window.__setRazeScreen('play');
+});
+document.getElementById('resultHomeBtn').addEventListener('click', () => {
+ resetGameState();
+ window.__setRazeScreen('home');
+});
+
 function resize(){
  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
