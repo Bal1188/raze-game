@@ -422,50 +422,116 @@ for(let z=-12;z<=12;z+=6){
  lamp.position.set(0,3.07,z);scene.add(lamp);
  const l=new THREE.PointLight(0xffebd0,1.05,11);l.position.set(0,2.92,z);scene.add(l);
 }
+
+/* 複合ジオメトリの障害物群 */
+const cornerCastingGeo=new THREE.BoxGeometry(.18,.20,.18);
 function container(x,z,sx,sz,material){
- box(x,1.25,z,sx,2.5,sz,material,true,true,'wall');
- for(let i=0;i<=Math.floor(sx/.35);i++){
-  box(x-sx/2+i*.35,1.25,z-sz/2-.035,.055,2.38,.07,mat.metal,false,true);
-  box(x-sx/2+i*.35,1.25,z+sz/2+.035,.055,2.38,.07,mat.metal,false,true);
+ const hitBox=box(x,1.25,z,sx,2.5,sz,material,true,true,'wall');
+ hitBox.material=new THREE.MeshStandardMaterial({transparent:true,opacity:0,depthWrite:false});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(sx-.08,2.24,sz-.08),material);
+ body.position.set(x,1.27,z);body.castShadow=true;body.receiveShadow=true;scene.add(body);
+
+ for(let i=0;i<=Math.floor(sx/.34);i++){
+  const rx=x-sx/2+.12+i*((sx-.24)/Math.max(1,Math.floor(sx/.34)));
+  box(rx,1.27,z-sz/2-.01,.05,2.20,.06,mat.metal,false,false);
+  box(rx,1.27,z+sz/2+.01,.05,2.20,.06,mat.metal,false,false);
  }
  for(const cx of [-sx/2,sx/2]){
   for(const cz of [-sz/2,sz/2]){
-   box(x+cx,1.25,z+cz,.12,2.54,.12,mat.dark,false,true);
+   box(x+cx,1.27,z+cz,.14,2.30,.14,mat.dark,false,false);
+   const botCast=new THREE.Mesh(cornerCastingGeo,mat.metal);
+   botCast.position.set(x+cx,.10,z+cz);botCast.castShadow=true;scene.add(botCast);
+   const topCast=new THREE.Mesh(cornerCastingGeo,mat.metal);
+   topCast.position.set(x+cx,2.44,z+cz);topCast.castShadow=true;scene.add(topCast);
   }
  }
- box(x,2.53,z,sx+.08,.10,sz+.08,mat.dark,false,true);
- box(x,.07,z,sx+.08,.14,sz+.08,mat.dark,false,true);
+ for(const lockX of [-sx*.22,sx*.22]){
+  box(x+lockX,1.27,z+sz/2+.045,.04,2.16,.04,mat.metal,false,false);
+  box(x+lockX,1.27,z-sz/2-.045,.04,2.16,.04,mat.metal,false,false);
+ }
+ box(x,2.52,z,sx+.06,.08,sz+.06,mat.dark,false,false);
+ box(x,.06,z,sx+.06,.12,sz+.06,mat.dark,false,false);
 }
 container(-9,-5,7,2.4,mat.blue);container(9,5,7,2.4,mat.red);container(1,-10,5,2.2,mat.blue);
+
 function barricade(x,z,w,h){
- box(x,h/2,z,w,h,.24,mat.wood,true,true,'wall');
- box(x,h+.03,z,w+.06,.06,.28,mat.dark,false,true);
- box(x-w*.42,h/2,z,.13,h+.04,.30,mat.dark,false,true);
- box(x+w*.42,h/2,z,.13,h+.04,.30,mat.dark,false,true);
- box(x,h/2,z,.11,h+.02,.28,mat.dark,false,true);
+ const hitBox=box(x,h/2,z,w,h,.26,mat.wood,true,true,'wall');
+ hitBox.material=new THREE.MeshStandardMaterial({transparent:true,opacity:0,depthWrite:false});
+ const planks=5;
+ const gap=.035;
+ const plankH=(h-gap*(planks-1))/planks;
+ for(let i=0;i<planks;i++){
+  const py=plankH/2+i*(plankH+gap);
+  const plank=new THREE.Mesh(new THREE.BoxGeometry(w-.16,plankH,.11),mat.wood);
+  plank.position.set(x,py,z);plank.castShadow=true;plank.receiveShadow=true;scene.add(plank);
+ }
+ for(const px of [-w*.44,0,w*.44]){
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.13,h+.05,.22),mat.dark);
+  post.position.set(x+px,(h+.05)/2,z);post.castShadow=true;post.receiveShadow=true;scene.add(post);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(.18,.06,.34),mat.metal);
+  foot.position.set(x+px,.03,z);foot.castShadow=true;scene.add(foot);
+ }
+ const brace1=new THREE.Mesh(new THREE.BoxGeometry(.09,h*1.12,.08),mat.dark);
+ brace1.position.set(x-w*.22,h/2,z-.08);brace1.rotation.z=.46;brace1.castShadow=true;scene.add(brace1);
+ const brace2=new THREE.Mesh(new THREE.BoxGeometry(.09,h*1.12,.08),mat.dark);
+ brace2.position.set(x+w*.22,h/2,z+.08);brace2.rotation.z=-.46;brace2.castShadow=true;scene.add(brace2);
 }
 barricade(-3,-3,3.2,1.2);barricade(5,-1,3.5,1.35);barricade(-7,7,3.4,1.15);barricade(3,9,3,1.25);
+
+const bagGeo=new THREE.SphereGeometry(.34,14,10);
+bagGeo.scale(1.55,.46,.82);
 function sandbags(x,z,n){
+ const hitBox=box(x,.22,z,n*.92,.44,.58,mat.sand,true,true,'platform');
+ hitBox.material=new THREE.MeshStandardMaterial({transparent:true,opacity:0,depthWrite:false});
  for(let i=0;i<n;i++){
   const bx=x+(i-(n-1)/2)*.9;
-  const m1=box(bx,.14,z,1.12,.26,.54,mat.sand,true,true,'platform');
-  m1.rotation.y=(i%2===0?.03:-.03);
-  const m2=box(bx,.34,z,1.02,.20,.46,mat.sand,false,true);
-  m2.rotation.y=(i%2===0?-.025:.025);
+  const b1=new THREE.Mesh(bagGeo,mat.sand);
+  b1.position.set(bx,.14,z);
+  b1.rotation.y=(i%2===0?.08:-.08);
+  b1.castShadow=true;b1.receiveShadow=true;scene.add(b1);
+ }
+ for(let i=0;i<Math.max(1,n-1);i++){
+  const bx=x+(i-(n-2)/2)*.9;
+  const b2=new THREE.Mesh(bagGeo,mat.sand);
+  b2.position.set(bx,.33,z);
+  b2.rotation.y=(i%2===0?-.07:.07);
+  b2.castShadow=true;b2.receiveShadow=true;scene.add(b2);
  }
 }
 sandbags(0,3,4);sandbags(11,-6,3);sandbags(-12,1,3);
+
+/* LatheGeometry によるドラム缶形状 */
+const drumPoints=[
+ new THREE.Vector2(0,0),
+ new THREE.Vector2(.39,0),
+ new THREE.Vector2(.405,.04),
+ new THREE.Vector2(.38,.08),
+ new THREE.Vector2(.395,.525),
+ new THREE.Vector2(.38,.97),
+ new THREE.Vector2(.405,1.01),
+ new THREE.Vector2(.39,1.05),
+ new THREE.Vector2(0,1.05)
+];
+const drumLatheGeo=new THREE.LatheGeometry(drumPoints,24);
 function barrel(x,z){
- const m=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.05,22),mat.metal);
- m.position.set(x,.525,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
- const band=new THREE.Mesh(new THREE.CylinderGeometry(.386,.386,.16,22),mat.red);
- band.position.set(x,.525,z);scene.add(band);
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const body=new THREE.Mesh(drumLatheGeo,mat.metal);
+ body.castShadow=true;body.receiveShadow=true;g.add(body);
+ const band=new THREE.Mesh(new THREE.CylinderGeometry(.396,.396,.18,24,1,true),mat.red);
+ band.position.y=.525;g.add(band);
  for(const ry of [.26,.78]){
-  const rib=new THREE.Mesh(new THREE.CylinderGeometry(.402,.402,.06,22),mat.dark);
-  rib.position.set(x,ry,z);rib.castShadow=true;scene.add(rib);
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(.392,.022,10,24),mat.dark);
+  rib.rotation.x=Math.PI/2;rib.position.y=ry;rib.castShadow=true;g.add(rib);
  }
+ const bungLarge=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.03,14),mat.dark);
+ bungLarge.position.set(-.14,1.055,.06);g.add(bungLarge);
+ const bungSmall=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.03,12),mat.dark);
+ bungSmall.position.set(.12,1.055,-.08);g.add(bungSmall);
+
+ const hitM=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.05,12),new THREE.MeshBasicMaterial({visible:false}));
+ hitM.position.set(x,.525,z);scene.add(hitM);
  colliders.push({x,z,hx:.4,hz:.4,bottom:0,top:1.05,type:'platform',cylinder:true,radius:.4});
- worldTargets.push(m);
+ worldTargets.push(hitM);
 }
 barrel(-14,-8);barrel(13,9);barrel(7,2);
 box(-14,.22,5,3,.44,3,mat.dark,true,true,'step');
@@ -513,30 +579,72 @@ const weapon=new THREE.Group();camera.add(weapon);
 const pistol=new THREE.Group();weapon.add(pistol);
 const slideGroup=new THREE.Group();pistol.add(slideGroup);
 
-const slideMesh=new THREE.Mesh(new THREE.BoxGeometry(.168,.102,.46),mat.slide);
-slideMesh.position.set(0,.076,-.075);slideGroup.add(slideMesh);
-const slideBevelL=new THREE.Mesh(new THREE.BoxGeometry(.016,.024,.45),mat.slide);
-slideBevelL.position.set(-.076,.126,-.075);slideBevelL.rotation.z=.48;slideGroup.add(slideBevelL);
-const slideBevelR=slideBevelL.clone();slideBevelR.position.x=.076;slideBevelR.rotation.z=-.48;slideGroup.add(slideBevelR);
-const slideTop=new THREE.Mesh(new THREE.BoxGeometry(.132,.012,.39),mat.black);
-slideTop.position.set(0,.132,-.075);slideGroup.add(slideTop);
-const frame=new THREE.Mesh(new THREE.BoxGeometry(.158,.092,.40),mat.black);
-frame.position.set(0,.008,-.035);pistol.add(frame);
-
 const detailMetal=new THREE.MeshStandardMaterial({color:0x9aa4aa,metalness:.92,roughness:.2});
 const darkMetal=new THREE.MeshStandardMaterial({color:0x23282b,metalness:.82,roughness:.28});
 const grooveMat=new THREE.MeshStandardMaterial({color:0x2d3337,metalness:.72,roughness:.48});
 const rubberMat=new THREE.MeshStandardMaterial({color:0x121518,roughness:.9,metalness:.12});
 const gripPanelMat=new THREE.MeshStandardMaterial({color:0x24282b,roughness:.85,metalness:.15});
-const barrelMesh=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.16,20),mat.dark);
-barrelMesh.rotation.x=Math.PI/2;barrelMesh.position.set(0,.066,-.34);slideGroup.add(barrelMesh);
-const muzzleRing=new THREE.Mesh(new THREE.CylinderGeometry(.046,.046,.018,24),detailMetal);
-muzzleRing.rotation.x=Math.PI/2;muzzleRing.position.set(0,.066,-.418);slideGroup.add(muzzleRing);
-const muzzleHole=new THREE.Mesh(new THREE.CircleGeometry(.024,20),mat.black);
-muzzleHole.position.set(0,.066,-.429);slideGroup.add(muzzleHole);
+
+/* 複合ジオメトリによるピストルのスライド・フレーム・バレル */
+const slideMesh=new THREE.Mesh(new THREE.BoxGeometry(.168,.102,.46),mat.slide);
+slideMesh.position.set(0,.076,-.075);slideGroup.add(slideMesh);
+const slideBevelL=new THREE.Mesh(new THREE.BoxGeometry(.018,.026,.455),mat.slide);
+slideBevelL.position.set(-.076,.125,-.075);slideBevelL.rotation.z=.52;slideGroup.add(slideBevelL);
+const slideBevelR=slideBevelL.clone();slideBevelR.position.x=.076;slideBevelR.rotation.z=-.52;slideGroup.add(slideBevelR);
+const slideTop=new THREE.Mesh(new THREE.BoxGeometry(.128,.012,.40),mat.black);
+slideTop.position.set(0,.132,-.075);slideGroup.add(slideTop);
+
+/* ExtrudeGeometry でフレーム＋トリガーガード＋グリップ輪郭を成形 */
+const frameShape=new THREE.Shape();
+frameShape.moveTo(-.26,.042);
+frameShape.lineTo(.08,.042);
+frameShape.lineTo(.08,-.005);
+frameShape.lineTo(-.04,-.005);
+frameShape.quadraticCurveTo(-.08,-.005,-.08,-.055);
+frameShape.quadraticCurveTo(-.08,-.085,-.14,-.085);
+frameShape.quadraticCurveTo(-.19,-.085,-.19,-.035);
+frameShape.lineTo(-.19,-.005);
+frameShape.lineTo(-.24,-.005);
+frameShape.lineTo(-.29,-.29);
+frameShape.lineTo(-.17,-.31);
+frameShape.lineTo(-.13,-.045);
+frameShape.lineTo(-.26,.005);
+frameShape.closePath();
+
+const frameGeo=new THREE.ExtrudeGeometry(frameShape,{
+ depth:.136,
+ bevelEnabled:true,
+ bevelThickness:.008,
+ bevelSize:.006,
+ bevelSegments:3
+});
+frameGeo.rotateY(Math.PI/2);
+frameGeo.translate(-.068,0,0);
+const frame=new THREE.Mesh(frameGeo,mat.black);
+pistol.add(frame);
+
+/* LatheGeometry で段付きバレルとマズルリングを成形 */
+const barrelLathePts=[
+ new THREE.Vector2(0,0),
+ new THREE.Vector2(.022,0),
+ new THREE.Vector2(.038,.01),
+ new THREE.Vector2(.038,.15),
+ new THREE.Vector2(.045,.156),
+ new THREE.Vector2(.045,.175),
+ new THREE.Vector2(.024,.175),
+ new THREE.Vector2(.024,.155),
+ new THREE.Vector2(0,.155)
+];
+const barrelLatheGeo=new THREE.LatheGeometry(barrelLathePts,22);
+barrelLatheGeo.rotateX(-Math.PI/2);
+const barrelMesh=new THREE.Mesh(barrelLatheGeo,mat.dark);
+barrelMesh.position.set(0,.066,-.425);slideGroup.add(barrelMesh);
+
+const muzzleHole=new THREE.Mesh(new THREE.CircleGeometry(.022,20),mat.black);
+muzzleHole.position.set(0,.066,-.426);slideGroup.add(muzzleHole);
 const boreInner=new THREE.Mesh(new THREE.CircleGeometry(.012,16),darkMetal);
-boreInner.position.set(0,.066,-.431);slideGroup.add(boreInner);
-const guideRod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.03,14),detailMetal);
+boreInner.position.set(0,.066,-.427);slideGroup.add(boreInner);
+const guideRod=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.04,14),detailMetal);
 guideRod.rotation.x=Math.PI/2;guideRod.position.set(0,.018,-.315);pistol.add(guideRod);
 const rail=new THREE.Mesh(new THREE.BoxGeometry(.092,.011,.30),darkMetal);
 rail.position.set(0,.141,-.12);slideGroup.add(rail);
@@ -558,22 +666,20 @@ const slideStop=new THREE.Mesh(new THREE.BoxGeometry(.012,.018,.075),detailMetal
 slideStop.position.set(-.085,.028,-.02);pistol.add(slideStop);
 const magRelease=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.014,12),detailMetal);
 magRelease.rotation.z=Math.PI/2;magRelease.position.set(-.083,-.035,.04);pistol.add(magRelease);
-const triggerGuard=new THREE.Mesh(new THREE.TorusGeometry(.068,.0085,8,20,Math.PI),detailMetal);
-triggerGuard.rotation.z=Math.PI;triggerGuard.position.set(0,-.042,-.075);pistol.add(triggerGuard);
 const trigger=new THREE.Mesh(new THREE.BoxGeometry(.016,.058,.016),detailMetal);
 trigger.position.set(0,-.032,-.105);trigger.rotation.x=-.18;pistol.add(trigger);
-const grip=new THREE.Mesh(new THREE.BoxGeometry(.138,.28,.175),rubberMat);
+const grip=new THREE.Mesh(new THREE.BoxGeometry(.138,.27,.165),rubberMat);
 grip.position.set(0,-.165,.102);grip.rotation.x=.14;pistol.add(grip);
 for(const side of [-1,1]){
- const panel=new THREE.Mesh(new THREE.BoxGeometry(.008,.225,.135),gripPanelMat);
+ const panel=new THREE.Mesh(new THREE.BoxGeometry(.008,.22,.13),gripPanelMat);
  panel.position.set(side*.072,-.165,.102);panel.rotation.x=.14;pistol.add(panel);
  for(let i=0;i<8;i++){
-  const rib=new THREE.Mesh(new THREE.BoxGeometry(.005,.008,.125),detailMetal);
-  rib.position.set(side*.077,-.245+i*.024,.102);rib.rotation.x=.14;pistol.add(rib);
+  const rib=new THREE.Mesh(new THREE.BoxGeometry(.005,.008,.12),detailMetal);
+  rib.position.set(side*.077,-.242+i*.023,.102);rib.rotation.x=.14;pistol.add(rib);
  }
 }
 const backstrap=new THREE.Mesh(new THREE.BoxGeometry(.118,.068,.024),darkMetal);
-backstrap.position.set(0,-.30,.185);pistol.add(backstrap);
+backstrap.position.set(0,-.295,.182);pistol.add(backstrap);
 const underRail=new THREE.Mesh(new THREE.BoxGeometry(.092,.022,.18),darkMetal);
 underRail.position.set(0,-.058,-.17);pistol.add(underRail);
 for(let i=0;i<4;i++){
