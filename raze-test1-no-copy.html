@@ -1,1 +1,96 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RAZE 3D TEST29 - NO COPY</title>
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #111;
+  touch-action: none;
+}
+iframe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<iframe id="gameFrame"
+  src="https://bal1188.github.io/raze-game/raze-test1.html">
+</iframe>
+
+<script>
+const frame = document.getElementById('gameFrame');
+
+frame.addEventListener('load', () => {
+  try {
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+
+    const style = doc.createElement('style');
+    style.textContent = `
+      * {
+        -webkit-user-select: none !important;
+        user-select: none !important;
+        -webkit-touch-callout: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+      }
+      .btn {
+        -webkit-user-select: none !important;
+        user-select: none !important;
+        -webkit-touch-callout: none !important;
+        touch-action: none !important;
+      }
+    `;
+    doc.head.appendChild(style);
+
+    const fire = doc.getElementById('fire');
+
+    if (fire) {
+      ['contextmenu', 'selectstart', 'dragstart'].forEach(type => {
+        fire.addEventListener(type, e => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+    }
+
+    doc.addEventListener('contextmenu', e => {
+      e.preventDefault();
+    });
+
+    doc.addEventListener('selectstart', e => {
+      e.preventDefault();
+    });
+
+    doc.addEventListener('dragstart', e => {
+      e.preventDefault();
+    });
+
+  } catch (error) {
+    console.error('長押し対策を適用できませんでした:', error);
+  }
+});
+</script>
+
+</body>
+</html>
+
