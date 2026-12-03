@@ -239,7 +239,7 @@ function createDetailedMaps(type,repeatX=1,repeatY=1){
       ctx.fillStyle='rgba(30,29,26,0.65)';
       ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);ctx.fill();
       bctx.fillStyle='#222222';
-      bctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);bctx.fill();
+      ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill();
      }
     }
    }
@@ -603,170 +603,305 @@ const casingGeo=new THREE.CylinderGeometry(.009,.009,.045,8);
 casingGeo.rotateZ(Math.PI/2);
 const casingMat=new THREE.MeshStandardMaterial({color:0xc89e4c,metalness:.82,roughness:.24});
 
-/* グロック（G17系）完コピ志向の造形＆リアルな手・腕モデル */
+/* ============================================================================
+   GLOCK 17 GEN4 完コピ志向モデル＋関節付きリアルハンドモデル
+   ============================================================================ */
 const weapon=new THREE.Group();camera.add(weapon);
 const pistol=new THREE.Group();weapon.add(pistol);
 const slideGroup=new THREE.Group();pistol.add(slideGroup);
 
-const glockSlideMat=new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.014,roughnessMap:metalMaps.roughnessMap,color:0x23272b,roughness:.33,metalness:.84});
-const glockBarrelMat=new THREE.MeshStandardMaterial({map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.012,color:0x4a5056,roughness:.26,metalness:.88});
-const glockPolymerMat=new THREE.MeshStandardMaterial({map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.022,roughnessMap:glockGripMaps.roughnessMap,color:0x1b1e22,roughness:.76,metalness:.14});
-const glockFrameCoreMat=new THREE.MeshStandardMaterial({map:metalMaps.map,color:0x1e2226,roughness:.68,metalness:.22});
-const detailMetal=new THREE.MeshStandardMaterial({map:metalMaps.map,color:0x8e969e,metalness:.9,roughness:.22});
-const darkMetal=new THREE.MeshStandardMaterial({map:metalMaps.map,color:0x14171a,metalness:.82,roughness:.30});
-const grooveMat=new THREE.MeshStandardMaterial({color:0x101316,metalness:.75,roughness:.45});
-const gloveMat=new THREE.MeshStandardMaterial({map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.018,color:0x23282d,roughness:.84,metalness:.08});
-const handSkinMat=new THREE.MeshStandardMaterial({map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.025,roughnessMap:skinMaps.roughnessMap,color:0xc98f6c,roughness:.58,metalness:.03});
+const glockSlideMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.012,
+ roughnessMap:metalMaps.roughnessMap,color:0x22262a,roughness:.32,metalness:.85
+});
+const glockSlideEdgeMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x32373d,roughness:.28,metalness:.88
+});
+const glockBarrelMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,bumpMap:metalMaps.bumpMap,bumpScale:.01,
+ color:0x525860,roughness:.24,metalness:.9
+});
+const glockPolymerMat=new THREE.MeshStandardMaterial({
+ map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.026,
+ roughnessMap:glockGripMaps.roughnessMap,color:0x191c20,roughness:.78,metalness:.12
+});
+const glockFrameMat=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x1c2024,roughness:.68,metalness:.2
+});
+const detailMetal=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x9aa2aa,metalness:.92,roughness:.2
+});
+const darkMetal=new THREE.MeshStandardMaterial({
+ map:metalMaps.map,color:0x121518,metalness:.84,roughness:.28
+});
+const grooveMat=new THREE.MeshStandardMaterial({
+ color:0x0c0f12,metalness:.75,roughness:.48
+});
+const gloveBackMat=new THREE.MeshStandardMaterial({
+ map:glockGripMaps.map,bumpMap:glockGripMaps.bumpMap,bumpScale:.022,
+ color:0x20252a,roughness:.85,metalness:.08
+});
+const glovePadMat=new THREE.MeshStandardMaterial({
+ map:glockGripMaps.map,color:0x14171a,roughness:.9,metalness:.05
+});
+const handSkinMat=new THREE.MeshStandardMaterial({
+ map:skinMaps.map,bumpMap:skinMaps.bumpMap,bumpScale:.024,
+ roughnessMap:skinMaps.roughnessMap,color:0xc88d6b,roughness:.58,metalness:.03
+});
+const knuckleMat=new THREE.MeshStandardMaterial({
+ map:skinMaps.map,color:0xb57858,roughness:.64,metalness:.02
+});
 
-// グロック特有の角ばったブロック状スライド＆面取りトップ
-const slideMain=new THREE.Mesh(new THREE.BoxGeometry(.078,.056,.44),glockSlideMat);
-slideMain.position.set(0,.044,-.085);slideGroup.add(slideMain);
-const slideCrown=new THREE.Mesh(new THREE.BoxGeometry(.064,.006,.436),glockSlideMat);
-slideCrown.position.set(0,.074,-.085);slideGroup.add(slideCrown);
-const slideBevelL=new THREE.Mesh(new THREE.BoxGeometry(.009,.007,.436),glockSlideMat);
-slideBevelL.position.set(-.0345,.0725,-.085);slideBevelL.rotation.z=.38;slideGroup.add(slideBevelL);
-const slideBevelR=slideBevelL.clone();
-slideBevelR.position.x=.0345;slideBevelR.rotation.z=-.38;slideGroup.add(slideBevelR);
+// 1. スライド本体・面取りトップ・フロント/リアセレーション
+const slideCore=new THREE.Mesh(new THREE.BoxGeometry(.076,.054,.436),glockSlideMat);
+slideCore.position.set(0,.044,-.086);slideGroup.add(slideCore);
 
-// スライドフロント＆リアの縦セレーション（滑り止め溝）＆レバー類
+const slideTopFlat=new THREE.Mesh(new THREE.BoxGeometry(.060,.005,.432),glockSlideEdgeMat);
+slideTopFlat.position.set(0,.073,-.086);slideGroup.add(slideTopFlat);
+
+const slideChamferL=new THREE.Mesh(new THREE.BoxGeometry(.011,.006,.432),glockSlideEdgeMat);
+slideChamferL.position.set(-.0335,.0715,-.086);slideChamferL.rotation.z=.42;slideGroup.add(slideChamferL);
+
+const slideChamferR=slideChamferL.clone();
+slideChamferR.position.x=.0335;slideChamferR.rotation.z=-.42;slideGroup.add(slideChamferR);
+
+// マズル側スライド面取り（グロック特有の斜めカット）
+const muzzleBevel=new THREE.Mesh(new THREE.BoxGeometry(.074,.014,.024),glockSlideEdgeMat);
+muzzleBevel.position.set(0,.064,-.296);muzzleBevel.rotation.x=.55;slideGroup.add(muzzleBevel);
+
 for(const side of [-1,1]){
- for(let i=0;i<7;i++){
-  const rearSer=new THREE.Mesh(new THREE.BoxGeometry(.003,.032,.005),grooveMat);
-  rearSer.position.set(side*.0395,.046,.085+i*.014);slideGroup.add(rearSer);
-  const frontSer=new THREE.Mesh(new THREE.BoxGeometry(.003,.032,.005),grooveMat);
-  frontSer.position.set(side*.0395,.046,-.285+i*.014);slideGroup.add(frontSer);
+ // リアセレーション（9本）＆フロントセレーション（6本）
+ for(let i=0;i<9;i++){
+  const s=new THREE.Mesh(new THREE.BoxGeometry(.0035,.033,.0045),grooveMat);
+  s.position.set(side*.0385,.046,.072+i*.0125);slideGroup.add(s);
  }
- const takedown=new THREE.Mesh(new THREE.BoxGeometry(.012,.010,.020),darkMetal);
- takedown.position.set(side*.041,.008,-.195);pistol.add(takedown);
- if(side===-1){
-  const slideStop=new THREE.Mesh(new THREE.BoxGeometry(.006,.009,.052),darkMetal);
-  slideStop.position.set(-.041,.016,-.065);pistol.add(slideStop);
+ for(let i=0;i<6;i++){
+  const s=new THREE.Mesh(new THREE.BoxGeometry(.0035,.033,.0045),grooveMat);
+  s.position.set(side*.0385,.046,-.282+i*.0125);slideGroup.add(s);
  }
- if(side===1){
-  const magCatch=new THREE.Mesh(new THREE.BoxGeometry(.008,.016,.022),darkMetal);
-  magCatch.position.set(.041,.002,.038);pistol.add(magCatch);
- }
+ // スライド下部のフレームレール溝ライン
+ const railLine=new THREE.Mesh(new THREE.BoxGeometry(.0025,.006,.42),grooveMat);
+ railLine.position.set(side*.0385,.022,-.086);slideGroup.add(railLine);
 }
 
-// エジェクションポートとチャンバー内のバレル
-const ejectionPort=new THREE.Mesh(new THREE.BoxGeometry(.004,.022,.088),grooveMat);
-ejectionPort.position.set(.0395,.052,-.12);slideGroup.add(ejectionPort);
-const chamberHood=new THREE.Mesh(new THREE.BoxGeometry(.032,.012,.082),glockBarrelMat);
-chamberHood.position.set(.018,.067,-.12);slideGroup.add(chamberHood);
+// エジェクションポート・エキストラクター・チャンバー
+const ejectCut=new THREE.Mesh(new THREE.BoxGeometry(.0045,.024,.092),grooveMat);
+ejectCut.position.set(.0385,.051,-.118);slideGroup.add(ejectCut);
 
-// 銃口＆バレル
-const barrelMesh=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.13,18),glockBarrelMat);
-barrelMesh.rotation.x=Math.PI/2;barrelMesh.position.set(0,.042,-.345);slideGroup.add(barrelMesh);
-const muzzleCrown=new THREE.Mesh(new THREE.RingGeometry(.008,.0175,18),darkMetal);
-muzzleCrown.position.set(0,.042,-.411);slideGroup.add(muzzleCrown);
+const extractor=new THREE.Mesh(new THREE.BoxGeometry(.005,.011,.096),detailMetal);
+extractor.position.set(.0395,.057,-.118);slideGroup.add(extractor);
 
-// グロックのポリマーフレーム＆アンダーレール
-const frameMain=new THREE.Mesh(new THREE.BoxGeometry(.072,.024,.39),glockFrameCoreMat);
-frameMain.position.set(0,.006,-.055);pistol.add(frameMain);
+const chamberBlock=new THREE.Mesh(new THREE.BoxGeometry(.030,.010,.084),glockBarrelMat);
+chamberBlock.position.set(.017,.066,-.118);slideGroup.add(chamberBlock);
+
+// バレル＆マズルクラウン＆リコイルスプリングガイド
+const barrelTube=new THREE.Mesh(new THREE.CylinderGeometry(.0175,.0175,.135,20),glockBarrelMat);
+barrelTube.rotation.x=Math.PI/2;barrelTube.position.set(0,.042,-.348);slideGroup.add(barrelTube);
+
+const muzzleHole=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.012,16),grooveMat);
+muzzleHole.rotation.x=Math.PI/2;muzzleHole.position.set(0,.042,-.412);slideGroup.add(muzzleHole);
+
+const guideRod=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.09,12),detailMetal);
+guideRod.rotation.x=Math.PI/2;guideRod.position.set(0,.018,-.315);pistol.add(guideRod);
+
+// 2. ポリマーフレーム・ピカティニーレール・コントロールレバー
+const frameDustCover=new THREE.Mesh(new THREE.BoxGeometry(.070,.022,.385),glockFrameMat);
+frameDustCover.position.set(0,.007,-.056);pistol.add(frameDustCover);
+
 for(let i=0;i<3;i++){
- const railSlot=new THREE.Mesh(new THREE.BoxGeometry(.075,.006,.010),grooveMat);
- railSlot.position.set(0,-.004,-.205+i*.026);pistol.add(railSlot);
+ const slot=new THREE.Mesh(new THREE.BoxGeometry(.073,.0055,.009),grooveMat);
+ slot.position.set(0,-.002,-.212+i*.024);pistol.add(slot);
 }
 
-// 角ばったトリガーガード＆ブレード型グロックトリガー
-const guardFront=new THREE.Mesh(new THREE.BoxGeometry(.014,.044,.012),glockPolymerMat);
-guardFront.position.set(0,-.024,-.115);guardFront.rotation.x=.22;pistol.add(guardFront);
-const guardBottom=new THREE.Mesh(new THREE.BoxGeometry(.014,.011,.086),glockPolymerMat);
-guardBottom.position.set(0,-.042,-.072);pistol.add(guardBottom);
-const guardRear=new THREE.Mesh(new THREE.BoxGeometry(.014,.034,.012),glockPolymerMat);
-guardRear.position.set(0,-.026,-.028);guardRear.rotation.x=-.25;pistol.add(guardRear);
+for(const side of [-1,1]){
+ const takedownLatch=new THREE.Mesh(new THREE.BoxGeometry(.013,.009,.018),darkMetal);
+ takedownLatch.position.set(side*.040,.008,-.195);pistol.add(takedownLatch);
+}
+const slideStopLever=new THREE.Mesh(new THREE.BoxGeometry(.0065,.008,.054),darkMetal);
+slideStopLever.position.set(-.040,.016,-.066);pistol.add(slideStopLever);
 
-const triggerShoe=new THREE.Mesh(new THREE.BoxGeometry(.008,.028,.012),darkMetal);
-triggerShoe.position.set(0,-.018,-.072);triggerShoe.rotation.x=-.14;pistol.add(triggerShoe);
-const triggerSafety=new THREE.Mesh(new THREE.BoxGeometry(.009,.018,.004),detailMetal);
-triggerSafety.position.set(0,-.016,-.079);triggerSafety.rotation.x=-.14;pistol.add(triggerSafety);
+const magReleaseBtn=new THREE.Mesh(new THREE.BoxGeometry(.010,.015,.020),glockPolymerMat);
+magReleaseBtn.position.set(.039,.002,.038);pistol.add(magReleaseBtn);
 
-// グロック特有のグリップ角度＆チェッカリング＆ビーバーテイル
+// 3. トリガーガード＆グロック特有のブレード付きトリガー
+const guardFront=new THREE.Mesh(new THREE.BoxGeometry(.013,.043,.011),glockPolymerMat);
+guardFront.position.set(0,-.023,-.116);guardFront.rotation.x=.22;pistol.add(guardFront);
+
+const guardBottom=new THREE.Mesh(new THREE.BoxGeometry(.013,.010,.088),glockPolymerMat);
+guardBottom.position.set(0,-.041,-.072);pistol.add(guardBottom);
+
+const guardRear=new THREE.Mesh(new THREE.BoxGeometry(.013,.032,.011),glockPolymerMat);
+guardRear.position.set(0,-.025,-.028);guardRear.rotation.x=-.24;pistol.add(guardRear);
+
+const triggerCurved=new THREE.Mesh(new THREE.BoxGeometry(.0075,.026,.011),darkMetal);
+triggerCurved.position.set(0,-.017,-.070);triggerCurved.rotation.x=-.15;pistol.add(triggerCurved);
+
+const triggerBlade=new THREE.Mesh(new THREE.BoxGeometry(.0085,.017,.0035),detailMetal);
+triggerBlade.position.set(0,-.015,-.077);triggerBlade.rotation.x=-.15;pistol.add(triggerBlade);
+
+// 4. グリップ（約22度傾斜・バックストラップ・ビーバーテイル・マグウェル）
 const gripGroup=new THREE.Group();
-gripGroup.position.set(0,-.006,.048);
-gripGroup.rotation.x=.36;
+gripGroup.position.set(0,-.005,.046);
+gripGroup.rotation.x=.38;
 pistol.add(gripGroup);
 
-const gripBody=new THREE.Mesh(new THREE.BoxGeometry(.068,.185,.088),glockPolymerMat);
-gripBody.position.set(0,-.092,0);gripGroup.add(gripBody);
-const beavertail=new THREE.Mesh(new THREE.BoxGeometry(.058,.022,.034),glockPolymerMat);
-beavertail.position.set(0,.005,.046);beavertail.rotation.x=.45;gripGroup.add(beavertail);
-const magwellFlare=new THREE.Mesh(new THREE.BoxGeometry(.074,.014,.094),darkMetal);
-magwellFlare.position.set(0,-.184,0);gripGroup.add(magwellFlare);
+const gripCore=new THREE.Mesh(new THREE.BoxGeometry(.066,.182,.084),glockPolymerMat);
+gripCore.position.set(0,-.091,0);gripGroup.add(gripCore);
 
-// グロックアイアンサイト（白枠リアサイト＆ドットフロントサイト）
-const sightMat=new THREE.MeshStandardMaterial({color:0x0a0d10,metalness:.6,roughness:.26});
-const rearLeft=new THREE.Mesh(new THREE.BoxGeometry(.012,.010,.014),sightMat);
-rearLeft.position.set(-.019,.079,-.005);slideGroup.add(rearLeft);
-const rearRight=rearLeft.clone();rearRight.position.x=.019;slideGroup.add(rearRight);
-const rearULeft=new THREE.Mesh(new THREE.BoxGeometry(.008,.006,.002),new THREE.MeshBasicMaterial({color:0xeef3f7}));
-rearULeft.position.set(-.019,.079,.003);slideGroup.add(rearULeft);
-const rearURight=rearULeft.clone();rearURight.position.x=.019;slideGroup.add(rearURight);
+const backstrap=new THREE.Mesh(new THREE.BoxGeometry(.056,.176,.024),glockPolymerMat);
+backstrap.position.set(0,-.090,.036);backstrap.rotation.x=.04;gripGroup.add(backstrap);
 
-const frontSight=new THREE.Mesh(new THREE.BoxGeometry(.007,.011,.012),sightMat);
-frontSight.position.set(0,.080,-.285);slideGroup.add(frontSight);
-const frontDot=new THREE.Mesh(new THREE.SphereGeometry(.0028,8,6),new THREE.MeshBasicMaterial({color:0xf4f7fa}));
-frontDot.position.set(0,.083,-.278);slideGroup.add(frontDot);
+const beavertail=new THREE.Mesh(new THREE.BoxGeometry(.056,.020,.036),glockPolymerMat);
+beavertail.position.set(0,.005,.045);beavertail.rotation.x=.46;gripGroup.add(beavertail);
 
-// マガジン＆ベースプレート
-const magazineMesh=new THREE.Mesh(new THREE.BoxGeometry(.052,.135,.072),darkMetal);
-magazineMesh.position.set(0,-.102,0);gripGroup.add(magazineMesh);
-const magBase=new THREE.Mesh(new THREE.BoxGeometry(.060,.012,.082),glockPolymerMat);
-magBase.position.set(0,-.174,0);gripGroup.add(magBase);
+const magwell=new THREE.Mesh(new THREE.BoxGeometry(.073,.013,.092),darkMetal);
+magwell.position.set(0,-.182,0);gripGroup.add(magwell);
 
-const freshMagazine=new THREE.Mesh(new THREE.BoxGeometry(.052,.135,.072),darkMetal);
+// 5. アイアンサイト（リアサイトU字ホワイト＆フロントサイトホワイトドット）
+const sightBodyMat=new THREE.MeshStandardMaterial({color:0x0a0d10,metalness:.65,roughness:.25});
+const rearSightL=new THREE.Mesh(new THREE.BoxGeometry(.012,.0095,.014),sightBodyMat);
+rearSightL.position.set(-.0185,.0775,-.004);slideGroup.add(rearSightL);
+const rearSightR=rearSightL.clone();rearSightR.position.x=.0185;slideGroup.add(rearSightR);
+
+const rearDotL=new THREE.Mesh(new THREE.BoxGeometry(.007,.0045,.002),new THREE.MeshBasicMaterial({color:0xf2f6fa}));
+rearDotL.position.set(-.0185,.0775,.0035);slideGroup.add(rearDotL);
+const rearDotR=rearDotL.clone();rearDotR.position.x=.0185;slideGroup.add(rearDotR);
+
+const frontSightPost=new THREE.Mesh(new THREE.BoxGeometry(.0065,.0105,.011),sightBodyMat);
+frontSightPost.position.set(0,.0785,-.284);slideGroup.add(frontSightPost);
+
+const frontSightDot=new THREE.Mesh(new THREE.SphereGeometry(.0024,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+frontSightDot.position.set(0,.0815,-.278);slideGroup.add(frontSightDot);
+
+// 6. マガジン＆ベースプレート＆リロード用パーツ
+const magazineMesh=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetal);
+magazineMesh.position.set(0,-.100,0);gripGroup.add(magazineMesh);
+
+const magBasePlate=new THREE.Mesh(new THREE.BoxGeometry(.058,.011,.080),glockPolymerMat);
+magBasePlate.position.set(0,-.171,0);gripGroup.add(magBasePlate);
+
+const freshMagazine=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetal);
 freshMagazine.position.set(0,-.34,.085);pistol.add(freshMagazine);freshMagazine.visible=false;
 
-// リアルな手・指・前腕パーツ（関節のつながりと握り込み形状）
-function createDetailedHand(isLeft,scale=1){
- const g=new THREE.Group();
- const palm=new THREE.Mesh(new THREE.BoxGeometry(.076*scale,.052*scale,.092*scale),gloveMat);
- palm.position.set(0,0,0);g.add(palm);
- const knuckleBar=new THREE.Mesh(new THREE.BoxGeometry(.078*scale,.024*scale,.024*scale),handSkinMat);
- knuckleBar.position.set(0,-.006*scale,-.048*scale);g.add(knuckleBar);
- for(let f=0;f<4;f++){
-  const fx=(isLeft?1:-1)*(-(.026*scale)+f*(.017*scale));
-  const prox=new THREE.Mesh(new THREE.CapsuleGeometry(.0085*scale,.022*scale,4,8),handSkinMat);
-  prox.rotation.x=Math.PI/2.3;
-  prox.position.set(fx,-.014*scale,-.062*scale);
-  g.add(prox);
-  const dist=new THREE.Mesh(new THREE.CapsuleGeometry(.0075*scale,.016*scale,4,8),handSkinMat);
-  dist.rotation.x=Math.PI/1.65;
-  dist.position.set(fx,-.026*scale,-.074*scale);
-  g.add(dist);
+/* 関節（MCP・PIP関節）と指の曲がり・手のひらの厚みを付けたリアルハンド構築 */
+function createArticulatedHand(isLeft,scale=1){
+ const hand=new THREE.Group();
+ const s=isLeft?-1:1;
+
+ // 手のひら（甲側＆掌パッド）
+ const palmBack=new THREE.Mesh(new THREE.BoxGeometry(.074*scale,.022*scale,.086*scale),gloveBackMat);
+ palmBack.position.set(0,.012*scale,0);hand.add(palmBack);
+
+ const palmInner=new THREE.Mesh(new THREE.BoxGeometry(.068*scale,.020*scale,.080*scale),glovePadMat);
+ palmInner.position.set(0,-.008*scale,.002*scale);hand.add(palmInner);
+
+ // 親指（母指球＋基節＋末節）
+ const thumbMount=new THREE.Mesh(new THREE.SphereGeometry(.016*scale,10,8),glovePadMat);
+ thumbMount.scale.set(1,.85,1.25);
+ thumbMount.position.set(s*.036*scale,-.006*scale,-.014*scale);
+ hand.add(thumbMount);
+
+ const thumbBase=new THREE.Group();
+ thumbBase.position.set(s*.042*scale,-.004*scale,-.024*scale);
+ thumbBase.rotation.set(.38,0,-s*.48);
+ hand.add(thumbBase);
+
+ const thumbProx=new THREE.Mesh(new THREE.CapsuleGeometry(.0095*scale,.022*scale,5,10),handSkinMat);
+ thumbProx.rotation.x=Math.PI/2;
+ thumbProx.position.set(0,0,-.014*scale);
+ thumbBase.add(thumbProx);
+
+ const thumbJoint=new THREE.Mesh(new THREE.SphereGeometry(.0095*scale,8,8),knuckleMat);
+ thumbJoint.position.set(0,0,-.026*scale);
+ thumbBase.add(thumbJoint);
+
+ const thumbTip=new THREE.Mesh(new THREE.CapsuleGeometry(.0082*scale,.016*scale,5,10),handSkinMat);
+ thumbTip.rotation.x=Math.PI/1.35;
+ thumbTip.position.set(0,-.006*scale,-.037*scale);
+ thumbBase.add(thumbTip);
+
+ // 4本の指（人差し指・中指・薬指・小指）を個別関節で曲げ込み
+ const fingerSpecs=[
+  {x:-.025,len1:.023,len2:.017,curl1:.42,curl2:.68,r:.0082},
+  {x:-.008,len1:.025,len2:.018,curl1:.58,curl2:.85,r:.0085},
+  {x:.009, len1:.023,len2:.016,curl1:.65,curl2:.92,r:.0080},
+  {x:.025, len1:.019,len2:.014,curl1:.72,curl2:.98,r:.0072}
+ ];
+
+ for(let i=0;i<fingerSpecs.length;i++){
+  const f=fingerSpecs[i];
+  const fx=(isLeft?-f.x:f.x)*scale;
+
+  const mcpJoint=new THREE.Mesh(new THREE.SphereGeometry(f.r*1.08*scale,8,8),knuckleMat);
+  mcpJoint.position.set(fx,.004*scale,-.043*scale);
+  hand.add(mcpJoint);
+
+  const proxPivot=new THREE.Group();
+  proxPivot.position.set(fx,.004*scale,-.043*scale);
+  proxPivot.rotation.x=f.curl1;
+  hand.add(proxPivot);
+
+  const proxSeg=new THREE.Mesh(new THREE.CapsuleGeometry(f.r*scale,f.len1*scale,5,10),handSkinMat);
+  proxSeg.rotation.x=Math.PI/2;
+  proxSeg.position.set(0,0,-(f.len1*.5+.004)*scale);
+  proxPivot.add(proxSeg);
+
+  const pipJoint=new THREE.Mesh(new THREE.SphereGeometry(f.r*.96*scale,8,8),knuckleMat);
+  pipJoint.position.set(0,0,-(f.len1+.006)*scale);
+  proxPivot.add(pipJoint);
+
+  const distPivot=new THREE.Group();
+  distPivot.position.set(0,0,-(f.len1+.006)*scale);
+  distPivot.rotation.x=f.curl2;
+  proxPivot.add(distPivot);
+
+  const distSeg=new THREE.Mesh(new THREE.CapsuleGeometry(f.r*.88*scale,f.len2*scale,5,10),handSkinMat);
+  distSeg.rotation.x=Math.PI/2;
+  distSeg.position.set(0,0,-(f.len2*.5+.003)*scale);
+  distPivot.add(distSeg);
  }
- const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.010*scale,.030*scale,4,8),handSkinMat);
- thumb.rotation.set(Math.PI/2.5,0,(isLeft?-1:1)*.45);
- thumb.position.set((isLeft?1:-1)*.038*scale,-.004*scale,-.032*scale);
- g.add(thumb);
- return g;
+
+ return hand;
 }
 
-const rightHandGroup=createDetailedHand(false,.94);
-rightHandGroup.position.set(0,-.082,.055);
-rightHandGroup.rotation.set(.24,0,0);
+// 右手（グリップを握り込み、人差し指をトリガー付近へ配置）
+const rightHandGroup=createArticulatedHand(false,.96);
+rightHandGroup.position.set(0,-.078,.052);
+rightHandGroup.rotation.set(.32,0,0);
 pistol.add(rightHandGroup);
 
-const rightForearm=new THREE.Mesh(new THREE.CapsuleGeometry(.038,.22,6,10),handSkinMat);
-rightForearm.rotation.x=Math.PI/2.15;
-rightForearm.position.set(.022,-.135,.215);
+// 右手首＆前腕（手首カフ＋前腕テーパー）
+const rightWristCuff=new THREE.Mesh(new THREE.CylinderGeometry(.034,.037,.045,12),glovePadMat);
+rightWristCuff.rotation.x=Math.PI/2.25;
+rightWristCuff.position.set(.014,-.112,.108);
+pistol.add(rightWristCuff);
+
+const rightForearm=new THREE.Mesh(new THREE.CylinderGeometry(.036,.048,.24,14),handSkinMat);
+rightForearm.rotation.x=Math.PI/2.18;
+rightForearm.position.set(.024,-.142,.232);
 pistol.add(rightForearm);
 
-const leftHandGroup=createDetailedHand(true,.92);
-leftHandGroup.position.set(-.076,-.062,-.045);
-leftHandGroup.rotation.set(.15,.22,.28);
+// 左手（サポートハンド：グリップ左側面＆親指をフレーム前方へ添える）
+const leftHandGroup=createArticulatedHand(true,.94);
+leftHandGroup.position.set(-.068,-.066,-.025);
+leftHandGroup.rotation.set(.24,.36,.34);
 pistol.add(leftHandGroup);
 
-const leftForearm=new THREE.Mesh(new THREE.CapsuleGeometry(.036,.24,6,10),handSkinMat);
-leftForearm.rotation.set(Math.PI/2.25,0,-.22);
-leftForearm.position.set(-.135,-.128,.135);
+const leftWristCuff=new THREE.Mesh(new THREE.CylinderGeometry(.032,.035,.045,12),glovePadMat);
+leftWristCuff.rotation.x=Math.PI/2.35;
+leftWristCuff.position.set(-.106,-.102,.048);
+pistol.add(leftWristCuff);
+
+const leftForearm=new THREE.Mesh(new THREE.CylinderGeometry(.034,.046,.25,14),handSkinMat);
+leftForearm.rotation.x=Math.PI/2.28;
+leftForearm.position.set(-.142,-.134,.168);
 pistol.add(leftForearm);
 
-const reloadHand=createDetailedHand(true,.92);
+const reloadHand=createArticulatedHand(true,.94);
 pistol.add(reloadHand);
 reloadHand.visible=false;
 
-const droppedMag=new THREE.Mesh(new THREE.BoxGeometry(.052,.135,.072),darkMetal);
+const droppedMag=new THREE.Mesh(new THREE.BoxGeometry(.050,.132,.070),darkMetal);
 pistol.add(droppedMag);droppedMag.visible=false;
 let droppedMagActive=false,droppedMagVelocity=0;
 
@@ -774,7 +909,9 @@ const flash=new THREE.Mesh(new THREE.SphereGeometry(.048,10,10),new THREE.MeshBa
 flash.position.set(0,.042,-.46);slideGroup.add(flash);flash.visible=false;
 const muzzleLight=new THREE.PointLight(0xffa642,0,4.5);muzzleLight.position.set(0,.05,-.50);slideGroup.add(muzzleLight);
 
-const normalPosition=new THREE.Vector3(.25,-.245,-.64),aimPosition=new THREE.Vector3(0,-.136,-.45);
+/* ADS時にリアサイト・フロントサイト・カメラ視線が一直線になる位置 */
+const normalPosition=new THREE.Vector3(.25,-.245,-.64);
+const aimPosition=new THREE.Vector3(0,-.159,-.43);
 weapon.position.copy(normalPosition);
 let slideTimer=0,moveBob=0,weaponSwayX=0,weaponSwayY=0,weaponRollSway=0;
 
@@ -782,7 +919,7 @@ function startReload(){
  if(reloading||ammo===MAG_SIZE||reserveAmmo<=0||dead)return;
  fireHeld=false;aiming=false;firePointer=null;
  reloading=true;reloadTimer=RELOAD_TIME;reloadProgress=0;
- magazineMesh.visible=true;magazineMesh.position.set(0,-.102,0);
+ magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);
  freshMagazine.visible=false;reloadHand.visible=false;
  droppedMag.visible=false;droppedMagActive=false;updateHUD();
 }
@@ -807,7 +944,7 @@ function addImpact(p){
 
 function ejectCasing(){
  const c=new THREE.Mesh(casingGeo,casingMat);
- const p=new THREE.Vector3();barrelMesh.getWorldPosition(p);
+ const p=new THREE.Vector3();barrelMeshWorld(p);
  c.position.copy(p);c.position.x+=.11;
  c.rotation.set(Math.random()*.5,Math.random()*.5,Math.PI/2);
  scene.add(c);
@@ -817,17 +954,29 @@ function ejectCasing(){
   life:2.8
  });
 }
+function barrelMeshWorld(target){
+ barrelTube.getWorldPosition(target);
+}
 
-/* サイトで合わせた位置に素直に飛ぶよう、カメラ中心（サイトライン）基準で弾道を飛ばす */
+/* ============================================================================
+   サイトで狙った位置に素直に着弾させる射撃処理
+   ============================================================================ */
 function shoot(){
  if(!fireHeld||!aiming||reloading||ammo<=0||camera.fov>ADS_READY_FOV)return;
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
  lastShotTime=now;ammo--;updateHUD();
- recoil=Math.min(.26,recoil+.16);aimKick=Math.min(.065,aimKick+.022);
+
+ // 銃身＆視覚的な反動（カメラの狙い点自体は上へズレ続けないように制御）
+ recoil=Math.min(.24,recoil+.15);
+ aimKick=Math.min(.022,aimKick+.008);
  slideTimer=.12;flash.visible=true;muzzleLight.intensity=5.2;flashTime=.045;ejectCasing();
+
  camera.updateMatrixWorld(true);
  shotRaycaster.near=.04;shotRaycaster.far=120;
- shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*.001,(Math.random()-.5)*.001),camera);
+ // ADS中は画面中央（0, 0）のサイトラインに極めて高い精度で着弾
+ const spread=aiming?.0004:.008;
+ shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
+
  const botMeshes=bots.filter(b=>b.alive).flatMap(b=>b.hitMeshes);
  const hits=shotRaycaster.intersectObjects([...botMeshes,...worldTargets],false);
  let end=camera.position.clone(),dir=new THREE.Vector3();
@@ -840,7 +989,7 @@ function shoot(){
    crosshairEl.classList.add('hit');
   }else addImpact(end);
  }
- const muzzle=new THREE.Vector3();barrelMesh.getWorldPosition(muzzle);addTracer(muzzle,end);
+ const muzzle=new THREE.Vector3();barrelTube.getWorldPosition(muzzle);addTracer(muzzle,end);
  if(ammo===0&&reserveAmmo>0)startReload();
 }
 
@@ -977,8 +1126,8 @@ function createBot(x,z,index){
  const armR=limbBetween(shoulderR,handR,.078,mat.enemy);
  part(new THREE.SphereGeometry(.095,10,8),mat.enemyDark,-.34,1.34,-.01);
  part(new THREE.SphereGeometry(.095,10,8),mat.enemyDark,.34,1.34,-.01);
- const handMeshL=part(new THREE.SphereGeometry(.075,10,8),gloveMat,...handL);
- const handMeshR=part(new THREE.SphereGeometry(.075,10,8),gloveMat,...handR);
+ const handMeshL=part(new THREE.SphereGeometry(.075,10,8),gloveBackMat,...handL);
+ const handMeshR=part(new THREE.SphereGeometry(.075,10,8),gloveBackMat,...handR);
  const legPivotL=new THREE.Group(),legPivotR=new THREE.Group();
  legPivotL.position.set(-.15,.78,0);legPivotR.position.set(.15,.78,0);
  group.add(legPivotL,legPivotR);
@@ -1617,7 +1766,7 @@ function animate(){
    if(reloadTimer<=0){
     const n=Math.min(MAG_SIZE-ammo,reserveAmmo);
     ammo+=n;reserveAmmo-=n;reloading=false;reloadTimer=0;reloadProgress=0;
-    magazineMesh.visible=true;magazineMesh.position.set(0,-.102,0);
+    magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);
     freshMagazine.visible=false;reloadHand.visible=false;
     droppedMag.visible=false;droppedMagActive=false;
     weapon.rotation.set(0,0,0);updateHUD();
@@ -1631,8 +1780,8 @@ function animate(){
   if(hitMarkerTime<=0)crosshairEl.classList.remove('hit');
  }
 
- recoil=THREE.MathUtils.damp(recoil,0,7,dt);
- aimKick=THREE.MathUtils.damp(aimKick,0,6,dt);
+ recoil=THREE.MathUtils.damp(recoil,0,11,dt);
+ aimKick=THREE.MathUtils.damp(aimKick,0,12,dt);
  if(slideTimer>0){
   slideTimer=Math.max(0,slideTimer-dt);
   slideGroup.position.z=.11*Math.sin((1-slideTimer/.12)*Math.PI);
@@ -1690,7 +1839,7 @@ function animate(){
   }
   if(p<.20){
    magazineMesh.visible=true;freshMagazine.visible=false;
-   magazineMesh.position.set(0,-.102-(p/.20)*.26,0);reloadHand.visible=false;
+   magazineMesh.position.set(0,-.100-(p/.20)*.26,0);reloadHand.visible=false;
   }else if(p<.34){
    magazineMesh.visible=false;freshMagazine.visible=false;reloadHand.visible=true;
    reloadHand.position.set(-.07,-.22-(p-.20)*.75,.08);reloadHand.rotation.x=-.5;
@@ -1704,13 +1853,13 @@ function animate(){
    reloadHand.rotation.x=-.35;freshMagazine.position.set(-.07,-.36+q*.25,.07);
   }else if(p<.68){
    magazineMesh.visible=false;freshMagazine.visible=true;reloadHand.visible=true;
-   const q=(p-.48)/.20;freshMagazine.position.set(-.07+q*.07,-.102+q*.0,q*.048);
+   const q=(p-.48)/.20;freshMagazine.position.set(-.07+q*.07,-.100+q*.0,q*.046);
    reloadHand.position.set(-.07+q*.07,-.15+q*.0,.11-q*.03);reloadHand.rotation.x=-.25+q*.25;
   }else if(p<.88){
    magazineMesh.visible=false;freshMagazine.visible=false;reloadHand.visible=true;
    reloadHand.position.set(.09,-.11,.08);reloadHand.rotation.set(-.3,0,-.35);
   }else{
-   magazineMesh.visible=true;magazineMesh.position.set(0,-.102,0);
+   magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);
    freshMagazine.visible=false;reloadHand.visible=false;
   }
   if(droppedMagActive&&droppedMag.visible){
@@ -1719,15 +1868,19 @@ function animate(){
    if(droppedMag.position.y<-.65){droppedMag.position.y=-.65;droppedMagVelocity=0}
   }
  }else{
-  magazineMesh.visible=true;magazineMesh.position.set(0,-.102,0);
+  magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);
   freshMagazine.visible=false;freshMagazine.position.set(0,-.34,.085);
   reloadHand.visible=false;droppedMag.visible=false;droppedMagActive=false;slideGroup.position.z=0;
  }
 
+ const recoilLift=aiming?recoil*.018:recoil*.028;
+ const recoilBack=aiming?recoil*.055:recoil*.085;
+ const recoilRotX=aiming?recoil*.035:recoil*.065;
+
  weapon.position.x=THREE.MathUtils.damp(weapon.position.x,target.x+weaponSwayX+(moving&&!aiming?Math.cos(moveBob)*.007:0),12,dt);
- weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:.0015)+weaponSwayY-recoil*.028-reloadDip,12,dt);
- weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoil*.085+reloadZ,12,dt);
- weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoil*.065+reloadTilt,12,dt);
+ weapon.position.y=THREE.MathUtils.damp(weapon.position.y,target.y+Math.sin(moveBob*2)*(moving&&!aiming?.009:.0015)+weaponSwayY-recoilLift-reloadDip,12,dt);
+ weapon.position.z=THREE.MathUtils.damp(weapon.position.z,target.z+recoilBack+reloadZ,12,dt);
+ weapon.rotation.x=THREE.MathUtils.damp(weapon.rotation.x,recoilRotX+reloadTilt,12,dt);
  weapon.rotation.z=THREE.MathUtils.damp(weapon.rotation.z,reloadRoll+weaponRollSway,12,dt);
  document.getElementById('crosshair').style.opacity=aiming?'0':'1';
  updateCamera();
@@ -1740,7 +1893,7 @@ function resetGame(){
  player.x=0;player.z=11;player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;
  player.floorY=0;player.grounded=true;player.posture=0;airSpeedBoost=0;
  playerHP=100;kills=0;ammo=17;reserveAmmo=51;reloading=false;reloadTimer=0;reloadProgress=0;
- magazineMesh.visible=true;magazineMesh.position.set(0,-.102,0);freshMagazine.visible=false;
+ magazineMesh.visible=true;magazineMesh.position.set(0,-.100,0);freshMagazine.visible=false;
  reloadHand.visible=false;droppedMag.visible=false;droppedMagActive=false;weapon.rotation.set(0,0,0);
  dead=false;fireHeld=false;aiming=false;firePointer=null;slideTime=0;slideCooldown=0;slideSpeed=0;jumpQueued=false;
  hitMarkerTime=0;crosshairEl.classList.remove('hit');damageFlash.style.opacity='0';
