@@ -12,56 +12,134 @@
  -webkit-touch-callout:none;
  -webkit-tap-highlight-color:transparent;
 }
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;touch-action:none;font-family:Arial,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1117;touch-action:none;font-family:'Segoe UI','Hiragino Kaku Gothic ProN',Arial,sans-serif}
 #game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:0 2px 5px #000}
-#title{position:absolute;top:12px;left:14px;font-size:14px;letter-spacing:3px}
-#status{position:absolute;top:35px;left:14px;font-size:12px;line-height:1.6}
-#minimap{position:absolute;left:12px;top:88px;width:125px;height:125px;border:2px solid #d5d9dc;border-radius:9px;background:#101820dd;overflow:hidden}
-#minimapCanvas{width:100%;height:100%;display:block}
-#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:white}
-#crosshair:before{width:2px;height:18px;left:8px}
-#crosshair:after{height:2px;width:18px;top:8px}
-#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
-#joyArea{position:absolute;left:18px;bottom:24px;width:132px;height:132px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff66;pointer-events:auto;touch-action:none;z-index:5}
-#joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:#ffffff88;border:2px solid white;pointer-events:none}
-.btn{
- position:absolute;
- pointer-events:auto;
- touch-action:none;
- border:2px solid #ffffffaa;
- background:#202832dd;
- color:white;
- border-radius:50%;
- font-weight:bold;
- display:flex;
- align-items:center;
- justify-content:center;
- -webkit-user-select:none;
- user-select:none;
- -webkit-touch-callout:none;
- -webkit-tap-highlight-color:transparent;
- z-index:4
+#hud{position:fixed;inset:0;color:#f3f6fa;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+#title{
+ position:absolute;top:14px;left:16px;font-size:13px;font-weight:700;letter-spacing:3.5px;
+ color:#e6edf5;padding:5px 10px;border-left:3px solid #d4af37;
+ background:linear-gradient(90deg,rgba(15,22,30,.72),rgba(15,22,30,.15));
+ border-radius:0 6px 6px 0
 }
-#fire{right:20px;bottom:25px;width:88px;height:88px;background:#a52222e8;border-color:#ffb0a0;font-size:16px}
-#jump{right:115px;bottom:43px;width:55px;height:55px;font-size:10px}
-#crouch{right:180px;bottom:43px;width:55px;height:55px;font-size:9px}
-#reload{right:28px;bottom:125px;width:66px;height:48px;border-radius:12px;font-size:11px;background:#344b5ddd}
-#settingsBtn{position:absolute;right:14px;top:14px;pointer-events:auto;background:#202832dd;color:white;border:1px solid #aaa;border-radius:9px;padding:10px;font-size:12px;z-index:6}
-#settingsPanel{display:none;position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:#17212df2;border:1px solid #8996a5;border-radius:14px;pointer-events:auto;text-align:center;touch-action:pan-y}
-.panelBtn{width:100%;padding:12px;margin:5px 0;border:1px solid #8996a5;border-radius:8px;background:#293b4d;color:white;font-weight:bold}
-.panelBtn.selected{background:#176b49}
-#sensitivity{width:100%;accent-color:#45bd91;touch-action:pan-x}
-#hint{position:absolute;bottom:165px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
-#start,#gameOver{position:fixed;inset:0;background:#101820ed;color:white;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:25px}
-#gameOver{display:none;background:#160d0df0;z-index:30}
-.overlay button{padding:14px 34px;border:0;border-radius:10px;background:#c43b2e;color:white;font-size:18px;font-weight:bold;margin-top:15px}
-.hpWrap{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:150px;text-align:center;font-size:12px}
-.hpBack{height:9px;background:#321d1d;border:1px solid #ddd;border-radius:8px;overflow:hidden;margin-top:4px}
-#hpBar{height:100%;width:100%;background:#55d77d}
-#layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:#102b23ee;border:1px solid #65d9a1;border-radius:8px;font-size:12px;white-space:nowrap;z-index:8}
-.layout-edit .movable{outline:2px dashed #66f0ad;outline-offset:4px;background-color:#1c755dcc!important}
+#status{
+ position:absolute;top:44px;left:16px;font-size:11.5px;line-height:1.65;letter-spacing:.6px;
+ color:#d7e0ea;background:rgba(13,19,27,.58);backdrop-filter:blur(6px);
+ border:1px solid rgba(215,227,242,.14);border-radius:8px;padding:7px 11px
+}
+#minimap{
+ position:absolute;left:14px;top:104px;width:128px;height:128px;
+ border:1.5px solid rgba(226,234,244,.38);border-radius:50%;
+ background:radial-gradient(circle at center,rgba(18,27,37,.88),rgba(9,14,20,.95));
+ box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 0 14px rgba(255,255,255,.05);
+ overflow:hidden
+}
+#minimap::after{
+ content:"";position:absolute;inset:0;border-radius:50%;
+ border:1px solid rgba(212,175,55,.22);pointer-events:none
+}
+#minimapCanvas{width:100%;height:100%;display:block}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.9}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:rgba(255,255,255,.92);box-shadow:0 0 4px rgba(0,0,0,.8)}
+#crosshair:before{width:1.5px;height:18px;left:8.25px}
+#crosshair:after{height:1.5px;width:18px;top:8.25px}
+#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
+#joyArea{
+ position:absolute;left:20px;bottom:24px;width:132px;height:132px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.12),rgba(14,20,28,.62));
+ border:1.5px solid rgba(228,236,246,.32);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 12px rgba(255,255,255,.06);
+ pointer-events:auto;touch-action:none;z-index:5
+}
+#joyKnob{
+ position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffffff,#b8c4d0);
+ border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(0,0,0,.55);pointer-events:none
+}
+.btn{
+ position:absolute;pointer-events:auto;touch-action:none;
+ border:1.5px solid rgba(226,235,246,.35);
+ background:linear-gradient(165deg,rgba(36,47,61,.82),rgba(16,22,30,.9));
+ backdrop-filter:blur(6px);color:#f2f6fa;border-radius:50%;
+ font-weight:700;letter-spacing:.8px;
+ box-shadow:0 8px 20px rgba(0,0,0,.48),inset 0 1px 1px rgba(255,255,255,.18);
+ display:flex;align-items:center;justify-content:center;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;z-index:4
+}
+#fire{
+ right:20px;bottom:25px;width:88px;height:88px;
+ background:linear-gradient(160deg,rgba(196,52,42,.92),rgba(118,22,18,.95));
+ border-color:rgba(255,190,175,.55);font-size:15px;letter-spacing:1.5px
+}
+#jump{right:116px;bottom:43px;width:55px;height:55px;font-size:10px}
+#crouch{right:181px;bottom:43px;width:55px;height:55px;font-size:9px}
+#reload{
+ right:28px;bottom:125px;width:68px;height:46px;border-radius:11px;
+ font-size:10.5px;background:linear-gradient(165deg,rgba(52,76,102,.85),rgba(24,36,50,.92))
+}
+#settingsBtn{
+ position:absolute;right:14px;top:14px;pointer-events:auto;
+ background:linear-gradient(165deg,rgba(35,45,58,.86),rgba(17,23,31,.92));
+ backdrop-filter:blur(6px);color:#eef3f8;
+ border:1px solid rgba(225,234,245,.28);border-radius:10px;
+ padding:10px 13px;font-size:11.5px;font-weight:700;letter-spacing:1px;
+ box-shadow:0 6px 18px rgba(0,0,0,.42);z-index:6
+}
+#settingsPanel{
+ display:none;position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:20px;
+ background:linear-gradient(180deg,rgba(24,33,45,.96),rgba(13,19,27,.98));
+ backdrop-filter:blur(10px);border:1px solid rgba(212,175,55,.32);border-radius:16px;
+ box-shadow:0 20px 48px rgba(0,0,0,.72);pointer-events:auto;text-align:center;touch-action:pan-y
+}
+#settingsPanel h3{margin:0 0 12px;font-size:14px;letter-spacing:2.5px;color:#f4d58d}
+#settingsPanel p{margin:10px 0 6px;font-size:12px;color:#cfd8e3}
+#settingsPanel hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:14px 0}
+.panelBtn{
+ width:100%;padding:11px;margin:5px 0;border:1px solid rgba(215,227,242,.2);
+ border-radius:9px;background:linear-gradient(180deg,#2c3e52,#1f2d3c);
+ color:#f4f7fb;font-weight:700;letter-spacing:.6px;box-shadow:0 4px 10px rgba(0,0,0,.3)
+}
+.panelBtn.selected{background:linear-gradient(180deg,#1f8a62,#145f43);border-color:rgba(120,240,190,.55)}
+#sensitivity{width:100%;accent-color:#d4af37;touch-action:pan-x}
+#hint{
+ position:absolute;bottom:166px;left:50%;transform:translateX(-50%);
+ font-size:10.5px;letter-spacing:.6px;color:#dce5ef;
+ background:rgba(12,18,25,.55);padding:4px 11px;border-radius:999px;
+ border:1px solid rgba(255,255,255,.12);white-space:nowrap
+}
+#start,#gameOver{
+ position:fixed;inset:0;
+ background:radial-gradient(circle at center,rgba(20,30,42,.92),rgba(8,12,18,.97));
+ backdrop-filter:blur(8px);color:#f5f8fc;display:flex;align-items:center;justify-content:center;
+ z-index:20;text-align:center;padding:25px
+}
+#gameOver{display:none;background:radial-gradient(circle at center,rgba(45,16,16,.93),rgba(12,8,10,.98));z-index:30}
+.overlay>div{
+ max-width:420px;padding:32px 28px;border-radius:18px;
+ background:rgba(16,23,32,.75);border:1px solid rgba(212,175,55,.28);
+ box-shadow:0 24px 60px rgba(0,0,0,.65)
+}
+.overlay h1{margin:0 0 8px;font-size:28px;letter-spacing:5px;color:#f6e2a6}
+.overlay p{margin:8px 0;font-size:13px;line-height:1.6;color:#d6e0ea}
+.overlay button{
+ padding:13px 36px;border:1px solid rgba(255,215,140,.45);border-radius:10px;
+ background:linear-gradient(180deg,#d14334,#99261b);color:#fff;
+ font-size:15px;font-weight:700;letter-spacing:2px;margin-top:16px;
+ box-shadow:0 10px 24px rgba(170,38,24,.45)
+}
+.hpWrap{
+ position:absolute;left:50%;top:16px;transform:translateX(-50%);
+ width:168px;text-align:center;font-size:11px;font-weight:700;letter-spacing:1.8px;
+ color:#e8eff7;background:rgba(13,19,27,.62);backdrop-filter:blur(6px);
+ border:1px solid rgba(225,234,245,.18);border-radius:10px;padding:6px 10px
+}
+.hpBack{height:8px;background:rgba(38,20,22,.9);border:1px solid rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin-top:5px}
+#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#36c978,#76ebb0);transition:width .12s ease}
+#layoutHint{
+ display:none;position:absolute;left:50%;top:68px;transform:translateX(-50%);
+ padding:9px 14px;background:rgba(16,43,35,.92);border:1px solid #65d9a1;
+ border-radius:9px;font-size:12px;white-space:nowrap;z-index:8
+}
+.layout-edit .movable{outline:2px dashed #66f0ad;outline-offset:4px;background-color:rgba(28,117,93,.85)!important}
 </style>
 </head>
 <body>
@@ -70,7 +148,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;touch-
  <div id="title">RAZE / 3D TEST 29</div>
  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 3</div>
  <div class="hpWrap">PLAYER HP<div class="hpBack"><div id="hpBar"></div></div></div>
- <div id="minimap"><canvas id="minimapCanvas" width="250" height="250"></canvas></div>
+ <div id="minimap"><canvas id="minimapCanvas" width="256" height="256"></canvas></div>
  <div id="crosshair"></div><div id="look"></div>
  <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
  <div id="hint">左：移動・ダッシュ / 右：視点 / FIRE長押し：ADS後に連射</div>
@@ -157,67 +235,64 @@ function makeBumpFromCanvas(sourceCanvas,strength=1){
  return bt;
 }
 
-/* リアルなコンクリート床テクスチャ（タイル目地・ひび・油染み） */
 function makeConcreteFloorTex(tile=512){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
- g.fillStyle='#595c5e';g.fillRect(0,0,tile,tile);
- for(let i=0;i<2600;i++){
-  g.fillStyle=i%2?'rgba(18,20,22,0.16)':'rgba(230,235,240,0.05)';
-  g.fillRect(Math.random()*tile,Math.random()*tile,2+Math.random()*2,2);
+ g.fillStyle='#565a5e';g.fillRect(0,0,tile,tile);
+ for(let i=0;i<3000;i++){
+  g.fillStyle=i%2?'rgba(14,16,18,0.18)':'rgba(235,240,245,0.05)';
+  g.fillRect(Math.random()*tile,Math.random()*tile,2+Math.random()*2.5,2);
  }
- for(let i=0;i<18;i++){
-  const gx=Math.random()*tile,gy=Math.random()*tile,gr=18+Math.random()*46;
+ for(let i=0;i<22;i++){
+  const gx=Math.random()*tile,gy=Math.random()*tile,gr=20+Math.random()*52;
   const grad=g.createRadialGradient(gx,gy,2,gx,gy,gr);
-  grad.addColorStop(0,'rgba(12,14,16,0.22)');
-  grad.addColorStop(1,'rgba(12,14,16,0)');
+  grad.addColorStop(0,'rgba(10,12,14,0.26)');
+  grad.addColorStop(1,'rgba(10,12,14,0)');
   g.fillStyle=grad;g.beginPath();g.arc(gx,gy,gr,0,Math.PI*2);g.fill();
  }
- g.strokeStyle='rgba(15,18,20,0.55)';g.lineWidth=3;
+ g.strokeStyle='rgba(12,15,18,0.62)';g.lineWidth=3.5;
  g.strokeRect(1.5,1.5,tile-3,tile-3);
- g.strokeStyle='rgba(255,255,255,0.06)';g.lineWidth=1;
- g.strokeRect(4,4,tile-8,tile-8);
- g.strokeStyle='rgba(20,24,28,0.35)';g.lineWidth=2;
+ g.strokeStyle='rgba(255,255,255,0.07)';g.lineWidth=1.2;
+ g.strokeRect(4.5,4.5,tile-9,tile-9);
+ g.strokeStyle='rgba(18,22,26,0.42)';g.lineWidth=2.2;
  g.beginPath();g.moveTo(tile/2,0);g.lineTo(tile/2,tile);g.moveTo(0,tile/2);g.lineTo(tile,tile/2);g.stroke();
- for(let i=0;i<6;i++){
+ for(let i=0;i<8;i++){
   let cx=Math.random()*tile,cy=Math.random()*tile;
-  g.strokeStyle='rgba(10,12,14,0.45)';g.lineWidth=1.2;
+  g.strokeStyle='rgba(8,10,12,0.52)';g.lineWidth=1.3;
   g.beginPath();g.moveTo(cx,cy);
-  for(let s=0;s<7;s++){
-   cx+=(Math.random()-.5)*26;cy+=(Math.random()-.5)*26;
+  for(let s=0;s<8;s++){
+   cx+=(Math.random()-.5)*28;cy+=(Math.random()-.5)*28;
    g.lineTo(cx,cy);
   }
   g.stroke();
  }
  const map=new THREE.CanvasTexture(c);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;
- return {map,bumpMap:makeBumpFromCanvas(c,1.25)};
+ return {map,bumpMap:makeBumpFromCanvas(c,1.35)};
 }
 
-/* リアルな壁パネルテクスチャ */
 function makeWallPanelTex(tile=256){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
- g.fillStyle='#787b7e';g.fillRect(0,0,tile,tile);
- for(let i=0;i<1400;i++){
-  g.fillStyle=i%2?'rgba(20,22,25,0.12)':'rgba(255,255,255,0.04)';
+ g.fillStyle='#72767a';g.fillRect(0,0,tile,tile);
+ for(let i=0;i<1600;i++){
+  g.fillStyle=i%2?'rgba(18,20,23,0.14)':'rgba(255,255,255,0.045)';
   g.fillRect(Math.random()*tile,Math.random()*tile,2,2);
  }
- g.fillStyle='rgba(25,28,32,0.28)';
- g.fillRect(0,0,tile,8);g.fillRect(0,tile-8,tile,8);
- g.strokeStyle='rgba(22,25,28,0.5)';g.lineWidth=2.5;
+ g.fillStyle='rgba(20,24,28,0.34)';
+ g.fillRect(0,0,tile,10);g.fillRect(0,tile-10,tile,10);
+ g.strokeStyle='rgba(18,21,24,0.58)';g.lineWidth=2.5;
  g.strokeRect(1.5,1.5,tile-3,tile-3);
  g.beginPath();g.moveTo(tile/2,0);g.lineTo(tile/2,tile);g.stroke();
  for(let rx=16;rx<tile;rx+=32){
-  g.fillStyle='rgba(25,28,32,0.45)';
-  g.fillRect(rx,12,3,3);g.fillRect(rx,tile-15,3,3);
+  g.fillStyle='rgba(20,23,27,0.52)';
+  g.fillRect(rx,14,3.5,3.5);g.fillRect(rx,tile-17,3.5,3.5);
  }
  const map=new THREE.CanvasTexture(c);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;
- return {map,bumpMap:makeBumpFromCanvas(c,1.15)};
+ return {map,bumpMap:makeBumpFromCanvas(c,1.25)};
 }
 
-/* リアルな波板コンテナテクスチャ */
 function makeCorrugatedTex(baseHex,darkHex,lightHex){
  const c=document.createElement('canvas');c.width=256;c.height=256;
  const g=c.getContext('2d');
@@ -226,52 +301,50 @@ function makeCorrugatedTex(baseHex,darkHex,lightHex){
   g.fillStyle=darkHex;g.fillRect(x,0,4,256);
   g.fillStyle=lightHex;g.fillRect(x+4,0,3,256);
  }
- for(let i=0;i<900;i++){
-  g.fillStyle='rgba(0,0,0,0.11)';
+ for(let i=0;i<1050;i++){
+  g.fillStyle='rgba(0,0,0,0.13)';
   g.fillRect(Math.random()*256,Math.random()*256,4,1.5);
  }
- g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(0,0,256,12);g.fillRect(0,244,256,12);
+ g.fillStyle='rgba(0,0,0,0.38)';g.fillRect(0,0,256,12);g.fillRect(0,244,256,12);
  const map=new THREE.CanvasTexture(c);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;
- return {map,bumpMap:makeBumpFromCanvas(c,1.3)};
+ return {map,bumpMap:makeBumpFromCanvas(c,1.35)};
 }
 
-/* リアルな木製バリケードテクスチャ */
 function makeWoodTex(){
  const c=document.createElement('canvas');c.width=256;c.height=256;
  const g=c.getContext('2d');
- g.fillStyle='#725333';g.fillRect(0,0,256,256);
+ g.fillStyle='#6d4e2f';g.fillRect(0,0,256,256);
  for(let y=0;y<256;y+=24){
-  g.fillStyle=y%48===0?'#674a2c':'#7b5b39';g.fillRect(0,y,256,22);
-  g.fillStyle='rgba(255,220,180,0.06)';g.fillRect(0,y+2,256,2);
-  g.fillStyle='#382614';g.fillRect(0,y+22,256,2);
+  g.fillStyle=y%48===0?'#624528':'#775635';g.fillRect(0,y,256,22);
+  g.fillStyle='rgba(255,220,180,0.065)';g.fillRect(0,y+2,256,2);
+  g.fillStyle='#342211';g.fillRect(0,y+22,256,2);
  }
- for(let i=0;i<900;i++){
-  g.fillStyle='rgba(20,12,4,0.16)';
-  g.fillRect(Math.random()*256,Math.random()*256,10,1);
+ for(let i=0;i<1000;i++){
+  g.fillStyle='rgba(18,10,3,0.18)';
+  g.fillRect(Math.random()*256,Math.random()*256,11,1);
  }
  const map=new THREE.CanvasTexture(c);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;
- return {map,bumpMap:makeBumpFromCanvas(c,1.2)};
+ return {map,bumpMap:makeBumpFromCanvas(c,1.25)};
 }
 
-/* 土嚢布目テクスチャ */
 function makeSandbagTex(){
  const c=document.createElement('canvas');c.width=128;c.height=128;
  const g=c.getContext('2d');
- g.fillStyle='#8d7955';g.fillRect(0,0,128,128);
- g.strokeStyle='rgba(45,35,20,0.22)';g.lineWidth=1;
+ g.fillStyle='#897551';g.fillRect(0,0,128,128);
+ g.strokeStyle='rgba(40,30,16,0.26)';g.lineWidth=1;
  for(let i=0;i<128;i+=4){
   g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();
   g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke();
  }
- for(let i=0;i<400;i++){
-  g.fillStyle='rgba(25,20,10,0.12)';
+ for(let i=0;i<450;i++){
+  g.fillStyle='rgba(22,17,8,0.14)';
   g.fillRect(Math.random()*128,Math.random()*128,2,2);
  }
  const map=new THREE.CanvasTexture(c);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;
- return {map,bumpMap:makeBumpFromCanvas(c,1.2)};
+ return {map,bumpMap:makeBumpFromCanvas(c,1.25)};
 }
 
 const floorTex=makeConcreteFloorTex(512);
@@ -280,10 +353,10 @@ floorTex.map.repeat.set(16,13);floorTex.bumpMap.repeat.set(16,13);
 const wallTex=makeWallPanelTex(256);
 wallTex.map.repeat.set(10,2);wallTex.bumpMap.repeat.set(10,2);
 
-const blueCorrugated=makeCorrugatedTex('#1f4355','rgba(7,16,22,0.48)','rgba(155,205,228,0.24)');
+const blueCorrugated=makeCorrugatedTex('#1c3f52','rgba(6,15,21,0.5)','rgba(160,210,235,0.25)');
 blueCorrugated.map.repeat.set(3,1);blueCorrugated.bumpMap.repeat.set(3,1);
 
-const redCorrugated=makeCorrugatedTex('#66322b','rgba(22,9,7,0.48)','rgba(235,160,145,0.24)');
+const redCorrugated=makeCorrugatedTex('#622e27','rgba(20,8,6,0.5)','rgba(240,165,150,0.25)');
 redCorrugated.map.repeat.set(3,1);redCorrugated.bumpMap.repeat.set(3,1);
 
 const woodCorrugated=makeWoodTex();
@@ -293,27 +366,27 @@ const sandCorrugated=makeSandbagTex();
 sandCorrugated.map.repeat.set(2,1);sandCorrugated.bumpMap.repeat.set(2,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorTex.map,bumpMap:floorTex.bumpMap,bumpScale:.024,roughness:.82,metalness:.16}),
- wall:new THREE.MeshStandardMaterial({map:wallTex.map,bumpMap:wallTex.bumpMap,bumpScale:.02,roughness:.84,metalness:.1}),
- dark:new THREE.MeshStandardMaterial({color:0x202529,roughness:.52,metalness:.62}),
- blue:new THREE.MeshStandardMaterial({map:blueCorrugated.map,bumpMap:blueCorrugated.bumpMap,bumpScale:.03,roughness:.44,metalness:.58}),
- red:new THREE.MeshStandardMaterial({map:redCorrugated.map,bumpMap:redCorrugated.bumpMap,bumpScale:.03,roughness:.44,metalness:.58}),
- wood:new THREE.MeshStandardMaterial({map:woodCorrugated.map,bumpMap:woodCorrugated.bumpMap,bumpScale:.026,roughness:.76,metalness:.1}),
- sand:new THREE.MeshStandardMaterial({map:sandCorrugated.map,bumpMap:sandCorrugated.bumpMap,bumpScale:.024,roughness:.9,metalness:.05}),
- metal:new THREE.MeshStandardMaterial({color:0x656e75,metalness:.84,roughness:.25}),
- skin:new THREE.MeshStandardMaterial({color:0xb8815f,roughness:.66,metalness:.03}),
- glove:new THREE.MeshStandardMaterial({color:0x171b1f,roughness:.78,metalness:.18}),
- black:new THREE.MeshStandardMaterial({color:0x131618,metalness:.65,roughness:.34}),
- slide:new THREE.MeshStandardMaterial({color:0x828c92,metalness:.94,roughness:.18}),
- enemy:new THREE.MeshStandardMaterial({color:0x9c2e28,roughness:.64,metalness:.18}),
- enemyDark:new THREE.MeshStandardMaterial({color:0x22272d,roughness:.56,metalness:.42}),
- visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x883200,emissiveIntensity:1.25,roughness:.18,metalness:.85})
+ floor:new THREE.MeshStandardMaterial({map:floorTex.map,bumpMap:floorTex.bumpMap,bumpScale:.028,roughness:.8,metalness:.18}),
+ wall:new THREE.MeshStandardMaterial({map:wallTex.map,bumpMap:wallTex.bumpMap,bumpScale:.024,roughness:.82,metalness:.12}),
+ dark:new THREE.MeshStandardMaterial({color:0x1d2227,roughness:.48,metalness:.68}),
+ blue:new THREE.MeshStandardMaterial({map:blueCorrugated.map,bumpMap:blueCorrugated.bumpMap,bumpScale:.034,roughness:.42,metalness:.62}),
+ red:new THREE.MeshStandardMaterial({map:redCorrugated.map,bumpMap:redCorrugated.bumpMap,bumpScale:.034,roughness:.42,metalness:.62}),
+ wood:new THREE.MeshStandardMaterial({map:woodCorrugated.map,bumpMap:woodCorrugated.bumpMap,bumpScale:.03,roughness:.74,metalness:.12}),
+ sand:new THREE.MeshStandardMaterial({map:sandCorrugated.map,bumpMap:sandCorrugated.bumpMap,bumpScale:.028,roughness:.88,metalness:.06}),
+ metal:new THREE.MeshStandardMaterial({color:0x6a737a,metalness:.88,roughness:.24}),
+ skin:new THREE.MeshStandardMaterial({color:0xb8815f,roughness:.64,metalness:.03}),
+ glove:new THREE.MeshStandardMaterial({color:0x15191d,roughness:.76,metalness:.2}),
+ black:new THREE.MeshStandardMaterial({color:0x111417,metalness:.7,roughness:.32}),
+ slide:new THREE.MeshStandardMaterial({color:0x869097,metalness:.95,roughness:.17}),
+ enemy:new THREE.MeshStandardMaterial({color:0x9c2e28,roughness:.62,metalness:.2}),
+ enemyDark:new THREE.MeshStandardMaterial({color:0x20252b,roughness:.54,metalness:.46}),
+ visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x993800,emissiveIntensity:1.3,roughness:.16,metalness:.88})
 };
 
 const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=3.35,radius=.28;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,32),mat.floor);
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(40,30),new THREE.MeshStandardMaterial({color:0x52565a,roughness:.9,metalness:.12,side:THREE.DoubleSide}));
+const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(40,30),new THREE.MeshStandardMaterial({color:0x4b5055,roughness:.88,metalness:.16,side:THREE.DoubleSide}));
 ceiling.rotation.x=Math.PI/2;ceiling.position.y=CEILING_BOTTOM;scene.add(ceiling);
 
 const colliders=[],worldTargets=[];
@@ -342,6 +415,7 @@ for(let x=-16;x<=16;x+=8){
 }
 for(let z=-12;z<=12;z+=6){
  box(0,3.18,z,39,.18,.24,mat.dark,false,true);
+ box(0,3.25,z,39,.08,.48,mat.metal,false,false);
  box(-19.7,1.6,z,.24,3.1,.34,mat.dark,false,true);
  box(19.7,1.6,z,.24,3.1,.34,mat.dark,false,true);
  const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,.24),new THREE.MeshBasicMaterial({color:0xfff3d6}));
@@ -412,7 +486,7 @@ const status=document.getElementById('status'),hpBar=document.getElementById('hp
 const bots=[];
 function updateHUD(){
  status.innerHTML=`HP: ${playerHP} | KILLS: ${kills}<br>AMMO: ${ammo} / ${reserveAmmo}${reloading?' | RELOADING':''} | ENEMIES: ${bots.filter(b=>b.alive).length}`;
- hpBar.style.width=playerHP+'%';hpBar.style.background=playerHP<=30?'#e54848':'#55d77d';
+ hpBar.style.width=playerHP+'%';hpBar.style.background=playerHP<=30?'linear-gradient(90deg,#e04848,#ff7b7b)':'linear-gradient(90deg,#36c978,#76ebb0)';
 }
 let reloadProgress=0;
 
@@ -936,21 +1010,22 @@ function chooseFlankPoint(b){
 }
 function stepBotToward(b,tx,tz,speed,dt){
  const dx=tx-b.group.position.x,dz=tz-b.group.position.z,d=Math.hypot(dx,dz);
- if(d<.25)return true;
+ if(d<.35)return true;
  const step=Math.min(d,speed*dt);
  moveBot(b.group,dx/d*step,dz/d*step);
- return d-step<.25;
+ return d-step<.35;
 }
 function aimBotAt(b,tx,tz,dt){
  b.group.rotation.x=0;
  b.group.rotation.z=0;
  const dx=tx-b.group.position.x,dz=tz-b.group.position.z;
- if(Math.hypot(dx,dz)<.05)return;
+ if(Math.hypot(dx,dz)<.25)return;
  const desired=Math.atan2(-dx,-dz);
  let diff=desired-b.group.rotation.y;
  while(diff>Math.PI)diff-=Math.PI*2;
  while(diff<-Math.PI)diff+=Math.PI*2;
- b.group.rotation.y+=diff*Math.min(1,dt*12);
+ if(Math.abs(diff)<.025)return;
+ b.group.rotation.y+=diff*Math.min(1,dt*7.5);
 }
 function animateBotLimbs(b,speed,dt){
  b.group.rotation.x=0;
@@ -1094,34 +1169,50 @@ const minimapCanvas=document.getElementById('minimapCanvas');
 const minimapCtx=minimapCanvas.getContext('2d');
 function drawMinimap(){
  const w=minimapCanvas.width,h=minimapCanvas.height;
+ const cx=w/2,cy=h/2,scale=w/34;
  minimapCtx.clearRect(0,0,w,h);
- minimapCtx.fillStyle='#101820';minimapCtx.fillRect(0,0,w,h);
- function toMapX(x){return ((x+20)/40)*w}
- function toMapY(z){return ((z+15)/30)*h}
- minimapCtx.fillStyle='#3d4954';
+ minimapCtx.fillStyle='#0d151e';minimapCtx.fillRect(0,0,w,h);
+
+ minimapCtx.save();
+ minimapCtx.translate(cx,cy);
+ minimapCtx.rotate(-player.yaw);
+
+ minimapCtx.strokeStyle='rgba(255,255,255,0.06)';
+ minimapCtx.lineWidth=1;
+ for(let g=-20;g<=20;g+=5){
+  minimapCtx.beginPath();
+  minimapCtx.moveTo(g*scale,-30*scale);minimapCtx.lineTo(g*scale,30*scale);
+  minimapCtx.moveTo(-30*scale,g*scale);minimapCtx.lineTo(30*scale,g*scale);
+  minimapCtx.stroke();
+ }
+
+ minimapCtx.fillStyle='#455463';
  for(const c of colliders){
   if(c.type==='step'||c.top<.8)continue;
+  const rx=(c.x-player.x)*scale;
+  const rz=(c.z-player.z)*scale;
   if(c.cylinder){
    minimapCtx.beginPath();
-   minimapCtx.arc(toMapX(c.x),toMapY(c.z),(c.radius/40)*w,0,Math.PI*2);
+   minimapCtx.arc(rx,rz,c.radius*scale,0,Math.PI*2);
    minimapCtx.fill();
   }else{
-   const rx=toMapX(c.x-c.hx),ry=toMapY(c.z-c.hz);
-   minimapCtx.fillRect(rx,ry,(c.hx*2/40)*w,(c.hz*2/30)*h);
+   minimapCtx.fillRect(rx-c.hx*scale,rz-c.hz*scale,c.hx*2*scale,c.hz*2*scale);
   }
  }
+
  for(const b of bots){
   if(!b.alive)continue;
-  const bx=toMapX(b.group.position.x),by=toMapY(b.group.position.z);
-  minimapCtx.fillStyle='#ff4d4d';
-  minimapCtx.beginPath();minimapCtx.arc(bx,by,5,0,Math.PI*2);minimapCtx.fill();
+  const bx=(b.group.position.x-player.x)*scale;
+  const bz=(b.group.position.z-player.z)*scale;
+  minimapCtx.fillStyle='#ff5454';
+  minimapCtx.beginPath();minimapCtx.arc(bx,bz,5.5,0,Math.PI*2);minimapCtx.fill();
+  minimapCtx.strokeStyle='#ffd6d6';minimapCtx.lineWidth=1.2;minimapCtx.stroke();
  }
- const px=toMapX(player.x),py=toMapY(player.z);
- minimapCtx.save();minimapCtx.translate(px,py);minimapCtx.rotate(-player.yaw);
- minimapCtx.fillStyle='#45bd91';
- minimapCtx.beginPath();minimapCtx.moveTo(0,-8);minimapCtx.lineTo(6,6);minimapCtx.lineTo(-6,6);minimapCtx.closePath();minimapCtx.fill();
- minimapCtx.strokeStyle='#ffffff';minimapCtx.lineWidth=1.5;minimapCtx.stroke();
  minimapCtx.restore();
+
+ minimapCtx.fillStyle='#45bd91';
+ minimapCtx.beginPath();minimapCtx.moveTo(cx,cy-9);minimapCtx.lineTo(cx+6.5,cy+6.5);minimapCtx.lineTo(cx-6.5,cy+6.5);minimapCtx.closePath();minimapCtx.fill();
+ minimapCtx.strokeStyle='#ffffff';minimapCtx.lineWidth=1.6;minimapCtx.stroke();
 }
 
 const settingsBtn=document.getElementById('settingsBtn');
