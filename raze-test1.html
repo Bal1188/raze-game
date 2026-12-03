@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>RAZE 3D KILLHOUSE</title>
 <style>
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;touch-action:none;font-family:Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.9)}
+#game{position:fixed;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.9);touch-action:none}
 #title{position:absolute;top:12px;left:14px;font-size:14px;letter-spacing:3px;font-weight:bold}
 #status{position:absolute;top:35px;left:14px;font-size:12px;line-height:1.6}
 #minimap{position:absolute;left:12px;top:88px;width:125px;height:125px;border:2px solid #d5d9dc;border-radius:9px;background:#0d161ee6;overflow:hidden}
@@ -271,7 +271,6 @@ for(let z=-12;z<=12;z+=6){
 }
 
 /* Killhouse風マップ配置（中央タワー・コンテナ・右のシュートハウス・低壁＆クレート） */
-// 中央の鉄骨タワー/センター遮蔽物
 box(0,0.65,0,2.4,1.3,2.4,mat.metal,true,true,'wall',true,true);
 box(0,2.2,0,2.0,0.22,2.0,mat.dark,false,true,'wall',true,true);
 for(const cx of [-0.88,0.88]){
@@ -280,7 +279,6 @@ for(const cx of [-0.88,0.88]){
  }
 }
 
-// 左側（西）のコンテナ＆木製クレート・低壁
 function container(x,z,sx,sz,material,rotY=0){
  const g=new THREE.Group();
  g.position.set(x,0,z);
@@ -293,7 +291,6 @@ function container(x,z,sx,sz,material,rotY=0){
  topTrim.position.y=2.42;g.add(topTrim);
  const botTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.06,.12,sz+.06),mat.dark);
  botTrim.position.y=0.06;g.add(botTrim);
- // 回転対応のためOBB/矩形コライダー登録（近似AABB）
  const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
  const hx=(sx*cos+sz*sin)/2,hz=(sx*sin+sz*cos)/2;
  colliders.push({x,z,hx,hz,bottom:0,top:2.4,type:'wall'});
@@ -301,27 +298,23 @@ function container(x,z,sx,sz,material,rotY=0){
 container(-9.5,-5.5,6.8,2.4,mat.rust,0.18);
 container(-8.2,1.2,6.4,2.4,mat.blue,-0.22);
 
-// 左手前の木製パレット＆低ウォール
 box(-14.5,0.45,5.5,2.2,0.9,1.8,mat.wood,true,true,'platform',true,true);
 box(-14.5,0.22,3.9,2.2,0.44,0.9,mat.wood,true,true,'step',true,true);
 wall(-12.5,9.5,4.6,0.32,mat.wall,1.15);
 
-// 右側（東）のキルハウス・シュートハウス構造（黄土色壁・複数レーン）
 wall(10.5,-6.5,0.32,5.6,mat.tanWall,2.5);
 wall(15.5,-6.5,0.32,5.6,mat.tanWall,2.5);
 wall(12.2,-9.2,3.4,0.32,mat.tanWall,2.5);
 wall(13.8,-3.8,3.4,0.32,mat.tanWall,2.5);
 box(13.0,0.5,-6.5,1.4,1.0,1.1,mat.wood,true,true,'wall',true,true);
 
-// 右手前の低遮蔽物＆木箱群
 box(11.5,0.55,6.2,3.2,1.1,1.3,mat.wood,true,true,'wall',true,true);
 wall(15.5,8.5,0.32,4.4,mat.wall,1.2);
 
-// 前後中央レーンのバリケード＆サンドバッグ
 box(-3.5,0.55,-7.5,3.2,1.1,0.35,mat.wood,true,true,'wall',true,true);
 box(4.2,0.55,7.2,3.4,1.1,0.35,mat.wood,true,true,'wall',true,true);
 for(let i=0;i<3;i++){
- const sb=box(-1.5+i*1.05,0.18,11.2,1.0,0.36,0.55,mat.sand,true,true,'platform',true,true);
+ box(-1.5+i*1.05,0.18,11.2,1.0,0.36,0.55,mat.sand,true,true,'platform',true,true);
 }
 
 /* プレイヤー状態 */
@@ -560,7 +553,7 @@ function shoot(){
  if(ammo===0&&reserveAmmo>0)startReload();
 }
 
-/* プレイヤー移動・衝突（ジャンプ時の減速を解消） */
+/* プレイヤー移動・衝突 */
 function getFloorHeight(x,z){
  let h=0;
  for(const c of colliders){
@@ -621,7 +614,6 @@ function canMoveTo(x,z){
   if(nf-player.floorY>.52)return false;
   return !blocked(x,z,nf);
  }
- // 空中では足元の高さではなく現在の高さ(player.floorY+player.jump)で判定し、段差上空でも鈍くならないようにする
  return !blocked(x,z,player.floorY+player.jump);
 }
 function tryMove(x,z){
@@ -668,7 +660,7 @@ function updateCamera(){
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-/* 敵ボット（埋まり防止・普通サイズ BOT_SCALE=1.0） */
+/* 敵ボット */
 const BOT_SCALE=1.0;
 const botWaypoints=[[-13,-10],[0,-10],[12,-10],[13,2],[11,11],[0,11],[-13,8],[-15,0]];
 const flankSides=[-1,1,0];
@@ -1124,6 +1116,20 @@ function endLook(e){lookPointers.delete(e.pointerId)}
 look.addEventListener('pointerup',endLook);look.addEventListener('pointercancel',endLook);
 look.addEventListener('lostpointercapture',endLook);
 
+/* Safariダブルタップズーム完全抑止 */
+let lastTapTime=0;
+document.addEventListener('touchend',e=>{
+ if(e.target.closest('#settingsPanel')||e.target.tagName==='INPUT')return;
+ const now=Date.now();
+ if(now-lastTapTime<320){
+  e.preventDefault();
+ }
+ lastTapTime=now;
+},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
+
 /* ボタン配置カスタマイズ */
 const panel=document.getElementById('settingsPanel');
 let layoutEditing=false;
@@ -1310,7 +1316,6 @@ function animate(){
    }
   }else if(strength>.05){
    const f=-joy.y,side=joy.x,s=Math.sin(player.yaw),c=Math.cos(player.yaw);
-   // ジャンプ中は水平速度を維持して壁・障害物付近でも鈍くならないようにする
    const airBoost=player.grounded?1.0:1.12;
    movePlayer((side*c-f*s)*speed*airBoost*dt,(-side*s-f*c)*speed*airBoost*dt);
   }
