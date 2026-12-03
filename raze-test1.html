@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RAZE </title>
+<title>RAZE 3D KILLHOUSE EXPANDED</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;touch-action:none;font-family:Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;touch-action:none;font-family:Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #game{position:fixed;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.9);touch-action:none}
+#hud{position:fixed;inset:0;color:white;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.92);touch-action:none}
 #title{position:absolute;top:12px;left:14px;font-size:14px;letter-spacing:3px;font-weight:bold}
 #status{position:absolute;top:35px;left:14px;font-size:12px;line-height:1.6}
-#minimap{position:absolute;left:12px;top:88px;width:125px;height:125px;border:2px solid #d5d9dc;border-radius:9px;background:#0d161ee6;overflow:hidden}
+#minimap{position:absolute;left:12px;top:88px;width:128px;height:128px;border:2px solid #d5d9dc;border-radius:9px;background:#0b131aeb;overflow:hidden}
 #minimapCanvas{width:100%;height:100%;display:block}
 #crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:white;box-shadow:0 0 4px rgba(0,0,0,0.8)}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:white;box-shadow:0 0 4px rgba(0,0,0,0.85)}
 #crosshair:before{width:2px;height:18px;left:8px}
 #crosshair:after{height:2px;width:18px;top:8px}
 #look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
@@ -31,7 +31,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;tou
 .panelBtn.selected{background:#176b49}
 #sensitivity{width:100%;accent-color:#45bd91;touch-action:pan-x}
 #hint{position:absolute;bottom:165px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
-#start,#gameOver{position:fixed;inset:0;background:#0e151ced;color:white;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:25px}
+#start,#gameOver{position:fixed;inset:0;background:#0c1218ed;color:white;display:flex;align-items:center;justify-content:center;z-index:20;text-align:center;padding:25px}
 #gameOver{display:none;background:#160d0df0;z-index:30}
 .overlay button{padding:14px 34px;border:0;border-radius:10px;background:#c43b2e;color:white;font-size:18px;font-weight:bold;margin-top:15px}
 .hpWrap{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:150px;text-align:center;font-size:12px}
@@ -44,13 +44,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;tou
 <body>
 <div id="game"></div>
 <div id="hud">
- <div id="title">RAZE / KILLHOUSE 3D</div>
- <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 3</div>
+ <div id="title">RAZE / KILLHOUSE 2X</div>
+ <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 4</div>
  <div class="hpWrap">PLAYER HP<div class="hpBack"><div id="hpBar"></div></div></div>
- <div id="minimap"><canvas id="minimapCanvas" width="250" height="250"></canvas></div>
+ <div id="minimap"><canvas id="minimapCanvas" width="256" height="256"></canvas></div>
  <div id="crosshair"></div><div id="look"></div>
  <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
- <div id="hint">左：移動・ダッシュ / 右：視点 / FIRE長押し：ADS連射</div>
+ <div id="hint">左：移動・ダッシュ / 右：視点 / CROUCH長押し：即伏せ / ハシゴ：上へ登る</div>
  <div class="btn movable" id="crouch">CROUCH</div>
  <div class="btn movable" id="jump">JUMP</div>
  <div class="btn movable" id="reload">RELOAD</div>
@@ -72,8 +72,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1014;tou
  </div>
 </div>
 <div id="start" class="overlay"><div>
- <h1>RAZE 3D</h1><p>KILLHOUSE TRAINING ARENA</p>
- <p>格納庫の遮蔽物と高レーンを活かして敵を制圧せよ。</p>
+ <h1>RAZE 3D</h1><p>KILLHOUSE EXPANDED ARENA (80m x 60m)</p>
+ <p>中央ヤグラのハシゴ・両端寄りの階段高台・重厚な遮蔽物を制圧せよ。</p>
  <button id="startBtn">START</button>
 </div></div>
 <div id="gameOver" class="overlay"><div>
@@ -86,10 +86,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const root=document.getElementById('game');
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x2f363e);
-scene.fog=new THREE.FogExp2(0x2f363e,0.02);
+scene.background=new THREE.Color(0x252b32);
+scene.fog=new THREE.FogExp2(0x252b32,0.013);
 
-const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,120);
+const camera=new THREE.PerspectiveCamera(82,innerWidth/innerHeight,.04,160);
 camera.rotation.order='YXZ';
 scene.add(camera);
 
@@ -98,37 +98,37 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.1;
+renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
-/* 格納庫ライティング＆影 */
-scene.add(new THREE.HemisphereLight(0xa8bdd0,0x22201d,1.35));
-const sun=new THREE.DirectionalLight(0xffe6c2,2.45);
-sun.position.set(-12,24,10);
+/* 重厚なライティングと影 */
+scene.add(new THREE.HemisphereLight(0x9ab0c4,0x1d1b18,1.25));
+const sun=new THREE.DirectionalLight(0xffe2b8,2.55);
+sun.position.set(-22,36,18);
 sun.castShadow=true;
 sun.shadow.mapSize.width=1024;
 sun.shadow.mapSize.height=1024;
-sun.shadow.camera.near=2;
-sun.shadow.camera.far=68;
-sun.shadow.camera.left=-24;
-sun.shadow.camera.right=24;
-sun.shadow.camera.top=22;
-sun.shadow.camera.bottom=-22;
+sun.shadow.camera.near=4;
+sun.shadow.camera.far=110;
+sun.shadow.camera.left=-45;
+sun.shadow.camera.right=45;
+sun.shadow.camera.top=36;
+sun.shadow.camera.bottom=-36;
 sun.shadow.bias=-0.0005;
 scene.add(sun);
 
-const fillLight=new THREE.DirectionalLight(0x7497bd,0.8);
-fillLight.position.set(15,10,-12);
-scene.add(fillLight);
+const rimLight=new THREE.DirectionalLight(0x6b8fb8,0.85);
+rimLight.position.set(24,18,-22);
+scene.add(rimLight);
 
 /* テクスチャ生成 */
 function makeGridTex(baseHex,lineHex,grainHex,tile=128){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
  g.fillStyle=baseHex;g.fillRect(0,0,tile,tile);
- for(let i=0;i<650;i++){
+ for(let i=0;i<750;i++){
   g.fillStyle=i%2?grainHex:'rgba(255,255,255,0.045)';
   g.fillRect(Math.random()*tile,Math.random()*tile,2,2);
  }
@@ -143,12 +143,12 @@ function makeBumpTex(tile=128){
  const c=document.createElement('canvas');c.width=tile;c.height=tile;
  const g=c.getContext('2d');
  g.fillStyle='#808080';g.fillRect(0,0,tile,tile);
- for(let i=0;i<850;i++){
-  const v=92+Math.floor(Math.random()*72);
+ for(let i=0;i<950;i++){
+  const v=88+Math.floor(Math.random()*80);
   g.fillStyle=`rgb(${v},${v},${v})`;
   g.fillRect(Math.random()*tile,Math.random()*tile,2,2);
  }
- g.strokeStyle='#444444';g.lineWidth=3;
+ g.strokeStyle='#404040';g.lineWidth=3;
  g.strokeRect(1,1,tile-2,tile-2);
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;
@@ -162,7 +162,7 @@ function makeCorrugatedTex(baseHex,darkHex,lightHex){
   g.fillStyle=darkHex;g.fillRect(x,0,3,128);
   g.fillStyle=lightHex;g.fillRect(x+3,0,2,128);
  }
- g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(0,0,128,7);g.fillRect(0,121,128,7);
+ g.fillStyle='rgba(0,0,0,0.28)';g.fillRect(0,0,128,8);g.fillRect(0,120,128,8);
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
  return t;
@@ -170,39 +170,42 @@ function makeCorrugatedTex(baseHex,darkHex,lightHex){
 function makeWoodTex(){
  const c=document.createElement('canvas');c.width=128;c.height=128;
  const g=c.getContext('2d');
- g.fillStyle='#795836';g.fillRect(0,0,128,128);
+ g.fillStyle='#6e4e2e';g.fillRect(0,0,128,128);
  for(let y=0;y<128;y+=16){
-  g.fillStyle=y%32===0?'#6e4f2f':'#83603c';g.fillRect(0,y,128,15);
-  g.fillStyle='#422c16';g.fillRect(0,y+15,128,2);
+  g.fillStyle=y%32===0?'#634527':'#785634';g.fillRect(0,y,128,15);
+  g.fillStyle='#382411';g.fillRect(0,y+15,128,2);
  }
  const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
  return t;
 }
 
-const bumpTex=makeBumpTex();bumpTex.repeat.set(18,14);
-const floorTex=makeGridTex('#575b5f','rgba(20,24,28,0.45)','rgba(12,14,16,0.14)');
-floorTex.repeat.set(18,14);
-const wallTex=makeGridTex('#6a7078','rgba(22,26,30,0.42)','rgba(15,17,20,0.12)');
-wallTex.repeat.set(8,2);
-const blueContainerTex=makeCorrugatedTex('#29526b','rgba(10,22,32,0.42)','rgba(130,185,220,0.18)');
-blueContainerTex.repeat.set(3,1);
-const rustContainerTex=makeCorrugatedTex('#7c4638','rgba(34,15,10,0.42)','rgba(220,155,135,0.18)');
-rustContainerTex.repeat.set(3,1);
-const tanWallTex=makeGridTex('#8c7c5b','rgba(35,30,20,0.38)','rgba(20,18,14,0.12)');
-tanWallTex.repeat.set(4,2);
+const bumpTex=makeBumpTex();bumpTex.repeat.set(28,22);
+const floorTex=makeGridTex('#4b4f54','rgba(16,20,24,0.52)','rgba(10,12,14,0.18)');
+floorTex.repeat.set(28,22);
+const wallTex=makeGridTex('#5e646c','rgba(18,22,26,0.48)','rgba(12,14,16,0.16)');
+wallTex.repeat.set(14,2);
+const hazardTex=makeGridTex('#8c6a24','rgba(22,22,22,0.65)','rgba(30,24,10,0.18)');
+hazardTex.repeat.set(2,1);
+const blueTex=makeCorrugatedTex('#224b66','rgba(8,18,28,0.48)','rgba(125,180,215,0.20)');
+blueTex.repeat.set(3,1);
+const rustTex=makeCorrugatedTex('#783f32','rgba(30,12,8,0.48)','rgba(220,150,130,0.20)');
+rustTex.repeat.set(3,1);
+const oliveTex=makeGridTex('#45523d','rgba(15,20,14,0.48)','rgba(10,14,10,0.16)');
+oliveTex.repeat.set(3,2);
 const woodTex=makeWoodTex();woodTex.repeat.set(2,1);
 
 const mat={
- floor:new THREE.MeshStandardMaterial({map:floorTex,bumpMap:bumpTex,bumpScale:0.03,roughness:.88,metalness:.14}),
- wall:new THREE.MeshStandardMaterial({map:wallTex,bumpMap:bumpTex,bumpScale:0.025,roughness:.84,metalness:.22}),
- dark:new THREE.MeshStandardMaterial({color:0x1f2429,roughness:.62,metalness:.48}),
- blue:new THREE.MeshStandardMaterial({map:blueContainerTex,roughness:.54,metalness:.48}),
- rust:new THREE.MeshStandardMaterial({map:rustContainerTex,roughness:.58,metalness:.45}),
- tanWall:new THREE.MeshStandardMaterial({map:tanWallTex,roughness:.82,metalness:.15}),
+ floor:new THREE.MeshStandardMaterial({map:floorTex,bumpMap:bumpTex,bumpScale:0.035,roughness:.88,metalness:.16}),
+ wall:new THREE.MeshStandardMaterial({map:wallTex,bumpMap:bumpTex,bumpScale:0.03,roughness:.82,metalness:.26}),
+ dark:new THREE.MeshStandardMaterial({color:0x1b2025,roughness:.58,metalness:.55}),
+ hazard:new THREE.MeshStandardMaterial({map:hazardTex,roughness:.72,metalness:.25}),
+ blue:new THREE.MeshStandardMaterial({map:blueTex,roughness:.52,metalness:.5}),
+ rust:new THREE.MeshStandardMaterial({map:rustTex,roughness:.56,metalness:.46}),
+ olive:new THREE.MeshStandardMaterial({map:oliveTex,roughness:.78,metalness:.22}),
  wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.84}),
- sand:new THREE.MeshStandardMaterial({color:0x978563,roughness:.94}),
- metal:new THREE.MeshStandardMaterial({color:0x525a61,metalness:.68,roughness:.34}),
+ sand:new THREE.MeshStandardMaterial({color:0x968360,roughness:.94}),
+ metal:new THREE.MeshStandardMaterial({color:0x4e5760,metalness:.72,roughness:.32}),
  skin:new THREE.MeshStandardMaterial({color:0xb8815f,roughness:.72}),
  glove:new THREE.MeshStandardMaterial({color:0x181c20,roughness:.85,metalness:.12}),
  black:new THREE.MeshStandardMaterial({color:0x14171a,metalness:.55,roughness:.38}),
@@ -212,24 +215,25 @@ const mat={
  visor:new THREE.MeshStandardMaterial({color:0xffb84d,emissive:0x883200})
 };
 
-const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=4.4,radius=.28;
+const PLAYER_HEIGHT=1.65,CEILING_BOTTOM=8.5,radius=.28;
 
-/* 格納庫フロア */
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(42,32),mat.floor);
+/* 2倍サイズの長方形マップ（x: -40..40, z: -30..30） */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(84,64),mat.floor);
 floor.rotation.x=-Math.PI/2;
 floor.receiveShadow=true;
 scene.add(floor);
 
-/* 格納庫床のライン＆鉄骨柱（Killhouse雰囲気） */
-for(const lx of [-6,0,6]){
- const strip=new THREE.Mesh(new THREE.PlaneGeometry(0.32,30),mat.dark);
+/* レーン床ライン */
+for(const lx of [-14,0,14]){
+ const strip=new THREE.Mesh(new THREE.PlaneGeometry(0.45,58),mat.dark);
  strip.rotation.x=-Math.PI/2;
- strip.position.set(lx,0.004,0);
+ strip.position.set(lx,0.005,0);
  strip.receiveShadow=true;
  scene.add(strip);
 }
 
-const colliders=[],worldTargets=[];
+const colliders=[],worldTargets=[],ladders=[];
+
 function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castShadow=true,receiveShadow=true){
  const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
  m.position.set(x,y,z);
@@ -244,87 +248,162 @@ function box(x,y,z,sx,sy,sz,material,solid=true,shootable=true,type='auto',castS
  if(shootable)worldTargets.push(m);
  return m;
 }
-function wall(x,z,sx,sz,material=mat.wall,h=3.2){
+function wall(x,z,sx,sz,material=mat.wall,h=3.6){
  box(x,h/2,z,sx,h,sz,material,true,true,'wall',true,true);
  const alongX=sx>=sz;
- box(x,.13,z,alongX?sx:sx+.06,.26,alongX?sz+.06:sz,mat.dark,false,true,'wall',false,true);
+ box(x,.14,z,alongX?sx:sx+.08,.28,alongX?sz+.08:sz,mat.dark,false,true,'wall',false,true);
 }
 
-/* 格納庫外周壁（x: -20..20, z: -15..15） */
-wall(0,-15,40.5,.5,mat.wall,3.4);
-wall(0,15,40.5,.5,mat.wall,3.4);
-wall(-20,0,.5,30.5,mat.wall,3.4);
-wall(20,0,.5,30.5,mat.wall,3.4);
+/* 外周壁 */
+wall(0,-30,80.6,.6,mat.wall,3.8);
+wall(0,30,80.6,.6,mat.wall,3.8);
+wall(-40,0,.6,60.6,mat.wall,3.8);
+wall(40,0,.6,60.6,mat.wall,3.8);
 
-/* 鉄骨支柱＆格納庫ライト */
-for(let x=-16;x<=16;x+=8){
- box(x,1.7,-14.65,.34,3.3,.24,mat.dark,false,true);
- box(x,1.7,14.65,.34,3.3,.24,mat.dark,false,true);
+/* 外周鉄骨柱＆格納庫ライト */
+for(let x=-32;x<=32;x+=16){
+ box(x,1.9,-29.6,.42,3.7,.28,mat.dark,false,true);
+ box(x,1.9,29.6,.42,3.7,.28,mat.dark,false,true);
 }
-for(let z=-12;z<=12;z+=6){
- box(-19.65,1.7,z,.24,3.3,.34,mat.dark,false,true);
- box(19.65,1.7,z,.24,3.3,.34,mat.dark,false,true);
- const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,.24),new THREE.MeshBasicMaterial({color:0xfff1d4}));
- lamp.position.set(0,3.25,z);scene.add(lamp);
- const l=new THREE.PointLight(0xffedcc,0.95,11);
- l.position.set(0,3.05,z);scene.add(l);
+for(let z=-24;z<=24;z+=12){
+ box(-39.6,1.9,z,.28,3.7,.42,mat.dark,false,true);
+ box(39.6,1.9,z,.28,3.7,.42,mat.dark,false,true);
+ const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.6,.07,.28),new THREE.MeshBasicMaterial({color:0xfff1d4}));
+ lamp.position.set(0,3.65,z);scene.add(lamp);
+ const l=new THREE.PointLight(0xffedcc,1.15,15);
+ l.position.set(0,3.4,z);scene.add(l);
 }
 
-/* Killhouse風マップ配置（中央タワー・コンテナ・右のシュートハウス・低壁＆クレート） */
-box(0,0.65,0,2.4,1.3,2.4,mat.metal,true,true,'wall',true,true);
-box(0,2.2,0,2.0,0.22,2.0,mat.dark,false,true,'wall',true,true);
-for(const cx of [-0.88,0.88]){
- for(const cz of [-0.88,0.88]){
-  box(cx,1.7,cz,0.16,2.4,0.16,mat.dark,false,true);
+/* 1. 中央ヤグラ（x=0, z=0）：全体を見渡せる展望デッキ＋ハシゴ登り */
+const towerTopY=2.4;
+// 4本柱
+for(const px of [-2.4,2.4]){
+ for(const pz of [-2.4,2.4]){
+  box(px,towerTopY/2,pz,0.34,towerTopY,0.34,mat.dark,true,true,'wall',true,true);
  }
 }
+// 展望デッキ床（中央〜北側・西側・東側を広く見渡せる）
+box(0,towerTopY-0.12,0,5.2,0.24,5.2,mat.metal,true,true,'platform',true,true);
+// 展望デッキの腰壁/手すり（南側のハシゴ登り口は開ける）
+box(0,towerTopY+0.48,-2.45,5.2,0.96,0.18,mat.hazard,true,true,'wall',true,true);
+box(-2.45,towerTopY+0.48,0,0.18,0.96,5.2,mat.hazard,true,true,'wall',true,true);
+box(2.45,towerTopY+0.48,0,0.18,0.96,5.2,mat.hazard,true,true,'wall',true,true);
+box(-1.55,towerTopY+0.48,2.45,2.1,0.96,0.18,mat.hazard,true,true,'wall',true,true);
+box(1.55,towerTopY+0.48,2.45,2.1,0.96,0.18,mat.hazard,true,true,'wall',true,true);
+// ヤグラ1階部分の遮蔽ブロック
+box(-1.2,0.55,0,1.2,1.1,1.2,mat.olive,true,true,'wall',true,true);
+box(1.2,0.55,0,1.2,1.1,1.2,mat.olive,true,true,'wall',true,true);
 
+// ハシゴ（南面 z = 2.75 に設置、登って展望デッキへ上がれる）
+const ladderX=0,ladderZ=2.75;
+for(const rx of [-0.36,0.36]){
+ box(ladderX+rx,(towerTopY+0.3)/2,ladderZ,0.07,towerTopY+0.3,0.07,mat.hazard,false,true);
+}
+for(let ry=0.35;ry<=towerTopY+0.2;ry+=0.35){
+ box(ladderX,ry,ladderZ,0.72,0.05,0.05,mat.metal,false,true);
+}
+ladders.push({x:ladderX,z:ladderZ,radius:0.95,maxY:towerTopY});
+
+/* 2. 両端より少し真ん中に高台（マップ端側から階段で登る／広め＋テクニカル段差の両立） */
+function buildSideHighGround(cx,cz,topY,sideSign){
+ // sideSign: -1なら西側高台（マップ西端 x=-40 側から階段で登る）、+1なら東側高台（マップ東端 x=+40 側から階段で登る）
+ const mainW=7.6,mainD=8.4;
+ box(cx,topY/2,cz,mainW,topY,mainD,mat.olive,true,true,'platform',true,true);
+ // テクニカルな第2段ブロック（高台の一部をさらに0.65m高くして射線を工夫）
+ const subX=cx+sideSign*1.3;
+ box(subX,topY+0.325,cz-2.0,3.2,0.65,2.6,mat.metal,true,true,'platform',true,true);
+ box(subX,topY+0.16,cz-0.3,2.2,0.32,0.8,mat.step,true,true,'step',true,true);
+ // 高台上の腰壁（内側は撃ち下ろせるよう低め）
+ box(cx-sideSign*(mainW/2-0.15),topY+0.42,cz,0.22,0.84,mainD,mat.hazard,true,true,'wall',true,true);
+ box(cx,topY+0.42,cz-mainD/2+0.15,mainW,0.84,0.22,mat.hazard,true,true,'wall',true,true);
+ box(cx,topY+0.42,cz+mainD/2-0.15,mainW,0.84,0.22,mat.hazard,true,true,'wall',true,true);
+
+ // マップ端側（外周側）から登れる6段階段
+ const steps=6;
+ const stepDepth=0.62;
+ const stepHeight=topY/steps;
+ for(let i=0;i<steps;i++){
+  const h=stepHeight*(i+1);
+  const sx=cx+sideSign*(mainW/2+stepDepth*(steps-i)-stepDepth/2);
+  box(sx,h/2,cz,stepDepth,h,4.4,mat.step,true,true,'step',true,true);
+ }
+}
+// 左（西）側高台：x=-23, z=0（西端 x=-40 側から階段で登る）
+buildSideHighGround(-23,0,1.8,-1);
+// 右（東）側高台：x=23, z=0（東端 x=+40 側から階段で登る）
+buildSideHighGround(23,0,1.8,1);
+
+/* 3. 障害物の増量（ミリタリー/キルハウス/工場感） */
 function container(x,z,sx,sz,material,rotY=0){
  const g=new THREE.Group();
- g.position.set(x,0,z);
- g.rotation.y=rotY;
- scene.add(g);
- const body=new THREE.Mesh(new THREE.BoxGeometry(sx,2.4,sz),material);
- body.position.y=1.2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(sx,2.5,sz),material);
+ body.position.y=1.25;body.castShadow=true;body.receiveShadow=true;g.add(body);
  worldTargets.push(body);
- const topTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.06,.08,sz+.06),mat.dark);
- topTrim.position.y=2.42;g.add(topTrim);
- const botTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.06,.12,sz+.06),mat.dark);
- botTrim.position.y=0.06;g.add(botTrim);
+ const topTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.08,.09,sz+.08),mat.dark);
+ topTrim.position.y=2.52;g.add(topTrim);
+ const botTrim=new THREE.Mesh(new THREE.BoxGeometry(sx+.08,.14,sz+.08),mat.dark);
+ botTrim.position.y=0.07;g.add(botTrim);
  const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
- const hx=(sx*cos+sz*sin)/2,hz=(sx*sin+sz*cos)/2;
- colliders.push({x,z,hx,hz,bottom:0,top:2.4,type:'wall'});
+ colliders.push({x,z,hx:(sx*cos+sz*sin)/2,hz:(sx*sin+sz*cos)/2,bottom:0,top:2.5,type:'wall'});
 }
-container(-9.5,-5.5,6.8,2.4,mat.rust,0.18);
-container(-8.2,1.2,6.4,2.4,mat.blue,-0.22);
-
-box(-14.5,0.45,5.5,2.2,0.9,1.8,mat.wood,true,true,'platform',true,true);
-box(-14.5,0.22,3.9,2.2,0.44,0.9,mat.wood,true,true,'step',true,true);
-wall(-12.5,9.5,4.6,0.32,mat.wall,1.15);
-
-wall(10.5,-6.5,0.32,5.6,mat.tanWall,2.5);
-wall(15.5,-6.5,0.32,5.6,mat.tanWall,2.5);
-wall(12.2,-9.2,3.4,0.32,mat.tanWall,2.5);
-wall(13.8,-3.8,3.4,0.32,mat.tanWall,2.5);
-box(13.0,0.5,-6.5,1.4,1.0,1.1,mat.wood,true,true,'wall',true,true);
-
-box(11.5,0.55,6.2,3.2,1.1,1.3,mat.wood,true,true,'wall',true,true);
-wall(15.5,8.5,0.32,4.4,mat.wall,1.2);
-
-box(-3.5,0.55,-7.5,3.2,1.1,0.35,mat.wood,true,true,'wall',true,true);
-box(4.2,0.55,7.2,3.4,1.1,0.35,mat.wood,true,true,'wall',true,true);
-for(let i=0;i<3;i++){
- box(-1.5+i*1.05,0.18,11.2,1.0,0.36,0.55,mat.sand,true,true,'platform',true,true);
+function sandbags(x,z,n,rotY=0){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);g.rotation.y=rotY;scene.add(g);
+ for(let i=0;i<n;i++){
+  const bx=(i-(n-1)/2)*1.05;
+  const b1=new THREE.Mesh(new THREE.BoxGeometry(1.15,.28,.56),mat.sand);
+  b1.position.set(bx,.14,0);b1.castShadow=true;b1.receiveShadow=true;g.add(b1);worldTargets.push(b1);
+  const b2=new THREE.Mesh(new THREE.BoxGeometry(1.05,.22,.48),mat.sand);
+  b2.position.set(bx,.38,0);b2.castShadow=true;b2.receiveShadow=true;g.add(b2);worldTargets.push(b2);
+ }
+ const cos=Math.abs(Math.cos(rotY)),sin=Math.abs(Math.sin(rotY));
+ const len=n*1.05+0.2;
+ colliders.push({x,z,hx:Math.max(0.35,(len*cos+0.6*sin)/2),hz:Math.max(0.35,(len*sin+0.6*cos)/2),bottom:0,top:0.48,type:'platform'});
+}
+function crateStack(x,z,w,h,d,material=mat.wood){
+ box(x,h/2,z,w,h,d,material,true,true,'wall',true,true);
+ box(x,h+0.03,z,w+0.04,0.06,d+0.04,mat.dark,false,true);
 }
 
-/* プレイヤー状態 */
-const player={x:0,z:13.2,yaw:0,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0};
+// 北側（敵陣〜中盤）のコンテナ・壁・遮蔽物
+container(-11,-17,8.4,2.6,mat.rust,0.12);
+container(11,-17,8.4,2.6,mat.blue,-0.12);
+wall(-12,-23,7.5,0.4,mat.wall,2.8);
+wall(12,-23,7.5,0.4,mat.wall,2.8);
+wall(0,-25.5,9.0,0.4,mat.hazard,2.6);
+sandbags(-4.5,-11.5,4,0);
+sandbags(4.5,-11.5,4,0);
+crateStack(-13,-9.5,2.2,1.25,1.8,mat.wood);
+crateStack(13,-9.5,2.2,1.25,1.8,mat.wood);
+
+// 中盤〜南側（プレイヤー側）の遮蔽物
+container(-12,13.5,8.0,2.6,mat.blue,-0.15);
+container(12,13.5,8.0,2.6,mat.rust,0.15);
+sandbags(-5.5,11.5,4,0);
+sandbags(5.5,11.5,4,0);
+crateStack(-14,19.5,2.4,1.2,2.0,mat.wood);
+crateStack(14,19.5,2.4,1.2,2.0,mat.wood);
+crateStack(-3.5,18.5,1.8,1.15,1.4,mat.olive);
+crateStack(3.5,18.5,1.8,1.15,1.4,mat.olive);
+
+// 東西外周レーン（高台裏〜前後）の障害物
+crateStack(-34,-14,2.6,1.3,2.2,mat.wood);
+crateStack(-34,14,2.6,1.3,2.2,mat.wood);
+crateStack(34,-14,2.6,1.3,2.2,mat.wood);
+crateStack(34,14,2.6,1.3,2.2,mat.wood);
+sandbags(-33,0,4,Math.PI/2);
+sandbags(33,0,4,Math.PI/2);
+
+/* プレイヤー状態（スポーンは南端 z=26.5、敵は逆の北端 z=-24付近） */
+const PLAYER_SPAWN={x:0,z:26.5,yaw:0};
+const player={x:PLAYER_SPAWN.x,z:PLAYER_SPAWN.z,yaw:PLAYER_SPAWN.yaw,pitch:0,jump:0,vy:0,grounded:true,posture:0,floorY:0};
 const joy={x:0,y:0,pointer:null},lookPointers=new Map();
 let firePointer=null,fireLastX=0,fireLastY=0;
 let fireHeld=false,aiming=false,recoil=0,aimKick=0,flashTime=0;
 let sprinting=false,slideTime=0,slideCooldown=0,slideDX=0,slideDZ=0,slideSpeed=0;
 let fireMode='A';
-const MAG_SIZE=17,FIRE_INTERVAL=.20,ADS_READY_FOV=59,RELOAD_TIME=2.25,JUMP_VELOCITY=6.5;
+const MAG_SIZE=17,FIRE_INTERVAL=.20,ADS_READY_FOV=59,RELOAD_TIME=2.25,JUMP_VELOCITY=6.6;
 let ammo=17,reserveAmmo=51,reloading=false,reloadTimer=0,lastShotTime=-10;
 let playerHP=100,kills=0,gameStarted=false,dead=false,settingsOpen=false;
 const status=document.getElementById('status'),hpBar=document.getElementById('hpBar');
@@ -348,7 +427,7 @@ function getPlayerTargetY(){
 
 /* 射撃と敵視界のレイ */
 const shotRaycaster=new THREE.Raycaster();
-shotRaycaster.near=.04;shotRaycaster.far=120;
+shotRaycaster.near=.04;shotRaycaster.far=160;
 const sightRaycaster=new THREE.Raycaster();
 sightRaycaster.near=0;
 const effects=[],casings=[];
@@ -534,16 +613,16 @@ function shoot(){
  if(!fireHeld||!aiming||reloading||ammo<=0||camera.fov>ADS_READY_FOV)return;
  const now=performance.now()/1000;if(now-lastShotTime<FIRE_INTERVAL)return;
  lastShotTime=now;ammo--;updateHUD();
- recoil=Math.min(.22,recoil+.13);
- aimKick=Math.min(.065,aimKick+.02);
+ recoil=Math.min(.20,recoil+.12);
+ aimKick=Math.min(.06,aimKick+.018);
  slideTimer=.11;flash.visible=true;muzzleLight.intensity=5.5;flashTime=.045;ejectCasing();
  camera.updateMatrixWorld(true);
- shotRaycaster.near=.04;shotRaycaster.far=120;
+ shotRaycaster.near=.04;shotRaycaster.far=160;
  shotRaycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*.002,(Math.random()-.5)*.002),camera);
  const botMeshes=bots.filter(b=>b.alive).flatMap(b=>b.hitMeshes);
  const hits=shotRaycaster.intersectObjects([...botMeshes,...worldTargets],false);
  let end=camera.position.clone(),dir=new THREE.Vector3();
- camera.getWorldDirection(dir);end.addScaledVector(dir,120);
+ camera.getWorldDirection(dir);end.addScaledVector(dir,160);
  if(hits.length){
   const hit=hits[0];end.copy(hit.point);
   if(hit.object.userData.bot)damageBot(hit.object.userData.bot,40);
@@ -553,7 +632,7 @@ function shoot(){
  if(ammo===0&&reserveAmmo>0)startReload();
 }
 
-/* プレイヤー移動・衝突 */
+/* プレイヤー移動・衝突・ハシゴ登攀 */
 function getFloorHeight(x,z){
  let h=0;
  for(const c of colliders){
@@ -611,7 +690,7 @@ function canStandAt(x,z,targetPosture=0){
 function canMoveTo(x,z){
  const nf=getFloorHeight(x,z);
  if(player.grounded){
-  if(nf-player.floorY>.52)return false;
+  if(nf-player.floorY>.55)return false;
   return !blocked(x,z,nf);
  }
  return !blocked(x,z,player.floorY+player.jump);
@@ -620,7 +699,7 @@ function tryMove(x,z){
  if(!canMoveTo(x,z))return false;
  const old=player.floorY,nf=getFloorHeight(x,z);
  player.x=x;player.z=z;
- if(player.grounded&&old-nf>.52){player.grounded=false;player.jump=0;player.vy=0}
+ if(player.grounded&&old-nf>.55){player.grounded=false;player.jump=0;player.vy=0}
  return true;
 }
 function movePlayer(dx,dz){
@@ -633,12 +712,33 @@ function movePlayer(dx,dz){
   if(az)tryMove(player.x,z+sz);
  }
 }
+function updateLadderClimb(dt){
+ for(const lad of ladders){
+  const dist=Math.hypot(player.x-lad.x,player.z-lad.z);
+  const feet=player.floorY+player.jump;
+  if(dist<=lad.radius&&feet<=lad.maxY+0.25){
+   // 前進（joy.y < -0.15）または空中/上昇時にハシゴを登る
+   if(joy.y<-0.15||(!player.grounded&&player.vy>-1.5)){
+    player.grounded=false;
+    player.vy=Math.max(player.vy,4.8);
+    player.jump+=4.8*dt;
+    // デッキ縁へ少し押し込む
+    if(player.floorY+player.jump>=lad.maxY-0.15){
+     player.z=THREE.MathUtils.lerp(player.z,lad.z-0.65,8*dt);
+    }
+    return true;
+   }
+  }
+ }
+ return false;
+}
 function updateVertical(dt){
+ if(updateLadderClimb(dt))return;
  if(player.grounded){
   const target=getFloorHeight(player.x,player.z),d=target-player.floorY;
-  if(Math.abs(d)<=.52){
-   const step=7.0*dt;player.floorY=Math.abs(d)<=step?target:player.floorY+Math.sign(d)*step;
-  }else if(d<-.52){player.grounded=false;player.jump=0;player.vy=0}
+  if(Math.abs(d)<=.55){
+   const step=7.5*dt;player.floorY=Math.abs(d)<=step?target:player.floorY+Math.sign(d)*step;
+  }else if(d<-.55){player.grounded=false;player.jump=0;player.vy=0}
   return;
  }
  const prev=player.floorY+player.jump;
@@ -660,14 +760,15 @@ function updateCamera(){
  camera.rotation.set(player.pitch+aimKick,player.yaw,0);
 }
 
-/* 敵ボット */
+/* 敵ボット（逆の端 z=-24 付近に配置・埋まり防止・普通サイズ BOT_SCALE=1.0） */
 const BOT_SCALE=1.0;
-const botWaypoints=[[-13,-10],[0,-10],[12,-10],[13,2],[11,11],[0,11],[-13,8],[-15,0]];
-const flankSides=[-1,1,0];
+const ENEMY_SPAWNS=[[-22,-23],[-8,-24],[8,-24],[22,-23]];
+const botWaypoints=[[-22,-22],[-8,-22],[8,-22],[22,-22],[14,-10],[0,-10],[-14,-10],[-26,-8]];
+const flankSides=[-1,1,0,-1];
 const invisibleHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
 
 function botBlocked(x,z){
- const r=.42;
+ const r=.44;
  for(const c of colliders){
   if(c.type==='step'||c.top<.55)continue;
   let inside;
@@ -681,18 +782,17 @@ function botBlocked(x,z){
  }
  return false;
 }
-
 function findSafeSpawnPoint(preferredX,preferredZ){
  if(!botBlocked(preferredX,preferredZ))return {x:preferredX,z:preferredZ};
- for(let radiusStep=0.5;radiusStep<=6.0;radiusStep+=0.5){
+ for(let radiusStep=0.5;radiusStep<=7.0;radiusStep+=0.5){
   for(let i=0;i<16;i++){
    const a=(i/16)*Math.PI*2;
-   const sx=THREE.MathUtils.clamp(preferredX+Math.cos(a)*radiusStep,-18.5,18.5);
-   const sz=THREE.MathUtils.clamp(preferredZ+Math.sin(a)*radiusStep,-13.5,13.5);
+   const sx=THREE.MathUtils.clamp(preferredX+Math.cos(a)*radiusStep,-37.5,37.5);
+   const sz=THREE.MathUtils.clamp(preferredZ+Math.sin(a)*radiusStep,-27.5,-8.0);
    if(!botBlocked(sx,sz))return {x:sx,z:sz};
   }
  }
- return {x:0,z:4.5};
+ return {x:0,z:-20};
 }
 
 function createBot(x,z,index){
@@ -775,12 +875,10 @@ function createBot(x,z,index){
  for(const m of hitMeshes)m.userData.bot=bot;
  bots.push(bot);return bot;
 }
-createBot(-12,-10,0);
-createBot(12.8,-6.5,1);
-createBot(0,-11,2);
+ENEMY_SPAWNS.forEach((sp,i)=>createBot(sp[0],sp[1],i));
 
 function moveBot(g,dx,dz){
- const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.055)),sx=dx/n,sz=dz/n;
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.06)),sx=dx/n,sz=dz/n;
  for(let i=0;i<n;i++){
   const nx=g.position.x+sx,nz=g.position.z+sz;
   if(!botBlocked(nx,nz)){g.position.x=nx;g.position.z=nz;continue}
@@ -798,30 +896,22 @@ function lineOfSight(from,to){
 function botSeesPlayer(b){
  const from=new THREE.Vector3(b.group.position.x,1.35,b.group.position.z);
  const to=new THREE.Vector3(player.x,getPlayerTargetY(),player.z);
- return Math.hypot(player.x-b.group.position.x,player.z-b.group.position.z)<21&&lineOfSight(from,to);
+ return Math.hypot(player.x-b.group.position.x,player.z-b.group.position.z)<28&&lineOfSight(from,to);
 }
 function chooseCover(b){
  const ex=b.group.position.x,ez=b.group.position.z;
  let best=null,bestScore=Infinity;
  for(const c of colliders){
   if(c.type==='step'||c.top<.85)continue;
-  const candidates=[];
-  if(c.cylinder){
-   for(let i=0;i<12;i++){
-    const a=i*Math.PI/6;
-    candidates.push([c.x+Math.cos(a)*(c.radius+.72),c.z+Math.sin(a)*(c.radius+.72)]);
-   }
-  }else{
-   const ox=c.hx+.72,oz=c.hz+.72;
-   candidates.push([c.x-ox,c.z],[c.x+ox,c.z],[c.x,c.z-oz],[c.x,c.z+oz],
-    [c.x-ox,c.z-oz],[c.x+ox,c.z-oz],[c.x-ox,c.z+oz],[c.x+ox,c.z+oz]);
-  }
+  const ox=c.hx+.75,oz=c.hz+.75;
+  const candidates=[[c.x-ox,c.z],[c.x+ox,c.z],[c.x,c.z-oz],[c.x,c.z+oz],
+   [c.x-ox,c.z-oz],[c.x+ox,c.z-oz],[c.x-ox,c.z+oz],[c.x+ox,c.z+oz]];
   for(const p of candidates){
    const [x,z]=p,fromEnemy=Math.hypot(x-ex,z-ez),fromPlayer=Math.hypot(x-player.x,z-player.z);
-   if(fromEnemy>9||fromEnemy<.5||fromPlayer<2.2||fromPlayer>14||botBlocked(x,z))continue;
+   if(fromEnemy>11||fromEnemy<.5||fromPlayer<2.5||fromPlayer>18||botBlocked(x,z))continue;
    const hidden=!lineOfSight(new THREE.Vector3(x,1.3,z),new THREE.Vector3(player.x,getPlayerTargetY(),player.z));
    if(!hidden)continue;
-   const score=fromEnemy+Math.abs(fromPlayer-6)*.35;
+   const score=fromEnemy+Math.abs(fromPlayer-7)*.35;
    if(score<bestScore){bestScore=score;best={x,z}}
   }
  }
@@ -844,8 +934,7 @@ function resetBotAI(b){
  b.coverHold=0;b.flankTarget=null;b.flankTimer=0;b.patrolWait=0;
 }
 function respawnBot(bot){
- const rawSpots=[[-12,-10],[12.8,-6.5],[0,-11],[-13,8],[11,10]];
- const raw=rawSpots[(bot.index+Math.floor(Math.random()*rawSpots.length))%rawSpots.length];
+ const raw=ENEMY_SPAWNS[(bot.index+Math.floor(Math.random()*ENEMY_SPAWNS.length))%ENEMY_SPAWNS.length];
  const p=findSafeSpawnPoint(raw[0],raw[1]);
  bot.group.position.set(p.x,0,p.z);bot.hp=100;bot.alive=true;bot.group.visible=true;
  bot.hpFill.scale.x=1;bot.hpFill.position.x=0;bot.attack=1+Math.random();
@@ -863,9 +952,9 @@ function hurtPlayer(amount){
 function faceBotPlayer(g,dx,dz){g.rotation.y=Math.atan2(-dx,-dz)}
 function getFlankTarget(b){
  const dx=player.x-b.group.position.x,dz=player.z-b.group.position.z;
- const base=Math.atan2(dz,dx),side=flankSides[b.index];
+ const base=Math.atan2(dz,dx),side=flankSides[b.index%flankSides.length];
  const angle=base+(side===0?Math.PI:side*.95);
- return {x:player.x+Math.cos(angle)*5.2,z:player.z+Math.sin(angle)*5.2};
+ return {x:player.x+Math.cos(angle)*6.0,z:player.z+Math.sin(angle)*6.0};
 }
 function moveTowardBot(b,tx,tz,speed,dt){
  const g=b.group,dx=tx-g.position.x,dz=tz-g.position.z,len=Math.hypot(dx,dz);
@@ -890,7 +979,7 @@ function updateBots(dt){
     b.coverTarget=chooseCover(b);if(!b.coverTarget)b.state='retreat';
    }
    if(b.state==='cover'&&b.coverTarget){
-    moving=moveTowardBot(b,b.coverTarget.x,b.coverTarget.z,2.65,dt);
+    moving=moveTowardBot(b,b.coverTarget.x,b.coverTarget.z,2.8,dt);
     if(Math.hypot(b.coverTarget.x-g.position.x,b.coverTarget.z-g.position.z)<.7){
      b.state='holdCover';b.coverHold=1.8;
     }
@@ -900,13 +989,13 @@ function updateBots(dt){
    b.coverHold-=dt;
    if(sees){
     faceBotPlayer(g,dx,dz);
-    if(b.attack<=0&&dist<17){
+    if(b.attack<=0&&dist<24){
      b.attack=1.2+Math.random()*.5;
      const from=new THREE.Vector3(g.position.x,1.25,g.position.z);
      const to=new THREE.Vector3(player.x,getPlayerTargetY(),player.z);
      addTracer(from,to,0xff554b,.11);
      const postureBonus=player.posture===2?.14:player.posture===1||player.posture===3?.07:0;
-     const chance=Math.max(.08,.70-dist*.035-postureBonus);
+     const chance=Math.max(.08,.72-dist*.028-postureBonus);
      if(Math.random()<chance)hurtPlayer(7+Math.floor(Math.random()*5));
     }
    }
@@ -915,12 +1004,12 @@ function updateBots(dt){
   if(b.state==='retreat'){
    if(sees){
     const len=dist||1;
-    moving=moveTowardBot(b,g.position.x-dx/len*2,g.position.z-dz/len*2,2.1,dt);
+    moving=moveTowardBot(b,g.position.x-dx/len*2.2,g.position.z-dz/len*2.2,2.2,dt);
     faceBotPlayer(g,dx,dz);
-    if(dist>8){b.state='flank';b.flankTimer=0}
+    if(dist>10){b.state='flank';b.flankTimer=0}
    }else if(b.lastSeen&&b.searchTimer>0){
     const len=Math.hypot(b.lastSeen.x-g.position.x,b.lastSeen.z-g.position.z);
-    moving=moveTowardBot(b,b.lastSeen.x,b.lastSeen.z,1.7,dt);
+    moving=moveTowardBot(b,b.lastSeen.x,b.lastSeen.z,1.8,dt);
     if(len<1){b.state='search';b.patrolWait=2}
    }else b.state='patrol';
   }
@@ -932,13 +1021,13 @@ function updateBots(dt){
     if(!b.flankTarget||b.flankTimer<=0){
      b.flankTarget=getFlankTarget(b);b.flankTimer=2+Math.random()*1.2;
     }
-    if(dist>6.2)moving=moveTowardBot(b,b.flankTarget.x,b.flankTarget.z,2.25,dt);
-    else if(dist<3.8){
+    if(dist>7.5)moving=moveTowardBot(b,b.flankTarget.x,b.flankTarget.z,2.4,dt);
+    else if(dist<4.5){
      const len=dist||1;
-     moving=moveTowardBot(b,g.position.x-dx/len*2,g.position.z-dz/len*2,1.6,dt);
+     moving=moveTowardBot(b,g.position.x-dx/len*2,g.position.z-dz/len*2,1.7,dt);
     }else{
      const side=b.index%2===0?1:-1,len=dist||1;
-     moveBot(g,-dz/len*side*1.25*dt,dx/len*side*1.25*dt);moving=true;
+     moveBot(g,-dz/len*side*1.35*dt,dx/len*side*1.35*dt);moving=true;
     }
     faceBotPlayer(g,dx,dz);
    }
@@ -947,32 +1036,32 @@ function updateBots(dt){
    if(sees){b.state='flank';b.flankTimer=0}
    else if(b.lastSeen&&b.searchTimer>0){
     const tx=b.lastSeen.x,tz=b.lastSeen.z,d=Math.hypot(tx-g.position.x,tz-g.position.z);
-    if(d>1.1)moving=moveTowardBot(b,tx,tz,1.65,dt);
+    if(d>1.1)moving=moveTowardBot(b,tx,tz,1.75,dt);
     else{
      b.patrolWait-=dt;
      const a=performance.now()*.0008+b.index*2;
-     moveBot(g,Math.cos(a)*.65*dt,Math.sin(a)*.65*dt);
+     moveBot(g,Math.cos(a)*.7*dt,Math.sin(a)*.7*dt);
      if(b.patrolWait<=0)b.searchTimer-=dt;
     }
    }else b.state='patrol';
   }
   if(b.state==='patrol'){
    const wp=botWaypoints[b.waypoint],d=Math.hypot(wp[0]-g.position.x,wp[1]-g.position.z);
-   if(d<.8)b.waypoint=(b.waypoint+1)%botWaypoints.length;
-   else moving=moveTowardBot(b,wp[0],wp[1],1.05,dt);
+   if(d<.9)b.waypoint=(b.waypoint+1)%botWaypoints.length;
+   else moving=moveTowardBot(b,wp[0],wp[1],1.25,dt);
    if(sees){b.state='flank';b.flankTimer=0}
   }
   if(sees){
    faceBotPlayer(g,dx,dz);b.attack-=dt;
-   if(b.attack<=0&&dist<18&&b.state!=='cover'){
+   if(b.attack<=0&&dist<25&&b.state!=='cover'){
     b.attack=1.05+Math.random()*.55;
     const origin=new THREE.Vector3(g.position.x,1.25,g.position.z);
     const target=new THREE.Vector3(player.x,getPlayerTargetY(),player.z);
     addTracer(origin,target,0xff554b,.11);
     const movingPenalty=(Math.hypot(joy.x,joy.y)>.3||sprinting)?.12:0;
     const posturePenalty=player.posture===2?.14:player.posture===1||player.posture===3?.07:0;
-    const chance=THREE.MathUtils.clamp(.76-dist*.035-movingPenalty-posturePenalty,.08,.75);
-    if(dist<17&&Math.random()<chance)hurtPlayer(7+Math.floor(Math.random()*5));
+    const chance=THREE.MathUtils.clamp(.76-dist*.028-movingPenalty-posturePenalty,.08,.75);
+    if(dist<24&&Math.random()<chance)hurtPlayer(7+Math.floor(Math.random()*5));
    }
   }else if(moving&&b.state!=='search'){
    const vx=player.x-g.position.x,vz=player.z-g.position.z;
@@ -1035,10 +1124,14 @@ function hold(el,down,up=()=>{}){
 hold(document.getElementById('reload'),startReload);
 
 let jumpQueued=false;
+let slideJumpBoostTimer=0;
+
+/* スライディング中にジャンプしても減速しないようにする */
 hold(document.getElementById('jump'),()=>{
  if(player.posture===3){
   if(canStandAt(player.x,player.z,0))player.posture=0;
   slideTime=0;
+  slideJumpBoostTimer=0.45;
   if(player.grounded)jumpQueued=true;
  }else if(player.posture){
   if(canStandAt(player.x,player.z,0))player.posture=0;
@@ -1047,28 +1140,40 @@ hold(document.getElementById('jump'),()=>{
  }
 });
 
-let crouchStart=0;
+/* しゃがみボタン：押し続けて500ms経過したら指を離さなくても伏せる */
+let crouchPressStart=0,crouchHolding=false,proneTriggeredByHold=false;
 const crouch=document.getElementById('crouch');
 crouch.addEventListener('pointerdown',e=>{
  e.preventDefault();if(dead||layoutEditing||settingsOpen)return;
- crouch.setPointerCapture(e.pointerId);crouchStart=performance.now();
+ crouch.setPointerCapture(e.pointerId);
+ crouchPressStart=performance.now();
+ crouchHolding=true;
+ proneTriggeredByHold=false;
 });
 crouch.addEventListener('pointerup',()=>{
- if(layoutEditing||settingsOpen)return;
- const held=performance.now()-crouchStart;
+ if(layoutEditing||settingsOpen){crouchHolding=false;return}
+ const wasHolding=crouchHolding;
+ crouchHolding=false;
+ if(!wasHolding)return;
+ if(proneTriggeredByHold){
+  proneTriggeredByHold=false;
+  return;
+ }
  const strength=Math.min(1,Math.hypot(joy.x,joy.y)),moving=strength>.55;
- if(held>500){
-  if(player.posture===2){if(canStandAt(player.x,player.z,0))player.posture=0}
-  else player.posture=2;
- }else if(player.posture===0&&moving&&player.grounded&&strength>.72&&slideCooldown<=0){
+ if(player.posture===0&&moving&&player.grounded&&strength>.72&&slideCooldown<=0){
   const f=-joy.y,side=joy.x,s=Math.sin(player.yaw),c=Math.cos(player.yaw);
   let dx=side*c-f*s,dz=-side*s-f*c,len=Math.hypot(dx,dz)||1;
   slideDX=dx/len;slideDZ=dz/len;
-  slideSpeed=13.5;slideTime=.72;slideCooldown=.75;player.posture=3;
- }else if(player.posture===0)player.posture=1;
- else if(canStandAt(player.x,player.z,0))player.posture=0;
+  slideSpeed=14.0;slideTime=.72;slideCooldown=.72;player.posture=3;
+ }else if(player.posture===0){
+  player.posture=1;
+ }else if(canStandAt(player.x,player.z,0)){
+  player.posture=0;
+ }
 });
-crouch.addEventListener('pointercancel',()=>{crouchStart=0});
+crouch.addEventListener('pointercancel',()=>{
+ crouchHolding=false;proneTriggeredByHold=false;
+});
 
 /* 移動パッド */
 const joyArea=document.getElementById('joyArea'),joyKnob=document.getElementById('joyKnob');
@@ -1121,9 +1226,7 @@ let lastTapTime=0;
 document.addEventListener('touchend',e=>{
  if(e.target.closest('#settingsPanel')||e.target.tagName==='INPUT')return;
  const now=Date.now();
- if(now-lastTapTime<320){
-  e.preventDefault();
- }
+ if(now-lastTapTime<320)e.preventDefault();
  lastTapTime=now;
 },{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
@@ -1171,7 +1274,7 @@ restoreLayout();
 function resetActiveInputs(){
  fireHeld=false;aiming=false;firePointer=null;
  joy.x=joy.y=0;joy.pointer=null;joyKnob.style.transform='translate(0,0)';
- lookPointers.clear();
+ lookPointers.clear();crouchHolding=false;proneTriggeredByHold=false;
 }
 function setLayoutEditing(on){
  layoutEditing=on;document.body.classList.toggle('layout-edit',on);
@@ -1238,7 +1341,7 @@ document.getElementById('modeA').onclick=()=>setMode('A');
 document.getElementById('modeB').onclick=()=>setMode('B');
 setMode(fireMode);
 
-/* ミニマップ */
+/* ミニマップ（80x60マップ対応） */
 const mini=document.getElementById('minimapCanvas'),ctx=mini.getContext('2d');
 function mapPoint(wx,wz,c,s,cx,cy,scale){
  const dx=wx-player.x,dz=wz-player.z;
@@ -1256,16 +1359,16 @@ function drawMapRect(o,c,s,cx,cy,scale){
 }
 function drawMinimap(){
  const W=mini.width,H=mini.height,cx=W/2,cy=H/2;
- const scale=3.8,c=Math.cos(player.yaw),s=Math.sin(player.yaw);
+ const scale=2.15,c=Math.cos(player.yaw),s=Math.sin(player.yaw);
  ctx.clearRect(0,0,W,H);ctx.save();
  ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
- ctx.fillStyle='#0c151d';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#0a1219';ctx.fillRect(0,0,W,H);
  ctx.strokeStyle='rgba(155,180,190,.12)';ctx.lineWidth=1;
- const grid=2*scale;
+ const grid=4*scale;
  for(let x=cx%grid;x<W;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
  for(let y=cy%grid;y<H;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  ctx.strokeStyle='#7a8b94';ctx.lineWidth=3;
- const boundary=[[-20,-15],[20,-15],[20,15],[-20,15]];
+ const boundary=[[-40,-30],[40,-30],[40,30],[-40,30]];
  ctx.beginPath();
  boundary.forEach((p,i)=>{
   const q=mapPoint(p[0],p[1],c,s,cx,cy,scale);
@@ -1274,8 +1377,8 @@ function drawMinimap(){
  ctx.closePath();ctx.stroke();
  for(const o of colliders){
   if(!Number.isFinite(o.x)||!Number.isFinite(o.z))continue;
-  ctx.fillStyle=o.type==='wall'?'#98a3a8':o.type==='step'?'#c99c63':o.type==='platform'?'#b19a70':'#688da3';
-  ctx.strokeStyle='rgba(15,20,23,.85)';ctx.lineWidth=1.5;
+  ctx.fillStyle=o.type==='wall'?'#98a3a8':o.type==='step'?'#d9a35f':o.type==='platform'?'#64a87c':'#688da3';
+  ctx.strokeStyle='rgba(15,20,23,.85)';ctx.lineWidth=1.2;
   drawMapRect(o,c,s,cx,cy,scale);ctx.stroke();
  }
  for(const b of bots){
@@ -1284,14 +1387,10 @@ function drawMinimap(){
   if(p.x<-8||p.x>W+8||p.y<-8||p.y>H+8)continue;
   ctx.fillStyle='#ff5148';ctx.strokeStyle='#ffd1c9';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(p.x,p.y-3);ctx.lineTo(p.x,p.y-8);
-  ctx.strokeStyle='#fff0e9';ctx.lineWidth=1.5;ctx.stroke();
  }
  ctx.save();ctx.translate(cx,cy);ctx.fillStyle='#53e5a0';ctx.strokeStyle='#e1fff1';ctx.lineWidth=2;
  ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(9,10);ctx.lineTo(0,6);ctx.lineTo(-9,10);
  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
- ctx.beginPath();ctx.arc(cx,cy,17,0,Math.PI*2);
- ctx.strokeStyle='rgba(83,229,160,.25)';ctx.lineWidth=1;ctx.stroke();
  ctx.restore();
 }
 
@@ -1302,13 +1401,26 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.04);
  if(!gameStarted||settingsOpen){renderer.render(scene,camera);return}
  if(!dead){
+  /* しゃがみボタン長押し500ms経過で手を離さなくても即伏せ */
+  if(crouchHolding&&!proneTriggeredByHold&&performance.now()-crouchPressStart>=500){
+   proneTriggeredByHold=true;
+   if(player.posture===2){
+    if(canStandAt(player.x,player.z,0))player.posture=0;
+   }else{
+    player.posture=2;
+    slideTime=0;
+   }
+  }
+
   const strength=Math.min(1,Math.hypot(joy.x,joy.y));
   sprinting=strength>.75&&player.posture===0&&player.grounded;
-  const speed=player.posture===1?1.9:player.posture===2?.95:sprinting?8.5:3.3;
+  const speed=player.posture===1?1.9:player.posture===2?.95:sprinting?8.8:3.4;
   slideCooldown=Math.max(0,slideCooldown-dt);
+  slideJumpBoostTimer=Math.max(0,slideJumpBoostTimer-dt);
+
   if(player.posture===3){
    slideTime-=dt;
-   slideSpeed=Math.max(0,slideSpeed-9.5*dt);
+   slideSpeed=Math.max(0,slideSpeed-8.5*dt);
    movePlayer(slideDX*slideSpeed*dt,slideDZ*slideSpeed*dt);
    if(slideTime<=0||slideSpeed<1.5){
     player.posture=canStandAt(player.x,player.z,0)?0:1;
@@ -1316,18 +1428,29 @@ function animate(){
    }
   }else if(strength>.05){
    const f=-joy.y,side=joy.x,s=Math.sin(player.yaw),c=Math.cos(player.yaw);
-   const airBoost=player.grounded?1.0:1.12;
-   movePlayer((side*c-f*s)*speed*airBoost*dt,(-side*s-f*c)*speed*airBoost*dt);
+   const moveX=(side*c-f*s)*speed*dt;
+   const moveZ=(-side*s-f*c)*speed*dt;
+   if(slideJumpBoostTimer>0){
+    // スライディングジャンプ中は減速せず前方向勢い＋スティック操作を両立
+    const boostSpeed=Math.max(speed*1.25,11.5);
+    movePlayer(slideDX*boostSpeed*dt+moveX*0.55,slideDZ*boostSpeed*dt+moveZ*0.55);
+   }else{
+    const airBoost=player.grounded?1.0:1.15;
+    movePlayer(moveX*airBoost,moveZ*airBoost);
+   }
+  }else if(slideJumpBoostTimer>0){
+   // スティックを倒していなくてもスライディングジャンプの勢いを維持
+   const boostSpeed=11.0;
+   movePlayer(slideDX*boostSpeed*dt,slideDZ*boostSpeed*dt);
   }
+
   if(jumpQueued&&player.grounded){
    player.grounded=false;
    player.vy=JUMP_VELOCITY;
    player.jump=0;
    jumpQueued=false;
-   if(slideSpeed>2){
-    movePlayer(slideDX*slideSpeed*0.09,slideDZ*slideSpeed*0.09);
-   }
   }
+
   updateVertical(dt);
   if(reloading){
    reloadTimer-=dt;
@@ -1440,16 +1563,16 @@ function animate(){
 animate();
 
 function resetGame(){
- player.x=0;player.z=13.2;player.yaw=0;player.pitch=0;player.jump=0;player.vy=0;
- player.floorY=0;player.grounded=true;player.posture=0;
+ player.x=PLAYER_SPAWN.x;player.z=PLAYER_SPAWN.z;player.yaw=PLAYER_SPAWN.yaw;player.pitch=0;
+ player.jump=0;player.vy=0;player.floorY=0;player.grounded=true;player.posture=0;
+ slideJumpBoostTimer=0;
  playerHP=100;kills=0;ammo=17;reserveAmmo=51;reloading=false;reloadTimer=0;reloadProgress=0;
  magazineMesh.visible=true;magazineMesh.position.set(0,-.105,.075);freshMagazine.visible=false;
  reloadHand.visible=false;droppedMag.visible=false;droppedMagActive=false;weapon.rotation.set(0,0,0);
  dead=false;resetActiveInputs();slideTime=0;slideCooldown=0;slideSpeed=0;jumpQueued=false;
  camera.fov=82;weapon.position.copy(normalPosition);weapon.rotation.set(0,0,0);
- const initialCoords=[[-12,-10],[12.8,-6.5],[0,-11]];
  bots.forEach((b,i)=>{
-  const sp=findSafeSpawnPoint(initialCoords[i][0],initialCoords[i][1]);
+  const sp=findSafeSpawnPoint(ENEMY_SPAWNS[i][0],ENEMY_SPAWNS[i][1]);
   b.group.position.set(sp.x,0,sp.z);
   b.alive=true;b.hp=100;b.group.visible=true;b.respawn=0;b.attack=1+Math.random();
   b.hpFill.scale.x=1;b.hpFill.position.x=0;resetBotAI(b);
