@@ -39,7 +39,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
 #hpBar{height:100%;width:100%;background:#55d77d}
 #layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:#102b23ee;border:1px solid #65d9a1;border-radius:8px;font-size:12px;white-space:nowrap;z-index:8}
 .layout-edit .movable{outline:2px dashed #66f0ad;outline-offset:4px;background-color:#1c755dcc!important}
-#errBanner{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#5c1414;color:#fff;border:1px solid #ff8a8a;border-radius:8px;padding:10px;font-size:11px;line-height:1.4;white-space:pre-wrap;word-break:break-all;pointer-events:none}
 </style>
 </head>
 <body>
@@ -81,24 +80,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0e12;tou
  <h1>GAME OVER</h1><p id="finalStats"></p>
  <button id="restartBtn" type="button">RESTART</button>
 </div></div>
-<div id="errBanner"></div>
 
 <script>
 (function(){
- var banner = document.getElementById('errBanner');
- function showErr(msg){
-  if (!banner) return;
-  banner.style.display = 'block';
-  banner.textContent = ('ERROR: ' + msg).slice(0, 500);
- }
- window.addEventListener('error', function(e){
-  showErr((e && e.message) ? e.message : 'Script Error');
- });
- window.addEventListener('unhandledrejection', function(e){
-  var r = e && e.reason;
-  showErr((r && r.message) ? r.message : String(r || 'Promise Error'));
- });
-
  function enterGame(){
   window.__razeGameStarted = true;
   var startEl = document.getElementById('start');
