@@ -2,850 +2,1460 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RAZE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#08070b">
+
+<title>RAZE - TACTICAL COMBAT</title>
+
 <style>
-:root{
- --bg-void:#07050c;
- --bg-panel:#0d0916;
- --bg-card:#130d21;
- --violet-bright:#b673ff;
- --violet-mid:#7b38d8;
- --violet-deep:#29114d;
- --violet-glow:rgba(182,115,255,0.34);
- --line-violet:rgba(182,115,255,0.36);
- --text-main:#f5f2fa;
- --text-sub:#a89ec0;
- --danger:#ff4768;
-}
-*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg-void);color:var(--text-main);touch-action:none;font-family:'Segoe UI','Hiragino Kaku Gothic ProN',Arial,sans-serif}
-#game{position:fixed;inset:0;touch-action:none}
-canvas{display:block;width:100%;height:100%;touch-action:none}
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;600;700;900&display=swap');
 
-/* HUD */
-#hud{display:none;position:fixed;inset:0;color:var(--text-main);pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,0.95);touch-action:none}
-#title{position:absolute;top:12px;left:14px;font-size:15px;letter-spacing:4px;font-weight:800;color:var(--violet-bright);max-width:calc(100vw - 130px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 14px var(--violet-glow)}
-#status{position:absolute;top:34px;left:14px;font-size:12px;line-height:1.55;color:var(--text-main)}
-.hpWrap{position:absolute;left:14px;top:76px;width:142px;text-align:left;font-size:10px;letter-spacing:1.5px;color:var(--text-sub);font-weight:700}
-.hpBack{height:8px;background:#120b20;border:1px solid var(--line-violet);border-radius:3px;overflow:hidden;margin-top:3px}
-#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#7b38d8,#c58aff);box-shadow:0 0 10px var(--violet-glow)}
-#minimap{position:absolute;left:12px;top:114px;width:116px;height:116px;border:1.5px solid var(--line-violet);border-radius:6px;background:#080510eb;overflow:hidden;box-shadow:0 0 18px rgba(0,0,0,0.8)}
-#minimapCanvas{width:100%;height:100%;display:block}
-#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
-#crosshair:before,#crosshair:after{content:"";position:absolute;background:var(--violet-bright);box-shadow:0 0 8px var(--violet-glow)}
-#crosshair:before{width:2px;height:18px;left:8px}
-#crosshair:after{height:2px;width:18px;top:8px}
-#look{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto;touch-action:none;z-index:1}
-#joyArea{position:absolute;left:18px;bottom:24px;width:132px;height:132px;border-radius:50%;background:rgba(182,115,255,0.07);border:2px solid rgba(182,115,255,0.48);pointer-events:auto;touch-action:none;z-index:5;box-shadow:inset 0 0 20px rgba(182,115,255,0.12)}
-#joyKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:rgba(182,115,255,0.38);border:2px solid var(--violet-bright);pointer-events:none;box-shadow:0 0 12px var(--violet-glow)}
-.btn{position:absolute;pointer-events:auto;touch-action:none;border:1.5px solid rgba(182,115,255,0.58);background:rgba(14,9,24,0.88);color:var(--text-main);border-radius:50%;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:4;box-shadow:0 4px 16px rgba(0,0,0,0.7)}
-#fire{right:20px;bottom:25px;width:88px;height:88px;background:rgba(148,22,52,0.9);border-color:#ff7e96;font-size:16px;box-shadow:0 0 20px rgba(255,70,102,0.3)}
-#jump{right:115px;bottom:43px;width:55px;height:55px;font-size:10px}
-#crouch{right:180px;bottom:43px;width:55px;height:55px;font-size:9px}
-#reload{right:28px;bottom:125px;width:66px;height:48px;border-radius:8px;font-size:11px;background:rgba(38,16,68,0.92)}
-#settingsBtn{position:absolute;right:14px;top:14px;pointer-events:auto;background:rgba(14,9,24,0.9);color:var(--violet-bright);border:1px solid var(--line-violet);border-radius:6px;padding:10px;font-size:12px;font-weight:700;z-index:6}
-#settingsPanel{display:none;position:fixed;z-index:80;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:86vh;overflow-y:auto;padding:18px;background:rgba(10,6,18,0.97);border:1px solid var(--line-violet);border-radius:8px;pointer-events:auto;text-align:center;touch-action:pan-y;box-shadow:0 0 40px rgba(0,0,0,0.92),0 0 24px rgba(182,115,255,0.16)}
-#settingsPanel h3{margin:0 0 10px;color:var(--violet-bright);letter-spacing:2.5px}
-.panelBtn{width:100%;padding:12px;margin:5px 0;border:1px solid var(--line-violet);border-radius:6px;background:#160e26;color:var(--text-main);font-weight:700;cursor:pointer}
-.panelBtn.selected{background:#491d85;border-color:var(--violet-bright);color:#fff;box-shadow:0 0 14px var(--violet-glow)}
-#sensitivity{width:100%;accent-color:var(--violet-bright);touch-action:pan-x}
-#hint{position:absolute;bottom:184px;left:50%;transform:translateX(-50%);font-size:10px;line-height:1.4;text-align:center;max-width:92vw;white-space:normal;color:var(--text-sub)}
-#layoutHint{display:none;position:absolute;left:50%;top:65px;transform:translateX(-50%);padding:9px 12px;background:rgba(24,11,44,0.95);border:1px solid var(--violet-bright);border-radius:6px;font-size:12px;color:var(--violet-bright);white-space:nowrap;z-index:8}
-.layout-edit .movable{outline:2px dashed var(--violet-bright);outline-offset:4px;background-color:rgba(95,38,175,0.65)!important}
-
-/* =========================================================
-   画像デザイン準拠：タイトル画面（RAZE / TAP TO START）
-   ========================================================= */
-#start{
- position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
- justify-content:space-between;align-items:center;
- padding:28px 20px 20px;pointer-events:auto;touch-action:manipulation;cursor:pointer;
- background:
-  radial-gradient(ellipse at 52% 24%, rgba(145,70,255,0.22), transparent 52%),
-  radial-gradient(ellipse at 50% 62%, rgba(92,38,175,0.18), transparent 58%),
-  linear-gradient(180deg, #09070f 0%, #110d1b 42%, #09070e 78%, #050408 100%);
- overflow:hidden;
-}
-#start::before{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:
-  linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(12,8,22,0.18) 45%, rgba(4,3,8,0.82) 100%),
-  repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 5px);
-}
-.titleTopBlock{
- position:relative;z-index:2;text-align:center;margin-top:12px;
-}
-.titleKicker{
- font-size:11px;letter-spacing:4.5px;color:#d6d0e6;font-weight:700;margin-bottom:6px;
-}
-.titleKicker span{color:var(--violet-bright);text-shadow:0 0 12px var(--violet-glow)}
-.titleMainLogo{
- margin:0;font-size:66px;line-height:0.95;letter-spacing:14px;font-weight:900;
- color:#e9e6f0;
- text-shadow:
-  0 0 24px rgba(176,108,255,0.28),
-  0 5px 0 #1e1929,
-  0 10px 24px rgba(0,0,0,0.95);
-}
-.titleSubBadge{
- margin-top:10px;font-size:11px;letter-spacing:3.6px;color:#b8b0cc;font-weight:700;
- display:flex;align-items:center;justify-content:center;gap:8px;
-}
-.titleSubBadge::before,.titleSubBadge::after{
- content:"";width:22px;height:1px;background:rgba(182,115,255,0.45);
+:root {
+  --black: #08070b;
+  --panel: #121018;
+  --purple: #a52b9e;
+  --pink: #e45bcf;
+  --muted: #85808e;
+  --white: #f5eff8;
 }
 
-/* 中央シルエット＆フィールド演出 */
-.titleStageArt{
- position:relative;z-index:2;flex:1;width:100%;max-width:460px;
- display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
- padding-bottom:14px;
-}
-.fieldSign{
- position:absolute;top:14%;left:50%;transform:translateX(-50%);
- text-align:center;opacity:0.55;pointer-events:none;
-}
-.fieldSignBanner{
- border:1px solid rgba(182,115,255,0.35);background:rgba(18,10,32,0.72);
- padding:6px 14px;font-size:10px;letter-spacing:3px;color:#c99eff;font-weight:800;
-}
-.fieldSignSub{
- margin-top:4px;font-size:9px;letter-spacing:2.5px;color:#988eb0;font-weight:700;
-}
-.operatorSilhouette{
- position:relative;width:170px;height:210px;margin-bottom:8px;
- display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
- filter:drop-shadow(0 0 22px rgba(155,82,255,0.22));
-}
-.opHead{
- width:34px;height:36px;border-radius:10px;background:#120f1a;border:1px solid rgba(182,115,255,0.25);
- position:relative;margin-bottom:2px;
-}
-.opGoggle{
- position:absolute;left:4px;right:4px;top:12px;height:7px;border-radius:2px;
- background:#22123d;border:1px solid rgba(182,115,255,0.45);
-}
-.opTorso{
- width:78px;height:78px;border-radius:12px 12px 8px 8px;
- background:linear-gradient(180deg, #171321, #0c0912);
- border:1px solid rgba(182,115,255,0.28);
- display:flex;align-items:center;justify-content:center;position:relative;
-}
-.opVestMark{
- font-size:9px;letter-spacing:2.5px;font-weight:900;color:#b8b0cc;
- border:1px solid rgba(255,255,255,0.18);padding:2px 6px;
-}
-.opRifle{
- position:absolute;right:-36px;top:24px;width:92px;height:14px;
- background:#14111c;border:1px solid rgba(182,115,255,0.32);
- transform:rotate(-24deg);border-radius:2px;
-}
-.opLegs{
- display:flex;gap:14px;margin-top:2px;
-}
-.opLeg{
- width:28px;height:74px;background:linear-gradient(180deg, #120f1a, #08060c);
- border:1px solid rgba(255,255,255,0.08);border-radius:4px;
-}
-.tapPromptBtn{
- background:transparent;border:none;color:#ebe6f5;font-size:15px;
- letter-spacing:5px;font-weight:800;cursor:pointer;padding:10px 18px;
- text-shadow:0 0 14px rgba(182,115,255,0.45);
- display:flex;flex-direction:column;align-items:center;gap:4px;
-}
-.tapChevron{
- font-size:12px;color:var(--violet-bright);letter-spacing:0;opacity:0.9;
-}
-.titleFooter{
- position:relative;z-index:2;width:100%;max-width:460px;
- display:flex;justify-content:space-between;align-items:flex-end;gap:10px;
-}
-.titleMiniBtn{
- background:rgba(14,10,24,0.82);border:1px solid rgba(255,255,255,0.14);
- border-radius:4px;padding:7px 11px;color:#cfc8e0;font-size:10px;
- font-weight:700;letter-spacing:1px;cursor:pointer;
- display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;
-}
-.titleCopyright{
- flex:1;text-align:center;font-size:9px;letter-spacing:1.4px;color:#78708c;padding-bottom:4px;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-/* =========================================================
-   ロード画面
-   ========================================================= */
-#loadingScreen{
- display:none;position:fixed;inset:0;z-index:52;align-items:center;justify-content:center;
- padding:20px;pointer-events:auto;
- background:radial-gradient(circle at 50% 25%, rgba(146,68,255,0.22), transparent 58%), linear-gradient(180deg,#08050e,#040207);
-}
-.obsidianFrame{
- position:relative;z-index:2;width:min(440px,95vw);padding:22px 18px;
- background:linear-gradient(165deg, rgba(22,13,40,0.96), rgba(9,6,16,0.98));
- border:1px solid rgba(182,115,255,0.42);border-radius:4px;
- box-shadow:0 24px 64px rgba(0,0,0,0.92), 0 0 30px rgba(140,60,255,0.16);
- text-align:center;
-}
-.loadBarBox{width:100%;height:10px;background:#07040d;border:1px solid var(--line-violet);border-radius:2px;overflow:hidden;padding:2px;margin:14px 0 10px}
-#loadBarFill{height:100%;width:15%;background:linear-gradient(90deg,#5b22ad,#c88eff);box-shadow:0 0 14px var(--violet-glow)}
-.loadMeta{display:flex;justify-content:space-between;font-size:11px;color:var(--violet-bright);letter-spacing:1.2px;font-weight:700}
-#loadLog{margin-top:12px;padding:10px;background:rgba(6,4,12,0.88);border:1px solid rgba(182,115,255,0.2);border-radius:2px;text-align:left;font-size:11px;line-height:1.6;color:var(--text-sub);min-height:52px}
-
-/* =========================================================
-   画像デザイン準拠：ホーム画面（OPERATOR_01 / DEPLOY）
-   ========================================================= */
-#homeScreen{
- display:none;position:fixed;inset:0;z-index:54;
- overflow-y:auto;padding:12px 12px 24px;pointer-events:auto;touch-action:pan-y;
- background:
-  radial-gradient(circle at 68% 32%, rgba(142,68,255,0.16), transparent 48%),
-  linear-gradient(180deg, #090710 0%, #06040b 55%, #040307 100%);
-}
-.homeContainer{
- width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
+html, body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Noto Sans JP', sans-serif;
+  overflow: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
 }
 
-/* トップバー */
-.homeTopBar{
- display:flex;align-items:center;justify-content:space-between;gap:8px;
- padding:6px 4px;
-}
-.profileCluster{display:flex;align-items:center;gap:9px}
-.avatarEmblem{
- width:40px;height:40px;border-radius:6px;
- background:linear-gradient(145deg,#1d1230,#0d0817);
- border:1.5px solid rgba(182,115,255,0.55);
- display:flex;align-items:center;justify-content:center;
- font-size:18px;box-shadow:0 0 14px rgba(152,78,255,0.22);
-}
-.profileMeta{display:flex;flex-direction:column;gap:3px}
-.opNameRow{font-size:12px;font-weight:900;letter-spacing:1.4px;color:#f3effa}
-.opLvRow{display:flex;align-items:center;gap:6px;font-size:10px;color:#b8b0cc;font-weight:700}
-.lvMiniBar{width:66px;height:4px;background:#1c142c;border-radius:2px;overflow:hidden}
-.lvMiniFill{width:68%;height:100%;background:linear-gradient(90deg,#8b44eb,#c68cff)}
-
-.currencyCluster{display:flex;align-items:center;gap:6px}
-.currPill{
- display:flex;align-items:center;gap:5px;padding:4px 8px;
- background:rgba(16,11,28,0.92);border:1px solid rgba(182,115,255,0.32);
- border-radius:4px;font-size:11px;font-weight:800;color:#efeaf8;
-}
-.currDotViolet{width:11px;height:11px;border-radius:2px;background:#9c54ff;transform:rotate(45deg)}
-.currDotGold{width:11px;height:11px;border-radius:50%;background:#d8a34a}
-.plusSquareBtn{
- width:22px;height:22px;border-radius:4px;border:1px solid rgba(182,115,255,0.45);
- background:#1b112e;color:#e7d4ff;font-weight:800;cursor:pointer;font-size:13px;line-height:1;
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
-.iconActionRow{display:flex;justify-content:flex-end;gap:8px}
-.topIconBtn{
- position:relative;width:34px;height:30px;border-radius:4px;
- background:rgba(17,12,28,0.92);border:1px solid rgba(255,255,255,0.14);
- color:#ded8ec;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-}
-.topIconBtn.hasDot::after{
- content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#b875ff;
+/* =========================
+   3D GAME CANVAS & HUD
+========================= */
+
+#game {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  z-index: 0;
 }
 
-/* シーズンバナー */
-.seasonBanner{
- position:relative;border-radius:6px;overflow:hidden;
- border:1px solid rgba(182,115,255,0.34);
- background:linear-gradient(90deg, rgba(14,10,24,0.96) 0%, rgba(36,18,68,0.78) 55%, rgba(15,11,26,0.95) 100%);
- padding:11px 14px;cursor:pointer;
-}
-.seasonTag{font-size:9px;letter-spacing:2.4px;color:var(--violet-bright);font-weight:800}
-.seasonTitle{margin:2px 0 0;font-size:18px;letter-spacing:2px;font-weight:900;color:#f5f2fc}
-.seasonJp{font-size:11px;color:#c7bfd9;font-weight:600;margin-top:1px}
-.seasonProgRow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:#d6cee8;font-weight:700}
-.seasonProgBar{flex:1;max-width:170px;height:4px;background:rgba(255,255,255,0.14);border-radius:2px;overflow:hidden}
-.seasonProgFill{width:45%;height:100%;background:linear-gradient(90deg,#8b44eb,#c68cff)}
-.bannerDots{display:flex;justify-content:center;gap:5px;margin-top:4px}
-.bannerDots span{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.22)}
-.bannerDots span.active{background:var(--violet-bright)}
-
-/* オペレーター表示＋右側メニュー */
-.heroShowcase{
- display:grid;grid-template-columns:1fr 94px;gap:10px;align-items:stretch;
- min-height:230px;
-}
-.charStage{
- position:relative;border-radius:6px;overflow:hidden;
- border:1px solid rgba(182,115,255,0.28);
- background:
-  radial-gradient(circle at 55% 38%, rgba(162,88,255,0.24), transparent 62%),
-  linear-gradient(180deg, #140e22 0%, #0b0714 70%, #07050c 100%);
- display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
- padding:12px 10px 8px;
-}
-.charFigure{
- display:flex;flex-direction:column;align-items:center;
- filter:drop-shadow(0 0 18px rgba(152,78,255,0.28));
-}
-.charHelmet{
- width:58px;height:52px;border-radius:16px 16px 12px 12px;
- background:linear-gradient(180deg,#262033,#130f1c);
- border:1.5px solid rgba(182,115,255,0.45);position:relative;
-}
-.charMask{
- position:absolute;left:9px;right:9px;bottom:4px;height:20px;border-radius:4px 4px 10px 10px;
- background:#0c0912;border:1px solid rgba(255,255,255,0.12);
-}
-.charRig{
- width:116px;height:112px;margin-top:2px;border-radius:14px 14px 6px 6px;
- background:linear-gradient(180deg,#231d30,#100c18);
- border:1px solid rgba(182,115,255,0.34);
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
- position:relative;
-}
-.charPatch{
- padding:2px 10px;border:1px solid rgba(255,255,255,0.28);
- font-size:11px;letter-spacing:3px;font-weight:900;color:#f0ecf8;
- background:rgba(0,0,0,0.45);
-}
-.charCarbine{
- width:132px;height:18px;border-radius:3px;
- background:linear-gradient(90deg,#191522,#2e2640,#15111d);
- border:1px solid rgba(182,115,255,0.45);
- transform:rotate(-28deg);margin-top:-12px;
- box-shadow:0 6px 16px rgba(0,0,0,0.8);
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 
-.sideMenuCol{display:flex;flex-direction:column;gap:7px}
-.sideTileBtn{
- position:relative;flex:1;padding:6px 4px;border-radius:5px;
- background:linear-gradient(165deg, rgba(24,15,44,0.92), rgba(11,7,20,0.96));
- border:1px solid rgba(182,115,255,0.32);
- color:#ebe5f7;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
- font-size:10px;font-weight:800;letter-spacing:0.6px;
-}
-.sideTileBtn .tileIcon{font-size:15px;color:var(--violet-bright)}
-.sideTileBtn.badgeTile::after{
- content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--violet-bright);
+#hud {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  color: var(--white);
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  touch-action: none;
 }
 
-/* ロードアウト枠 */
-.loadoutCard{
- background:rgba(13,9,23,0.94);border:1px solid rgba(182,115,255,0.28);
- border-radius:6px;padding:9px 10px;
-}
-.loadoutHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
-.loadoutTitle{font-size:10px;letter-spacing:2px;color:#b8b0cc;font-weight:800}
-.customPillBtn{
- background:rgba(28,17,52,0.9);border:1px solid rgba(182,115,255,0.36);
- border-radius:4px;padding:2px 8px;color:#e4d6ff;font-size:10px;font-weight:700;cursor:pointer;
-}
-.gunRow{display:grid;grid-template-columns:1.25fr 0.85fr;gap:8px;margin-bottom:8px}
-.gunSlot{
- background:rgba(8,5,15,0.92);border:1px solid rgba(255,255,255,0.1);
- border-radius:4px;padding:6px 8px;cursor:pointer;text-align:left;
-}
-.gunSlot.activeSlot{border-color:rgba(182,115,255,0.5)}
-.gunSlotLabel{font-size:8px;letter-spacing:1.4px;color:#998fb0;font-weight:800}
-.gunSlotName{font-size:11px;font-weight:900;color:#f3effa;margin-top:1px}
-.gunPips{display:flex;gap:3px;margin-top:3px}
-.gunPips span{width:6px;height:6px;border-radius:50%;background:var(--violet-bright)}
-.gunSil{margin-top:6px;height:14px;border-radius:2px;background:linear-gradient(90deg,#231e30,#3d3452,#191522);border:1px solid rgba(255,255,255,0.14)}
-
-.gearRow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.gearItem{
- background:rgba(9,6,17,0.92);border:1px solid rgba(255,255,255,0.1);
- border-radius:4px;padding:5px 2px;text-align:center;cursor:pointer;
-}
-.gearIcon{font-size:13px;color:#c99eff}
-.gearName{font-size:8px;color:#cfc8e0;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* モード選択（AI出撃可 / ONLINE・WEAPON・TRAININGは準備中） */
-.modeStrip{
- display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
-}
-.modeChip{
- padding:6px 4px;border-radius:4px;border:1px solid rgba(182,115,255,0.28);
- background:rgba(15,10,27,0.92);color:#d7d0e8;font-size:10px;font-weight:800;
- letter-spacing:0.8px;cursor:pointer;text-align:center;
-}
-.modeChip.selectedMode{
- border-color:var(--violet-bright);background:rgba(82,34,158,0.52);color:#fff;
- box-shadow:0 0 12px rgba(162,88,255,0.25);
+#title {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 14px;
+  font-family: Orbitron, sans-serif;
+  font-size: 15px;
+  letter-spacing: 4px;
+  font-weight: 800;
+  color: var(--pink);
+  max-width: calc(100vw - 130px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 14px rgba(228, 91, 207, 0.45);
 }
 
-/* 大型 DEPLOY ボタン（画像準拠） */
-.deployHeroBtn{
- width:100%;padding:12px 16px;border-radius:6px;
- border:1.5px solid rgba(196,138,255,0.72);
- background:
-  radial-gradient(circle at 50% 50%, rgba(166,92,255,0.34), transparent 72%),
-  linear-gradient(90deg, #1b0e33 0%, #3a196e 50%, #1b0e33 100%);
- color:#f6f3fc;cursor:pointer;
- box-shadow:0 0 24px rgba(152,78,255,0.28), inset 0 0 16px rgba(196,138,255,0.16);
- display:flex;flex-direction:column;align-items:center;justify-content:center;
-}
-.deployHeroBtn:active{transform:scale(0.985)}
-.deployMainText{font-size:26px;letter-spacing:9px;font-weight:900;line-height:1.05;text-shadow:0 0 16px rgba(196,138,255,0.5)}
-.deploySubText{font-size:10px;letter-spacing:2px;color:#d6c8f2;font-weight:700;margin-top:2px}
-
-#homeNotice{
- min-height:18px;text-align:center;font-size:11px;font-weight:700;color:#e0baff;letter-spacing:0.6px;
+#status {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 22px);
+  left: 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--white);
 }
 
-/* 下部5タブ */
-.homeBottomNav{
- display:grid;grid-template-columns:repeat(5,1fr);
- background:rgba(12,8,21,0.96);border:1px solid rgba(182,115,255,0.28);
- border-radius:6px;overflow:hidden;
+.hpWrap {
+  position: absolute;
+  left: 14px;
+  top: calc(max(12px, env(safe-area-inset-top)) + 64px);
+  width: 142px;
+  text-align: left;
+  font-family: Orbitron, sans-serif;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #c4a8c5;
+  font-weight: 700;
 }
-.bottomTabBtn{
- padding:7px 2px;background:transparent;border:none;border-right:1px solid rgba(255,255,255,0.06);
- color:#b8b0cc;font-size:9px;font-weight:800;cursor:pointer;
- display:flex;flex-direction:column;align-items:center;gap:2px;
-}
-.bottomTabBtn:last-child{border-right:none}
-.bottomTabBtn.activeTab{
- background:linear-gradient(180deg, rgba(128,58,235,0.34), rgba(45,17,88,0.42));
- color:#fff;box-shadow:inset 0 -2px 0 var(--violet-bright);
-}
-.bottomTabBtn .bIcon{font-size:13px}
 
-/* ニュース欄 */
-.newsCard{
- background:rgba(12,8,21,0.94);border:1px solid rgba(182,115,255,0.26);
- border-radius:6px;padding:9px 10px;
+.hpBack {
+  height: 8px;
+  background: #140d1a;
+  border: 1px solid rgba(228, 91, 207, 0.5);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 3px;
 }
-.newsHeader{font-size:10px;letter-spacing:2px;color:#c8c0dc;font-weight:800;margin-bottom:7px}
-.newsRow{
- display:flex;align-items:center;gap:9px;padding:6px 4px;
- border-top:1px solid rgba(255,255,255,0.06);cursor:pointer;text-align:left;
-}
-.newsRow:first-of-type{border-top:none}
-.newsThumb{
- width:56px;height:36px;border-radius:3px;flex-shrink:0;
- background:linear-gradient(135deg,#271544,#110c1d);
- border:1px solid rgba(182,115,255,0.3);
- display:flex;align-items:center;justify-content:center;
- font-size:8px;font-weight:900;color:#d6a8ff;letter-spacing:1px;
-}
-.newsBody{flex:1;min-width:0}
-.newsTitleLine{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#f2eefb}
-.newsNewBadge{background:#8b44eb;color:#fff;font-size:8px;padding:1px 4px;border-radius:2px;letter-spacing:0.6px}
-.newsDescLine{font-size:9px;color:#9d93b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.newsTime{font-size:9px;color:#8e84a6;flex-shrink:0}
 
-.followBar{
- display:flex;align-items:center;justify-content:space-between;
- padding:8px 12px;background:rgba(12,8,21,0.94);
- border:1px solid rgba(182,115,255,0.24);border-radius:6px;
- font-size:10px;letter-spacing:1.6px;color:#b8b0cc;font-weight:800;
+#hpBar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #a52b9e, #e45bcf);
+  box-shadow: 0 0 10px rgba(228, 91, 207, 0.45);
 }
-.socialIcons{display:flex;gap:12px;font-size:12px;color:#dcd5ec}
-.socialIcons span{cursor:pointer}
 
-/* リザルト画面 */
-#gameOver{
- display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;
- padding:20px;pointer-events:auto;
- background:radial-gradient(circle at 50% 25%, rgba(146,68,255,0.22), transparent 58%), linear-gradient(180deg,#08050e,#040207);
+#minimap {
+  position: absolute;
+  left: 12px;
+  top: calc(max(12px, env(safe-area-inset-top)) + 102px);
+  width: 116px;
+  height: 116px;
+  border: 1.5px solid rgba(228, 91, 207, 0.45);
+  border-radius: 6px;
+  background: #080510eb;
+  overflow: hidden;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.8);
 }
-.resultGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
-.resultBox{padding:12px 10px;background:rgba(13,7,24,0.92);border:1px solid rgba(182,115,255,0.28);border-radius:4px}
-.resultKey{font-size:10px;letter-spacing:2px;color:var(--text-sub)}
-.resultNum{font-size:22px;font-weight:900;color:var(--violet-bright);margin-top:4px;text-shadow:0 0 12px var(--violet-glow)}
-.rankBanner{margin:6px 0 14px;padding:8px 12px;border:1px solid rgba(182,115,255,0.45);background:rgba(140,68,255,0.12);font-size:12px;letter-spacing:2.5px;color:var(--violet-bright);font-weight:800}
-.primaryBtn{width:100%;padding:13px 18px;border:1px solid var(--violet-bright);border-radius:4px;background:linear-gradient(90deg,#2d1256,#5721a8,#2d1256);color:#faf5ff;font-size:14px;font-weight:800;letter-spacing:2.5px;cursor:pointer;box-shadow:0 0 20px rgba(152,74,255,0.28);margin-top:6px}
-.secondaryBtn{width:100%;padding:10px 14px;border:1px solid rgba(182,115,255,0.34);border-radius:4px;background:rgba(15,9,28,0.9);color:var(--text-main);font-size:12px;font-weight:700;letter-spacing:1.8px;cursor:pointer;margin-top:8px}
+
+#minimapCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+}
+
+#crosshair:before, #crosshair:after {
+  content: "";
+  position: absolute;
+  background: var(--pink);
+  box-shadow: 0 0 8px rgba(228, 91, 207, 0.6);
+}
+
+#crosshair:before { width: 2px; height: 18px; left: 8px; }
+#crosshair:after { height: 2px; width: 18px; top: 8px; }
+
+#look {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 58%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 1;
+}
+
+#joyArea {
+  position: absolute;
+  left: 18px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: rgba(228, 91, 207, 0.08);
+  border: 2px solid rgba(228, 91, 207, 0.5);
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 5;
+  box-shadow: inset 0 0 20px rgba(228, 91, 207, 0.14);
+}
+
+#joyKnob {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  left: 37px;
+  top: 37px;
+  border-radius: 50%;
+  background: rgba(228, 91, 207, 0.38);
+  border: 2px solid var(--pink);
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(228, 91, 207, 0.45);
+}
+
+.btn {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border: 1.5px solid rgba(228, 91, 207, 0.58);
+  background: rgba(18, 12, 24, 0.88);
+  color: var(--white);
+  border-radius: 50%;
+  font-family: Orbitron, sans-serif;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+}
+
+#fire {
+  right: 20px;
+  bottom: max(25px, env(safe-area-inset-bottom));
+  width: 88px;
+  height: 88px;
+  background: rgba(148, 22, 52, 0.9);
+  border-color: #ff7e96;
+  font-size: 15px;
+  box-shadow: 0 0 20px rgba(255, 70, 102, 0.35);
+}
+
+#jump {
+  right: 115px;
+  bottom: calc(max(25px, env(safe-area-inset-bottom)) + 18px);
+  width: 55px;
+  height: 55px;
+  font-size: 9px;
+}
+
+#crouch {
+  right: 180px;
+  bottom: calc(max(25px, env(safe-area-inset-bottom)) + 18px);
+  width: 55px;
+  height: 55px;
+  font-size: 8px;
+}
+
+#reload {
+  right: 28px;
+  bottom: calc(max(25px, env(safe-area-inset-bottom)) + 100px);
+  width: 66px;
+  height: 48px;
+  border-radius: 8px;
+  font-size: 10px;
+  background: rgba(68, 20, 64, 0.92);
+}
+
+#settingsBtn {
+  position: absolute;
+  right: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  pointer-events: auto;
+  background: rgba(18, 12, 24, 0.92);
+  color: var(--pink);
+  border: 1px solid rgba(228, 91, 207, 0.5);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-family: Orbitron, sans-serif;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  z-index: 6;
+}
+
+#hint {
+  position: absolute;
+  bottom: calc(max(25px, env(safe-area-inset-bottom)) + 160px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  max-width: 92vw;
+  white-space: normal;
+  color: #c4a8c5;
+}
+
+#layoutHint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 65px;
+  transform: translateX(-50%);
+  padding: 9px 12px;
+  background: rgba(38, 14, 36, 0.95);
+  border: 1px solid var(--pink);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--pink);
+  white-space: nowrap;
+  z-index: 8;
+}
+
+.layout-edit .movable {
+  outline: 2px dashed var(--pink);
+  outline-offset: 4px;
+  background-color: rgba(165, 43, 158, 0.65) !important;
+}
+
+/* =========================
+   COMMON SCREENS
+========================= */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #30102f 0%, transparent 52%),
+    linear-gradient(160deg, #100c16, #08070b 70%);
+}
+
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 35px 35px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================
+   TITLE SCREEN
+========================= */
+
+#titleScreen {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.title-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 25px;
+}
+
+.top-label {
+  color: var(--pink);
+  font-family: Orbitron, sans-serif;
+  font-size: 9px;
+  letter-spacing: 6px;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-family: Orbitron, sans-serif;
+  font-weight: 900;
+  font-size: clamp(65px, 17vw, 100px);
+  line-height: 1;
+  letter-spacing: 5px;
+  text-shadow:
+    0 0 15px rgba(207,52,189,.35),
+    0 0 55px rgba(207,52,189,.2);
+}
+
+.logo span {
+  color: var(--pink);
+}
+
+.logo-sub {
+  font-family: Orbitron, sans-serif;
+  letter-spacing: 8px;
+  font-size: 10px;
+  color: #c4a8c5;
+  margin-top: 18px;
+}
+
+.title-line {
+  width: 75px;
+  height: 2px;
+  margin: 38px auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--pink),
+    transparent
+  );
+}
+
+.title-description {
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: #928695;
+  margin-bottom: 65px;
+}
+
+.primary-btn {
+  position: relative;
+  width: 225px;
+  height: 57px;
+  border: 1px solid rgba(226,91,207,.7);
+  background: linear-gradient(110deg,#56164e,#261029);
+  font-family: Orbitron, sans-serif;
+  font-size: 13px;
+  letter-spacing: 4px;
+  font-weight: 700;
+  box-shadow: 0 0 30px rgba(190,42,171,.18);
+  transition: .2s;
+}
+
+.primary-btn:active {
+  transform: scale(.96);
+  background: #87317f;
+}
+
+.title-footer {
+  position: absolute;
+  bottom: max(30px, env(safe-area-inset-bottom));
+  width: 100%;
+  color: #625967;
+  font-family: Orbitron, sans-serif;
+  font-size: 8px;
+  letter-spacing: 3px;
+}
+
+/* =========================
+   HOME SCREEN
+========================= */
+
+#homeScreen {
+  background:
+    radial-gradient(
+      ellipse at 55% 42%,
+      rgba(105,25,96,.24),
+      transparent 52%
+    ),
+    linear-gradient(180deg,#0d0b11,#08070b);
+}
+
+/* HEADER */
+
+.header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding:
+    max(24px, env(safe-area-inset-top))
+    20px 15px;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border: 1px solid var(--pink);
+  background: linear-gradient(145deg,#54204f,#17101d);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  box-shadow: 0 0 15px rgba(206,55,181,.2);
+}
+
+.player-info small {
+  display: block;
+  color: var(--muted);
+  font-family: Orbitron, sans-serif;
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.player-info strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-top: 3px;
+}
+
+.player-stats-mini {
+  display: block;
+  font-family: Orbitron, sans-serif;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: var(--pink);
+  margin-top: 2px;
+}
+
+.setting-btn {
+  background: rgba(255,255,255,.025);
+  border: 1px solid #554052;
+  padding: 11px 13px;
+  font-family: Orbitron, sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #e2c3e1;
+}
+
+.setting-btn:active {
+  background: #51234b;
+}
+
+/* HOME VISUAL */
+
+.hero {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+  min-height: 0;
+}
+
+.hero-glow {
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border-radius: 50%;
+  background: rgba(160,28,146,.12);
+  filter: blur(65px);
+}
+
+.character {
+  position: relative;
+  width: min(80vw,350px);
+  height: min(48vh,430px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.character-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    linear-gradient(180deg,transparent,rgba(10,7,14,.2)),
+    radial-gradient(
+      ellipse,
+      rgba(164,41,146,.24),
+      transparent 65%
+    );
+  font-family: Orbitron,sans-serif;
+  font-size: 90px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #a66a9c;
+  text-shadow: 0 0 40px #9b268b;
+}
+
+.character-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero-caption {
+  position: absolute;
+  bottom: 12px;
+  left: 20px;
+}
+
+.hero-caption small {
+  color: var(--pink);
+  font-family: Orbitron,sans-serif;
+  font-size: 8px;
+  letter-spacing: 4px;
+}
+
+.hero-caption h2 {
+  font-family: Orbitron,sans-serif;
+  font-size: 24px;
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+
+.hero-caption p {
+  font-size: 9px;
+  color: #938795;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+/* 未実装通知トースト */
+#modeNotice {
+  position: relative;
+  z-index: 5;
+  min-height: 24px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--pink);
+  text-shadow: 0 0 12px rgba(228, 91, 207, 0.5);
+  padding: 0 16px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#modeNotice.visible {
+  opacity: 1;
+}
+
+/* BOTTOM MENU */
+
+.menu-area {
+  position: relative;
+  z-index: 4;
+  padding:
+    10px 13px
+    max(22px, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    #09070d 20%
+  );
+}
+
+.menu-label {
+  text-align: center;
+  font-family: Orbitron,sans-serif;
+  color: #807182;
+  font-size: 8px;
+  letter-spacing: 4px;
+  margin-bottom: 13px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 7px;
+}
+
+.menu-btn {
+  position: relative;
+  height: 75px;
+  background: linear-gradient(145deg,#211421,#100d14);
+  border: 1px solid #483045;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition: .2s;
+  overflow: hidden;
+}
+
+.menu-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--pink),
+    transparent
+  );
+  opacity: .7;
+}
+
+.menu-btn .symbol {
+  color: #e17ad0;
+  font-family: Orbitron,sans-serif;
+  font-size: 17px;
+}
+
+.menu-btn .menu-text {
+  font-family: Orbitron,sans-serif;
+  font-size: clamp(7px,2vw,10px);
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.menu-btn:active {
+  background: linear-gradient(145deg,#65235e,#28102b);
+  border-color: var(--pink);
+  transform: scale(.96);
+}
+
+.version {
+  text-align: center;
+  font-family: Orbitron,sans-serif;
+  color: #514653;
+  font-size: 7px;
+  letter-spacing: 2px;
+  margin-top: 13px;
+}
+
+/* =========================
+   MODALS (SETTINGS / ACCOUNT / RESULT)
+========================= */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0,0,0,.84);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 350px;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 24px;
+  background: #151019;
+  border: 1px solid #9e3a91;
+  box-shadow: 0 0 45px rgba(190,50,170,.2);
+  touch-action: pan-y;
+}
+
+.modal-box h2 {
+  font-family: Orbitron,sans-serif;
+  font-size: 19px;
+  letter-spacing: 3px;
+  color: var(--pink);
+  margin-bottom: 18px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid #302330;
+  font-size: 12px;
+}
+
+.toggle-chip {
+  padding: 5px 12px;
+  background: #2b1329;
+  border: 1px solid #9e3a91;
+  font-family: Orbitron, sans-serif;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--pink);
+}
+
+.panelBtn {
+  width: 100%;
+  padding: 11px;
+  margin: 5px 0;
+  border: 1px solid #593355;
+  background: #1f1421;
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.panelBtn.selected {
+  background: #681f61;
+  border-color: var(--pink);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(228, 91, 207, 0.35);
+}
+
+#sensitivity {
+  width: 100%;
+  accent-color: var(--pink);
+  touch-action: pan-x;
+  margin: 6px 0 8px;
+}
+
+.account-input {
+  width: 100%;
+  padding: 11px 12px;
+  margin-top: 6px;
+  background: #0d0911;
+  border: 1px solid #9e3a91;
+  color: var(--white);
+  font-family: Orbitron, 'Noto Sans JP', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.stat-card {
+  background: #100b14;
+  border: 1px solid #3c243a;
+  padding: 10px;
+  text-align: center;
+}
+
+.stat-card small {
+  display: block;
+  font-family: Orbitron, sans-serif;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.stat-card strong {
+  display: block;
+  font-family: Orbitron, sans-serif;
+  font-size: 18px;
+  color: var(--pink);
+  margin-top: 4px;
+}
+
+.close-btn {
+  margin-top: 16px;
+  width: 100%;
+  padding: 13px;
+  background: #45183f;
+  border: 1px solid #a34a97;
+  font-family: Orbitron,sans-serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.sub-close-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 11px;
+  background: #1b1320;
+  border: 1px solid #554052;
+  font-family: Orbitron,sans-serif;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #c4a8c5;
+}
+
+.danger-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 9px;
+  background: rgba(120, 20, 45, 0.35);
+  border: 1px solid #8c2a46;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #ff9eb5;
+}
+
+/* SMALL IPHONES */
+
+@media (max-height:650px) {
+  .character {
+    height: 35vh;
+  }
+
+  .character-art {
+    font-size: 70px;
+  }
+
+  .menu-btn {
+    height: 65px;
+  }
+
+  .title-description {
+    margin-bottom: 35px;
+  }
+}
 </style>
 </head>
+
 <body>
+
+<!-- 3D FPS CANVAS & HUD -->
 <div id="game"></div>
 
 <div id="hud">
- <div id="title">RAZE</div>
- <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 4</div>
- <div class="hpWrap">VITAL INTEGRITY<div class="hpBack"><div id="hpBar"></div></div></div>
- <div id="minimap"><canvas id="minimapCanvas" width="256" height="256"></canvas></div>
- <div id="crosshair"></div>
- <div id="look"></div>
- <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
- <div id="hint">左：移動・ダッシュ / 右：視点 / CROUCH長押し：即伏せ / ハシゴ：上へ登る</div>
- <div class="btn movable" id="crouch">CROUCH</div>
- <div class="btn movable" id="jump">JUMP</div>
- <div class="btn movable" id="reload">RELOAD</div>
- <div class="btn movable" id="fire">FIRE</div>
- <div id="layoutHint">ボタンをドラッグして配置。完了したら設定画面で保存</div>
- <button id="settingsBtn" type="button">⚙ SETTINGS</button>
+  <div id="title">RAZE</div>
+  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 4</div>
+  <div class="hpWrap">VITAL INTEGRITY<div class="hpBack"><div id="hpBar"></div></div></div>
+  <div id="minimap"><canvas id="minimapCanvas" width="256" height="256"></canvas></div>
+  <div id="crosshair"></div>
+  <div id="look"></div>
+  <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
+  <div id="hint">左：移動・ダッシュ / 右：視点 / CROUCH長押し：即伏せ / ハシゴ：上へ登る</div>
+  <div class="btn movable" id="crouch">CROUCH</div>
+  <div class="btn movable" id="jump">JUMP</div>
+  <div class="btn movable" id="reload">RELOAD</div>
+  <div class="btn movable" id="fire">FIRE</div>
+  <div id="layoutHint">ボタンをドラッグして配置。完了したらSETTINGで保存</div>
+  <button id="settingsBtn" type="button">⚙ SETTING</button>
 </div>
 
-<div id="settingsPanel">
- <h3>RAZE // CONFIG</h3>
- <p style="font-size:12px;color:#b8b0cc;margin:6px 0">射撃操作モード</p>
- <button class="panelBtn" id="modeA" type="button">A：ボタン型</button>
- <button class="panelBtn" id="modeB" type="button">B：スティック型</button>
- <p style="font-size:12px;color:#b8b0cc;margin:10px 0 4px">視点感度：<b id="sensitivityValue" style="color:#b673ff">50</b></p>
- <input id="sensitivity" type="range" min="10" max="100" step="5" value="50">
- <hr style="border:0;border-top:1px solid rgba(182,115,255,0.22);margin:12px 0">
- <p style="font-size:12px;color:#b8b0cc;margin:6px 0">ボタン配置</p>
- <button class="panelBtn" id="editLayout" type="button">配置を変更する</button>
- <button class="panelBtn" id="saveLayout" type="button">配置を保存</button>
- <button class="panelBtn" id="resetLayout" type="button">配置を初期状態に戻す</button>
- <button class="panelBtn" id="closeSettings" type="button">閉じる</button>
-</div>
+<!-- =====================
+     TITLE SCREEN
+===================== -->
 
-<!-- 1. タイトル画面（画像準拠） -->
-<div id="start" style="display:flex" onclick="window.__razeStartClick && window.__razeStartClick()">
- <div class="titleTopBlock">
-  <div class="titleKicker">REALIZE YOUR <span>INSTINCT</span></div>
-  <h1 class="titleMainLogo">RAZE</h1>
-  <div class="titleSubBadge">TACTICAL AIRSOFT FPS</div>
- </div>
+<section id="titleScreen" class="screen">
 
- <div class="titleStageArt">
-  <div class="fieldSign">
-   <div class="fieldSignBanner">FIELD 07</div>
-   <div class="fieldSignSub">NOCTURNAL SECTOR</div>
-  </div>
-  <div class="operatorSilhouette" aria-hidden="true">
-   <div class="opHead"><div class="opGoggle"></div></div>
-   <div class="opTorso">
-    <div class="opVestMark">RAZE</div>
-    <div class="opRifle"></div>
-   </div>
-   <div class="opLegs"><div class="opLeg"></div><div class="opLeg"></div></div>
-  </div>
-  <button id="startBtn" class="tapPromptBtn" type="button" onclick="event.stopPropagation(); window.__razeStartClick && window.__razeStartClick()">
-   <span>TAP TO START</span>
-   <span class="tapChevron">⌄</span>
-  </button>
- </div>
+  <div class="title-content">
 
- <div class="titleFooter" onclick="event.stopPropagation()">
-  <button class="titleMiniBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('アカウント連携は準備中です。')">
-   <span>👤</span><span>アカウント</span>
-  </button>
-  <div class="titleCopyright">© 2024 RAZE. ALL RIGHTS RESERVED.</div>
-  <button class="titleMiniBtn" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()">
-   <span>⚙</span><span>設定</span>
-  </button>
- </div>
-</div>
-
-<!-- 2. ロード画面 -->
-<div id="loadingScreen">
- <div class="obsidianFrame">
-  <div style="font-size:10px;letter-spacing:3.2px;color:#b673ff;font-weight:800">FIELD 07 // DEPLOYMENT</div>
-  <h2 style="margin:6px 0 4px;font-size:30px;letter-spacing:9px;font-weight:900;color:#f5f2fc">RAZE</h2>
-  <div class="loadBarBox"><div id="loadBarFill" style="width:15%"></div></div>
-  <div class="loadMeta">
-   <span id="loadStage">MOUNTING ARENA...</span>
-   <span id="loadPercent">15%</span>
-  </div>
-  <div id="loadLog">Preparing timber decks, containers, and operator rigs...</div>
- </div>
-</div>
-
-<!-- 3. ホーム画面（画像準拠：OPERATOR_01 / DEPLOY） -->
-<div id="homeScreen">
- <div class="homeContainer">
-  <!-- 上部バー -->
-  <div class="homeTopBar">
-   <div class="profileCluster">
-    <div class="avatarEmblem">💀</div>
-    <div class="profileMeta">
-     <div class="opNameRow">OPERATOR_01</div>
-     <div class="opLvRow">
-      <span>LV.27</span>
-      <div class="lvMiniBar"><div class="lvMiniFill"></div></div>
-     </div>
+    <div class="top-label">
+      TACTICAL COMBAT SYSTEM
     </div>
-   </div>
-   <div class="currencyCluster">
-    <div class="currPill"><span class="currDotViolet"></span><span>12,450</span></div>
-    <div class="currPill"><span class="currDotGold"></span><span>2,860</span></div>
-    <button class="plusSquareBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('クレジット補充は現在未実装です。')">+</button>
-   </div>
-  </div>
 
-  <div class="iconActionRow">
-   <button class="topIconBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('受信ボックスは現在未実装です。')">✉</button>
-   <button class="topIconBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ギフト機能は現在未実装です。')">🎁</button>
-   <button class="topIconBtn hasDot" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('通知センターは現在未実装です。')">🔔</button>
-   <button class="topIconBtn hasDot" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()">☰</button>
-  </div>
+    <h1 class="logo">
+      RAZE<span>//</span>
+    </h1>
 
-  <!-- シーズンバナー -->
-  <div class="seasonBanner" onclick="window.__razeHomeMessage && window.__razeHomeMessage('SEASON 01 SHADOW FRONT の詳細は準備中です。')">
-   <div class="seasonTag">SEASON 01</div>
-   <div class="seasonTitle">SHADOW FRONT</div>
-   <div class="seasonJp">シャドウ・フロント</div>
-   <div class="seasonProgRow">
-    <span>✦ 450 / 1000</span>
-    <div class="seasonProgBar"><div class="seasonProgFill"></div></div>
-   </div>
-  </div>
-  <div class="bannerDots"><span class="active"></span><span></span><span></span></div>
-
-  <!-- オペレーター＆右サイドメニュー -->
-  <div class="heroShowcase">
-   <div class="charStage">
-    <div class="charFigure">
-     <div class="charHelmet"><div class="charMask"></div></div>
-     <div class="charRig">
-      <div class="charPatch">RAZE</div>
-     </div>
-     <div class="charCarbine"></div>
+    <div class="logo-sub">
+      TACTICAL COMBAT
     </div>
-   </div>
-   <div class="sideMenuCol">
-    <button class="sideTileBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ミッション機能は現在未実装です。')">
-     <span class="tileIcon">◎</span><span>ミッション</span>
-    </button>
-    <button class="sideTileBtn badgeTile" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('イベント機能は現在未実装です。')">
-     <span class="tileIcon">📅</span><span>イベント</span>
-    </button>
-    <button class="sideTileBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ショップ機能は現在未実装です。')">
-     <span class="tileIcon">🛒</span><span>ショップ</span>
-    </button>
-    <button class="sideTileBtn badgeTile" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ガレージ機能は現在未実装です。')">
-     <span class="tileIcon">🔧</span><span>ガレージ</span>
-    </button>
-    <button class="sideTileBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('ランキング機能は現在未実装です。')">
-     <span class="tileIcon">🏆</span><span>ランキング</span>
-    </button>
-   </div>
-  </div>
 
-  <!-- ロードアウト -->
-  <div class="loadoutCard">
-   <div class="loadoutHead">
-    <span class="loadoutTitle">LOADOUT 01</span>
-    <button class="customPillBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('カスタム機能は現在未実装です（現在はAI出撃のみ対応）。')">カスタム ✎</button>
-   </div>
-   <div class="gunRow">
-    <button class="gunSlot activeSlot" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('武器変更（HK416C）は現在未実装です。')">
-     <div class="gunSlotLabel">PRIMARY</div>
-     <div class="gunSlotName">HK416C</div>
-     <div class="gunPips"><span></span><span></span><span></span><span></span></div>
-     <div class="gunSil"></div>
-    </button>
-    <button class="gunSlot" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('武器変更（GLOCK 17）は現在未実装です。')">
-     <div class="gunSlotLabel">SECONDARY</div>
-     <div class="gunSlotName">GLOCK 17</div>
-     <div class="gunPips"><span></span><span></span><span></span></div>
-     <div class="gunSil" style="width:72%"></div>
-    </button>
-   </div>
-   <div class="gearRow">
-    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('スモークは現在未実装です。')"><div class="gearIcon">💨</div><div class="gearName">スモーク</div></button>
-    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('フラッシュは現在未実装です。')"><div class="gearIcon">⚡</div><div class="gearName">フラッシュ</div></button>
-    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('クレイモアは現在未実装です。')"><div class="gearIcon">▣</div><div class="gearName">クレイモア</div></button>
-    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('タクティカルは現在未実装です。')"><div class="gearIcon">🛡</div><div class="gearName">タクティカル</div></button>
-    <button class="gearItem" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('デッドサイレンスは現在未実装です。')"><div class="gearIcon">🔇</div><div class="gearName">デッドサイレンス</div></button>
-   </div>
-  </div>
+    <div class="title-line"></div>
 
-  <!-- 4モード選択（ONLINE / WEAPON / AI / TRAINING） -->
-  <div class="modeStrip">
-   <button class="modeChip" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('ONLINE')">ONLINE</button>
-   <button class="modeChip" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('WEAPON')">WEAPON</button>
-   <button class="modeChip selectedMode" type="button" onclick="window.__razeSelectAI && window.__razeSelectAI()">AI (READY)</button>
-   <button class="modeChip" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('TRAINING')">TRAINING</button>
-  </div>
-
-  <!-- 大型 DEPLOY ボタン -->
-  <button id="deployBtn" class="deployHeroBtn" type="button" onclick="window.__razeDeployClick && window.__razeDeployClick()">
-   <span class="deployMainText">DEPLOY</span>
-   <span class="deploySubText">出撃する // AI BATTLE</span>
-  </button>
-
-  <div id="homeNotice">AI モード選択中。DEPLOY で出撃できます（他モードは未実装）。</div>
-
-  <!-- 下部5タブ -->
-  <div class="homeBottomNav">
-   <button class="bottomTabBtn activeTab" type="button"><span class="bIcon">🏠</span><span>ホーム</span></button>
-   <button class="bottomTabBtn" type="button" onclick="window.__razeUnavailableMode && window.__razeUnavailableMode('WEAPON')"><span class="bIcon">🔫</span><span>兵装</span></button>
-   <button class="bottomTabBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('オペレーター変更は現在未実装です。')"><span class="bIcon">👤</span><span>オペレーター</span></button>
-   <button class="bottomTabBtn" type="button" onclick="window.__razeHomeMessage && window.__razeHomeMessage('クラン機能は現在未実装です。')"><span class="bIcon">👥</span><span>クラン</span></button>
-   <button class="bottomTabBtn" type="button" onclick="window.__razeOpenConfig && window.__razeOpenConfig()"><span class="bIcon">•••</span><span>その他</span></button>
-  </div>
-
-  <!-- ニュース欄 -->
-  <div class="newsCard">
-   <div class="newsHeader">NEWS</div>
-   <div class="newsRow" onclick="window.__razeHomeMessage && window.__razeHomeMessage('新マップ OUTPOST 詳細は準備中です。')">
-    <div class="newsThumb">OUTPOST</div>
-    <div class="newsBody">
-     <div class="newsTitleLine"><span class="newsNewBadge">NEW</span><span>新マップ「OUTPOST」追加</span></div>
-     <div class="newsDescLine">森の中の廃墟を舞台にした中〜遠距離戦マップ。</div>
+    <div class="title-description">
+      ENTER THE BATTLEFIELD
     </div>
-    <div class="newsTime">2時間前</div>
-   </div>
-   <div class="newsRow" onclick="window.__razeHomeMessage && window.__razeHomeMessage('WEEKEND EVENT 詳細は準備中です。')">
-    <div class="newsThumb">EVENT 2X</div>
-    <div class="newsBody">
-     <div class="newsTitleLine"><span>WEEKEND EVENT開催中</span></div>
-     <div class="newsDescLine">経験値＆クレジット2倍！</div>
-    </div>
-    <div class="newsTime">1日前</div>
-   </div>
-   <div class="newsRow" onclick="window.__razeHomeMessage && window.__razeHomeMessage('新武器 MP7A1 詳細は準備中です。')">
-    <div class="newsThumb">MP7A1</div>
-    <div class="newsBody">
-     <div class="newsTitleLine"><span>新武器「MP7A1」登場</span></div>
-     <div class="newsDescLine">高い連射性能を誇るSMGが登場。</div>
-    </div>
-    <div class="newsTime">3日前</div>
-   </div>
+
+    <button class="primary-btn" onclick="startGame()">
+      START GAME
+    </button>
+
   </div>
 
-  <div class="followBar">
-   <span>FOLLOW US</span>
-   <div class="socialIcons">
-    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">𝕏</span>
-    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">◎</span>
-    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">▶</span>
-    <span onclick="window.__razeHomeMessage && window.__razeHomeMessage('公式SNSリンクは準備中です。')">👾</span>
-   </div>
+  <div class="title-footer">
+    SYSTEM ONLINE // V. 1.0.0
   </div>
- </div>
+
+</section>
+
+
+<!-- =====================
+     HOME SCREEN
+===================== -->
+
+<section id="homeScreen" class="screen hidden">
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div class="player" onclick="openAccountModal()" title="アカウント設定">
+
+      <div class="avatar">
+        ♟
+      </div>
+
+      <div class="player-info">
+
+        <small id="homePlayerId">PLAYER ID // 001</small>
+
+        <strong id="homePlayerName">OPERATOR</strong>
+
+        <span class="player-stats-mini" id="homePlayerStats">LV.1 // KILLS: 0</span>
+
+      </div>
+
+    </div>
+
+    <button
+      class="setting-btn"
+      onclick="openSettings()"
+    >
+      ⚙ SETTING
+    </button>
+
+  </header>
+
+
+  <!-- MAIN VISUAL -->
+
+  <main class="hero">
+
+    <div class="hero-glow"></div>
+
+    <div class="character">
+
+      <div class="character-art">
+        RAZE
+      </div>
+
+    </div>
+
+    <div class="hero-caption">
+
+      <small>CLASSIFIED OPERATIONS</small>
+
+      <h2>RAZE</h2>
+
+      <p>PREPARE FOR YOUR NEXT MISSION</p>
+
+    </div>
+
+  </main>
+
+  <div id="modeNotice"></div>
+
+  <!-- BOTTOM MENU -->
+
+  <footer class="menu-area">
+
+    <div class="menu-label">
+      SELECT YOUR OPERATION
+    </div>
+
+    <div class="menu">
+
+      <button
+        class="menu-btn"
+        onclick="selectMode('AI')"
+      >
+        <span class="symbol">◈</span>
+        <span class="menu-text">AI</span>
+      </button>
+
+      <button
+        class="menu-btn"
+        onclick="selectMode('ONLINE')"
+      >
+        <span class="symbol">◎</span>
+        <span class="menu-text">ONLINE</span>
+      </button>
+
+      <button
+        class="menu-btn"
+        onclick="selectMode('TRAINING')"
+      >
+        <span class="symbol">△</span>
+        <span class="menu-text">TRAINING</span>
+      </button>
+
+      <button
+        class="menu-btn"
+        onclick="selectMode('ROADOUT')"
+      >
+        <span class="symbol">▣</span>
+        <span class="menu-text">ROADOUT</span>
+      </button>
+
+    </div>
+
+    <div class="version">
+      RAZE // BUILD 001
+    </div>
+
+  </footer>
+
+</section>
+
+
+<!-- =====================
+     SETTINGS MODAL
+===================== -->
+
+<div
+  id="settingsModal"
+  class="modal hidden"
+>
+
+  <div class="modal-box">
+
+    <h2>SETTING</h2>
+
+    <div class="setting-item">
+      <span>MUSIC</span>
+      <button type="button" class="toggle-chip" id="toggleMusicBtn" onclick="toggleAudioFlag('music')">ON</button>
+    </div>
+
+    <div class="setting-item">
+      <span>SOUND EFFECT</span>
+      <button type="button" class="toggle-chip" id="toggleSfxBtn" onclick="toggleAudioFlag('sfx')">ON</button>
+    </div>
+
+    <div class="setting-item">
+      <span>GRAPHICS</span>
+      <button type="button" class="toggle-chip" id="toggleGfxBtn" onclick="toggleGraphics()">HIGH</button>
+    </div>
+
+    <div style="margin-top:16px;font-size:11px;color:#c4a8c5;letter-spacing:1px;">
+      射撃操作モード
+    </div>
+    <button class="panelBtn" id="modeA" type="button">A：ボタン型</button>
+    <button class="panelBtn" id="modeB" type="button">B：スティック型</button>
+
+    <div style="margin-top:12px;font-size:11px;color:#c4a8c5;letter-spacing:1px;">
+      視点感度：<b id="sensitivityValue" style="color:#e45bcf">50</b>
+    </div>
+    <input id="sensitivity" type="range" min="10" max="100" step="5" value="50">
+
+    <div id="inGameLayoutControls" style="display:none;margin-top:10px;">
+      <button class="panelBtn" id="editLayout" type="button">配置を変更する</button>
+      <button class="panelBtn" id="saveLayout" type="button">配置を保存</button>
+      <button class="panelBtn" id="resetLayout" type="button">配置を初期状態に戻す</button>
+      <button class="panelBtn" id="abortMatchBtn" type="button" style="border-color:#9e3a91;color:#f5eff8;">ホーム画面へ戻る</button>
+    </div>
+
+    <button
+      class="close-btn"
+      onclick="closeSettings()"
+    >
+      CLOSE
+    </button>
+
+  </div>
+
 </div>
 
-<!-- 4. リザルト画面 -->
-<div id="gameOver">
- <div class="obsidianFrame">
-  <div style="font-size:10px;letter-spacing:3px;color:#ff8ea2;font-weight:800">OPERATION ENDED</div>
-  <h2 style="margin:6px 0 4px;font-size:30px;letter-spacing:7px;font-weight:900;color:#f5f2fc">RESULT</h2>
-  <div id="rankBanner" class="rankBanner">EVALUATION // RANK B</div>
-  <div class="resultGrid">
-   <div class="resultBox"><div class="resultKey">KILLS</div><div id="resKills" class="resultNum">0</div></div>
-   <div class="resultBox"><div class="resultKey">REMAINING HP</div><div id="resHP" class="resultNum">0</div></div>
+
+<!-- =====================
+     ACCOUNT MODAL (SAVE SYSTEM)
+===================== -->
+
+<div
+  id="accountModal"
+  class="modal hidden"
+>
+  <div class="modal-box">
+    <h2>OPERATOR DATA</h2>
+
+    <div style="font-size:11px;color:#c4a8c5;letter-spacing:1px;">
+      PLAYER ID: <span id="accModalId" style="color:#e45bcf;font-family:Orbitron,sans-serif;">001</span>
+    </div>
+
+    <div style="margin-top:14px;font-size:11px;color:#c4a8c5;">
+      OPERATOR NAME（自動保存）
+    </div>
+    <input id="operatorNameInput" class="account-input" type="text" maxlength="16" placeholder="OPERATOR">
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <small>LEVEL</small>
+        <strong id="accStatLevel">1</strong>
+      </div>
+      <div class="stat-card">
+        <small>TOTAL KILLS</small>
+        <strong id="accStatKills">0</strong>
+      </div>
+      <div class="stat-card">
+        <small>MATCHES</small>
+        <strong id="accStatMatches">0</strong>
+      </div>
+      <div class="stat-card">
+        <small>BEST KILLS</small>
+        <strong id="accStatBest">0</strong>
+      </div>
+    </div>
+
+    <button class="close-btn" type="button" onclick="saveAccountName()">SAVE &amp; CLOSE</button>
+    <button class="danger-btn" type="button" onclick="resetAccountData()">アカウントデータを初期化</button>
   </div>
-  <p id="finalStats" style="margin:0 0 12px;font-size:12px;color:#a89ec0">ELIMINATED: 0</p>
-  <button id="restartBtn" class="primaryBtn" type="button" onclick="window.__razeDeployClick && window.__razeDeployClick()">REDEPLOY (AI)</button>
-  <button id="resultHomeBtn" class="secondaryBtn" type="button" onclick="window.__razeToHomeClick && window.__razeToHomeClick()">RETURN TO HOME</button>
- </div>
 </div>
+
+
+<!-- =====================
+     RESULT MODAL
+===================== -->
+
+<div
+  id="resultModal"
+  class="modal hidden"
+>
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:#e45bcf;">
+      MISSION COMPLETE
+    </div>
+    <h2 style="margin-top:6px;margin-bottom:10px;">RESULT</h2>
+    <div id="rankBanner" style="font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:2px;color:#f5eff8;padding:8px;border:1px solid #9e3a91;background:#261029;">
+      RANK B // FIELD AGENT
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <small>KILLS</small>
+        <strong id="resKills">0</strong>
+      </div>
+      <div class="stat-card">
+        <small>TOTAL KILLS</small>
+        <strong id="resTotalKills">0</strong>
+      </div>
+    </div>
+
+    <p id="finalStats" style="font-size:11px;color:#c4a8c5;margin-bottom:8px;">
+      DATA SAVED TO DEVICE
+    </p>
+
+    <button class="close-btn" type="button" onclick="redeployAI()">REDEPLOY (AI)</button>
+    <button class="sub-close-btn" type="button" onclick="returnToHome()">RETURN TO HOME</button>
+  </div>
+</div>
+
+
+<!-- =====================
+     ACCOUNT SAVE & UI SCRIPT
+===================== -->
 
 <script>
-window.__razeScreen = 'title';
-window.__razeGameStarted = false;
+const RAZE_STORAGE_KEY = 'raze_account_data_v1';
 
-window.__setRazeScreen = function(name){
- window.__razeScreen = name;
- var sTitle = document.getElementById('start');
- var sLoad = document.getElementById('loadingScreen');
- var sHome = document.getElementById('homeScreen');
- var sRes = document.getElementById('gameOver');
- var sHud = document.getElementById('hud');
- if(sTitle) sTitle.style.display = (name === 'title') ? 'flex' : 'none';
- if(sLoad) sLoad.style.display = (name === 'loading') ? 'flex' : 'none';
- if(sHome) sHome.style.display = (name === 'home') ? 'block' : 'none';
- if(sRes) sRes.style.display = (name === 'result') ? 'flex' : 'none';
- if(sHud) sHud.style.display = (name === 'play') ? 'block' : 'none';
- window.__razeGameStarted = (name === 'play');
-};
+function createDefaultAccount() {
+  const randomNum = String(Math.floor(100 + Math.random() * 900));
+  return {
+    playerId: randomNum,
+    name: 'OPERATOR',
+    totalKills: 0,
+    matches: 0,
+    bestKills: 0,
+    settings: {
+      music: true,
+      sfx: true,
+      graphics: 'HIGH',
+      fireMode: 'A',
+      sensitivity: 50,
+      layout: {}
+    }
+  };
+}
 
-var __razeLoadTimer = null;
-var __razeDoneTimer = null;
-
-window.__runRazeLoading = function(){
- if(__razeLoadTimer){ clearInterval(__razeLoadTimer); __razeLoadTimer = null; }
- if(__razeDoneTimer){ clearTimeout(__razeDoneTimer); __razeDoneTimer = null; }
- window.__setRazeScreen('loading');
-
- var fill = document.getElementById('loadBarFill');
- var pct = document.getElementById('loadPercent');
- var stage = document.getElementById('loadStage');
- var log = document.getElementById('loadLog');
- var cur = 15;
- if(fill) fill.style.width = cur + '%';
- if(pct) pct.textContent = cur + '%';
-
- __razeLoadTimer = setInterval(function(){
-  cur += 20;
-  if(cur > 100) cur = 100;
-  if(fill) fill.style.width = cur + '%';
-  if(pct) pct.textContent = cur + '%';
-  if(stage){
-   if(cur < 50) stage.textContent = 'BUILDING COLLIDERS...';
-   else if(cur < 90) stage.textContent = 'DEPLOYING OPERATORS...';
-   else stage.textContent = 'READY';
+function loadAccount() {
+  try {
+    const raw = localStorage.getItem(RAZE_STORAGE_KEY);
+    if (!raw) {
+      const fresh = createDefaultAccount();
+      saveAccount(fresh);
+      return fresh;
+    }
+    const parsed = JSON.parse(raw);
+    const base = createDefaultAccount();
+    return {
+      ...base,
+      ...parsed,
+      settings: {
+        ...base.settings,
+        ...(parsed.settings || {})
+      }
+    };
+  } catch (e) {
+    return createDefaultAccount();
   }
-  if(log) log.textContent = 'Syncing FIELD 07 geometry & AI units... ' + cur + '%';
-  if(cur >= 100){
-   clearInterval(__razeLoadTimer);
-   __razeLoadTimer = null;
-   __razeDoneTimer = setTimeout(function(){
-    window.__setRazeScreen('home');
-   }, 160);
+}
+
+function saveAccount(acc) {
+  try {
+    localStorage.setItem(RAZE_STORAGE_KEY, JSON.stringify(acc));
+  } catch (e) {
+    console.warn('Save failed:', e);
   }
- }, 50);
-};
+}
 
-window.__razeStartClick = function(){
- window.__runRazeLoading();
-};
+window.__razeAccount = loadAccount();
+window.__razeInBattle = false;
 
-window.__razeHomeMessage = function(msg){
- var notice = document.getElementById('homeNotice');
- if(notice) notice.textContent = msg;
-};
+function calcLevel(totalKills) {
+  return Math.floor(totalKills / 5) + 1;
+}
 
-window.__razeUnavailableMode = function(modeName){
- window.__razeHomeMessage(modeName + ' は現在未実装です。AI を選択してください。');
-};
+function refreshAccountUI() {
+  const acc = window.__razeAccount;
+  const lv = calcLevel(acc.totalKills);
+  const idEl = document.getElementById('homePlayerId');
+  const nameEl = document.getElementById('homePlayerName');
+  const statsEl = document.getElementById('homePlayerStats');
+  if (idEl) idEl.textContent = 'PLAYER ID // ' + acc.playerId;
+  if (nameEl) nameEl.textContent = acc.name || 'OPERATOR';
+  if (statsEl) statsEl.textContent = 'LV.' + lv + ' // KILLS: ' + acc.totalKills;
 
-window.__razeSelectAI = function(){
- window.__razeHomeMessage('AI モード選択中。DEPLOY で出撃できます。');
-};
+  const musicBtn = document.getElementById('toggleMusicBtn');
+  const sfxBtn = document.getElementById('toggleSfxBtn');
+  const gfxBtn = document.getElementById('toggleGfxBtn');
+  if (musicBtn) musicBtn.textContent = acc.settings.music ? 'ON' : 'OFF';
+  if (sfxBtn) sfxBtn.textContent = acc.settings.sfx ? 'ON' : 'OFF';
+  if (gfxBtn) gfxBtn.textContent = acc.settings.graphics;
+}
 
-window.__razeDeployClick = function(){
- if(typeof window.__razeResetAndPlay === 'function'){
-  window.__razeResetAndPlay();
- }else{
-  window.__setRazeScreen('play');
- }
-};
+let noticeTimer = null;
+function showHomeNotice(text) {
+  const el = document.getElementById('modeNotice');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('visible');
+  if (noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    el.classList.remove('visible');
+  }, 2600);
+}
 
-window.__razeToHomeClick = function(){
- if(typeof window.__razeResetOnly === 'function'){
-  window.__razeResetOnly();
- }
- window.__setRazeScreen('home');
-};
+function startGame() {
+  refreshAccountUI();
+  document.getElementById('titleScreen').classList.add('hidden');
+  document.getElementById('homeScreen').classList.remove('hidden');
+}
 
-window.__razeOpenConfig = function(){
- var panel = document.getElementById('settingsPanel');
- if(panel) panel.style.display = 'block';
-};
+function openSettings() {
+  const layoutCtrl = document.getElementById('inGameLayoutControls');
+  if (layoutCtrl) {
+    layoutCtrl.style.display = window.__razeInBattle ? 'block' : 'none';
+  }
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function closeSettings() {
+  if (typeof window.__razeExitLayoutEdit === 'function') {
+    window.__razeExitLayoutEdit();
+  }
+  document.getElementById('settingsModal').classList.add('hidden');
+  if (typeof window.__razeResumeFromSettings === 'function') {
+    window.__razeResumeFromSettings();
+  }
+}
+
+function toggleAudioFlag(key) {
+  const acc = window.__razeAccount;
+  acc.settings[key] = !acc.settings[key];
+  saveAccount(acc);
+  refreshAccountUI();
+}
+
+function toggleGraphics() {
+  const acc = window.__razeAccount;
+  acc.settings.graphics = acc.settings.graphics === 'HIGH' ? 'LOW' : 'HIGH';
+  saveAccount(acc);
+  refreshAccountUI();
+  if (typeof window.__razeApplyGraphics === 'function') {
+    window.__razeApplyGraphics(acc.settings.graphics);
+  }
+}
+
+function openAccountModal() {
+  const acc = window.__razeAccount;
+  document.getElementById('accModalId').textContent = acc.playerId;
+  document.getElementById('operatorNameInput').value = acc.name;
+  document.getElementById('accStatLevel').textContent = String(calcLevel(acc.totalKills));
+  document.getElementById('accStatKills').textContent = String(acc.totalKills);
+  document.getElementById('accStatMatches').textContent = String(acc.matches);
+  document.getElementById('accStatBest').textContent = String(acc.bestKills);
+  document.getElementById('accountModal').classList.remove('hidden');
+}
+
+function saveAccountName() {
+  const input = document.getElementById('operatorNameInput');
+  const cleaned = (input.value || '').trim().toUpperCase();
+  window.__razeAccount.name = cleaned || 'OPERATOR';
+  saveAccount(window.__razeAccount);
+  refreshAccountUI();
+  document.getElementById('accountModal').classList.add('hidden');
+}
+
+function resetAccountData() {
+  if (!confirm('保存されているアカウント情報と戦績を初期化しますか？')) return;
+  window.__razeAccount = createDefaultAccount();
+  saveAccount(window.__razeAccount);
+  refreshAccountUI();
+  document.getElementById('accountModal').classList.add('hidden');
+  showHomeNotice('アカウントデータを初期化しました');
+}
+
+function selectMode(mode) {
+  if (mode === 'AI') {
+    document.getElementById('homeScreen').classList.add('hidden');
+    document.getElementById('resultModal').classList.add('hidden');
+    document.getElementById('hud').style.display = 'block';
+    window.__razeInBattle = true;
+    if (typeof window.__razeStartAIMatch === 'function') {
+      window.__razeStartAIMatch();
+    }
+    return;
+  }
+  showHomeNotice(mode + ' モードは現在未実装です');
+}
+
+function redeployAI() {
+  selectMode('AI');
+}
+
+function returnToHome() {
+  window.__razeInBattle = false;
+  document.getElementById('resultModal').classList.add('hidden');
+  document.getElementById('settingsModal').classList.add('hidden');
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('homeScreen').classList.remove('hidden');
+  refreshAccountUI();
+  if (typeof window.__razeStopMatch === 'function') {
+    window.__razeStopMatch();
+  }
+}
+
+refreshAccountUI();
 </script>
+
+
+<!-- =====================
+     3D FPS GAME ENGINE
+===================== -->
 
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
 
 try {
+ const acc = window.__razeAccount;
  const root = document.getElementById('game');
  const scene = new THREE.Scene();
  scene.background = new THREE.Color(0x0c0a14);
  scene.fog = new THREE.FogExp2(0x0c0a14, 0.012);
 
- // 密着時にクリップ（透け）しにくい near 設定
  const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.14, 180);
  camera.rotation.order = 'YXZ';
  scene.add(camera);
 
  const renderer = new THREE.WebGLRenderer({antialias: false, powerPreference: 'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+ renderer.setPixelRatio(acc.settings.graphics === 'LOW' ? 1.0 : Math.min(devicePixelRatio, 1.5));
  renderer.setSize(innerWidth, innerHeight);
  renderer.outputColorSpace = THREE.SRGBColorSpace;
  renderer.toneMapping = THREE.ACESFilmicToneMapping;
  renderer.toneMappingExposure = 1.08;
- renderer.shadowMap.enabled = true;
+ renderer.shadowMap.enabled = acc.settings.graphics !== 'LOW';
  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
  root.appendChild(renderer.domElement);
+
+ window.__razeApplyGraphics = function(mode) {
+  const isHigh = mode !== 'LOW';
+  renderer.setPixelRatio(isHigh ? Math.min(devicePixelRatio, 1.5) : 1.0);
+  renderer.shadowMap.enabled = isHigh;
+  sun.castShadow = isHigh;
+ };
 
  scene.add(new THREE.HemisphereLight(0x8878ab, 0x16111c, 0.68));
 
  const sun = new THREE.DirectionalLight(0xffdfb8, 2.35);
  sun.position.set(-22, 36, 16);
- sun.castShadow = true;
+ sun.castShadow = acc.settings.graphics !== 'LOW';
  sun.shadow.mapSize.width = 2048;
  sun.shadow.mapSize.height = 2048;
  sun.shadow.camera.near = 4;
@@ -1025,7 +1635,6 @@ try {
   wall(x, z, sx, sz, mat.highWall, h);
  }
 
- // コンテナ：回転角度に合わせた正確なローカル半幅・半長（膨らみ・透明な壁を防止）
  function container(x, z, sx, sz, material, rotY = 0){
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
@@ -1182,20 +1791,24 @@ try {
  let firePointer = null, fireLastX = 0, fireLastY = 0;
  let fireHeld = false, aiming = false, recoil = 0, aimKick = 0, flashTime = 0;
  let sprinting = false, slideTime = 0, slideCooldown = 0, slideDX = 0, slideDZ = 0, slideSpeed = 0;
- let fireMode = 'A';
+ let fireMode = acc.settings.fireMode || 'A';
  const MAG_SIZE = 17, FIRE_INTERVAL = 0.20, ADS_READY_FOV = 59, RELOAD_TIME = 2.25, JUMP_VELOCITY = 6.6;
  let ammo = 17, reserveAmmo = 51, reloading = false, reloadTimer = 0, lastShotTime = -10;
- let playerHP = 100, kills = 0, dead = false, settingsOpen = false;
+ let playerHP = 100, kills = 0, dead = false;
  const status = document.getElementById('status'), hpBar = document.getElementById('hpBar');
  const bots = [];
 
- function isGameStarted(){ return Boolean(window.__razeGameStarted) && window.__razeScreen === 'play'; }
+ function isSettingsOpen() {
+  return !document.getElementById('settingsModal').classList.contains('hidden');
+ }
+ function isGameStarted() {
+  return Boolean(window.__razeInBattle);
+ }
  function updateHUD(){
   status.innerHTML = `HP: ${playerHP} | KILLS: ${kills}<br>AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''} | ENEMIES: ${bots.filter(b => b.alive).length}`;
   hpBar.style.width = playerHP + '%';
-  hpBar.style.background = playerHP <= 30 ? '#ff4768' : 'linear-gradient(90deg,#7b38d8,#c58aff)';
+  hpBar.style.background = playerHP <= 30 ? '#ff4768' : 'linear-gradient(90deg,#a52b9e,#e45bcf)';
  }
- let reloadProgress = 0;
 
  function getPlayerBodyHeight(){ return player.posture === 1 ? 1.15 : player.posture === 2 ? 0.55 : player.posture === 3 ? 0.72 : PLAYER_HEIGHT; }
  function getPlayerEyeHeight(){ return player.posture === 1 ? 1.05 : player.posture === 2 ? 0.48 : player.posture === 3 ? 0.62 : 1.65; }
@@ -1207,7 +1820,7 @@ try {
  sightRaycaster.near = 0;
  const effects = [], casings = [];
  const impactGeo = new THREE.SphereGeometry(0.045, 8, 8);
- const impactMat = new THREE.MeshBasicMaterial({color: 0xd48cff});
+ const impactMat = new THREE.MeshBasicMaterial({color: 0xe45bcf});
  const casingGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.055, 8);
  const casingMat = new THREE.MeshStandardMaterial({color: 0xb18a43, metalness: 0.7});
 
@@ -1282,24 +1895,13 @@ try {
  const rearRight = rearLeft.clone(); rearRight.position.x = 0.036; slideGroup.add(rearRight);
  const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.026, 0.024), sightMat);
  frontSight.position.set(0, 0.150, -0.33); slideGroup.add(frontSight);
- const frontDot = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0xc488ff}));
+ const frontDot = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0xe45bcf}));
  frontDot.position.set(0, 0.163, -0.33); slideGroup.add(frontDot);
 
  const magazineMesh = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.18, 0.12), darkMetal);
  magazineMesh.position.set(0, -0.115, 0.072); pistol.add(magazineMesh);
  const magBase = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.020, 0.136), detailMetal);
  magBase.position.set(0, -0.215, 0.072); pistol.add(magBase);
- const freshMagazine = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.18, 0.12), new THREE.MeshStandardMaterial({color: 0x2c3238, metalness: 0.35, roughness: 0.45}));
- freshMagazine.position.set(0, -0.40, 0.072); pistol.add(freshMagazine); freshMagazine.visible = false;
- const reloadHand = new THREE.Group(); pistol.add(reloadHand);
- const reloadPalm = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.075, 0.13), mat.glove);
- reloadPalm.position.set(0, 0, 0); reloadHand.add(reloadPalm);
- const reloadFingers = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.10), mat.glove);
- reloadFingers.position.set(0, -0.035, -0.035); reloadHand.add(reloadFingers);
- reloadHand.visible = false;
- const droppedMag = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.18, 0.12), mat.black);
- pistol.add(droppedMag); droppedMag.visible = false;
- let droppedMagActive = false, droppedMagVelocity = 0;
 
  function buildGripHands(){
   const hands = new THREE.Group();
@@ -1339,9 +1941,9 @@ try {
  }
  pistol.add(buildGripHands());
 
- const flash = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({color: 0xe6b8ff}));
+ const flash = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({color: 0xf4a8ea}));
  flash.position.set(0, 0.074, -0.50); slideGroup.add(flash); flash.visible = false;
- const muzzleLight = new THREE.PointLight(0xb86bff, 0, 5, 2); muzzleLight.position.set(0, 0.07, -0.55); slideGroup.add(muzzleLight);
+ const muzzleLight = new THREE.PointLight(0xe45bcf, 0, 5, 2); muzzleLight.position.set(0, 0.07, -0.55); slideGroup.add(muzzleLight);
  const normalPosition = new THREE.Vector3(0.33, -0.30, -0.68), aimPosition = new THREE.Vector3(0.013, -0.198, -0.46);
  weapon.position.copy(normalPosition);
  let slideTimer = 0, moveBob = 0, weaponSwayX = 0, weaponSwayY = 0;
@@ -1349,21 +1951,19 @@ try {
  function startReload(){
   if(reloading || ammo === MAG_SIZE || reserveAmmo <= 0 || dead) return;
   fireHeld = false; aiming = false; firePointer = null;
-  reloading = true; reloadTimer = RELOAD_TIME; reloadProgress = 0;
-  magazineMesh.visible = true; magazineMesh.position.set(0, -0.115, 0.072);
-  freshMagazine.visible = false; reloadHand.visible = false;
-  droppedMag.visible = false; droppedMagActive = false; updateHUD();
+  reloading = true; reloadTimer = RELOAD_TIME;
+  updateHUD();
  }
- function addTracer(a, b, color = 0xd69eff, life = 0.07){
+ function addTracer(a, b, color = 0xe45bcf, life = 0.07){
   const g = new THREE.BufferGeometry().setFromPoints([a, b]);
   const m = new THREE.LineBasicMaterial({color, transparent: true, opacity: 0.85});
   const l = new THREE.Line(g, m); scene.add(l);
-  effects.push({object: l, life, max: life, material: m, disposeGeo: true, disposeMat: true});
+  effects.push({object: l, life, max: life, material: m});
  }
  function addImpact(p){
   const m = new THREE.Mesh(impactGeo, impactMat);
   m.position.copy(p); scene.add(m);
-  effects.push({object: m, life: 0.18, max: 0.18, disposeGeo: false, disposeMat: false});
+  effects.push({object: m, life: 0.18, max: 0.18});
  }
  function ejectCasing(){
   const c = new THREE.Mesh(casingGeo, casingMat);
@@ -1543,7 +2143,6 @@ try {
   camera.rotation.set(player.pitch + aimKick, player.yaw, 0);
  }
 
- const BOT_SCALE = 1.0;
  const ENEMY_SPAWNS = [[34.0, 0.0], [31.0, -12.0], [31.0, 12.0], [20.0, -8.0]];
  const botWaypoints = [[32, 0], [20, -10], [20, 10], [8, -10], [8, 10], [-8, -10], [-8, 10], [-18, -6]];
  const flankSides = [-1, 1, 0, -1];
@@ -1575,7 +2174,7 @@ try {
 
  function createBot(x, z, index){
   const safe = findSafeSpawnPoint(x, z);
-  const group = new THREE.Group(); group.position.set(safe.x, 0, safe.z); group.scale.setScalar(BOT_SCALE); scene.add(group);
+  const group = new THREE.Group(); group.position.set(safe.x, 0, safe.z); scene.add(group);
   const hitMeshes = [];
 
   function part(geo, material, px, py, pz, parent = group, shadow = true){
@@ -1653,7 +2252,7 @@ try {
 
   const hpBack = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.075), new THREE.MeshBasicMaterial({color: 0x1e0914, side: THREE.DoubleSide}));
   hpBack.position.set(0, 1.98, 0); group.add(hpBack);
-  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0xb673ff, side: THREE.DoubleSide}));
+  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0xe45bcf, side: THREE.DoubleSide}));
   hpFill.position.set(0, 1.98, -0.006); group.add(hpFill);
 
   const bot = {
@@ -1736,15 +2335,24 @@ try {
  }
  function showResultScreen(){
   dead = true; fireHeld = false; aiming = false; firePointer = null;
+
+  // アカウント戦績を自動保存
+  const account = window.__razeAccount;
+  account.totalKills += kills;
+  account.matches += 1;
+  if (kills > account.bestKills) account.bestKills = kills;
+  saveAccount(account);
+  refreshAccountUI();
+
   const rating = kills >= 6 ? 'RANK S // SUPREME VANGUARD' : kills >= 3 ? 'RANK A // TACTICAL OPERATOR' : 'RANK B // FIELD AGENT';
-  document.getElementById('rankBanner').textContent = 'EVALUATION // ' + rating;
+  document.getElementById('rankBanner').textContent = rating;
   document.getElementById('resKills').textContent = String(kills);
-  document.getElementById('resHP').textContent = String(playerHP);
-  document.getElementById('finalStats').textContent = `ELIMINATED: ${kills}  |  REMAINING VITAL: ${playerHP}%`;
-  window.__setRazeScreen('result');
+  document.getElementById('resTotalKills').textContent = String(account.totalKills);
+  document.getElementById('finalStats').textContent = `${account.name} // LV.${calcLevel(account.totalKills)} (SAVED)`;
+  document.getElementById('resultModal').classList.remove('hidden');
  }
  function hurtPlayer(amount){
-  if(dead || !isGameStarted() || settingsOpen) return;
+  if(dead || !isGameStarted() || isSettingsOpen()) return;
   playerHP = Math.max(0, playerHP - amount); updateHUD();
   if(playerHP <= 0) showResultScreen();
  }
@@ -1881,15 +2489,20 @@ try {
 
  const sensitivityInput = document.getElementById('sensitivity');
  const sensitivityValue = document.getElementById('sensitivityValue');
- let sensitivity = 50;
+ let sensitivity = acc.settings.sensitivity || 50;
+ sensitivityInput.value = sensitivity;
+ sensitivityValue.textContent = sensitivity;
  sensitivityInput.addEventListener('input', () => {
-  sensitivity = Number(sensitivityInput.value); sensitivityValue.textContent = sensitivity;
+  sensitivity = Number(sensitivityInput.value);
+  sensitivityValue.textContent = sensitivity;
+  window.__razeAccount.settings.sensitivity = sensitivity;
+  saveAccount(window.__razeAccount);
  });
  const lookSens = () => sensitivity / 50;
 
  const fire = document.getElementById('fire');
  fire.addEventListener('pointerdown', e => {
-  e.preventDefault(); if(dead || reloading || layoutEditing || settingsOpen || !isGameStarted()) return;
+  e.preventDefault(); if(dead || reloading || layoutEditing || isSettingsOpen() || !isGameStarted()) return;
   if(ammo <= 0){ if(reserveAmmo > 0) startReload(); return; }
   fire.setPointerCapture(e.pointerId); firePointer = e.pointerId;
   fireLastX = e.clientX; fireLastY = e.clientY; fireHeld = true; aiming = true;
@@ -1906,7 +2519,7 @@ try {
 
  function hold(el, down, up = () => {}){
   el.addEventListener('pointerdown', e => {
-   e.preventDefault(); if(dead || layoutEditing || settingsOpen || !isGameStarted()) return;
+   e.preventDefault(); if(dead || layoutEditing || isSettingsOpen() || !isGameStarted()) return;
    el.setPointerCapture(e.pointerId); down(e);
   });
   el.addEventListener('pointerup', e => { e.preventDefault(); up(e); });
@@ -1916,7 +2529,6 @@ try {
 
  let jumpQueued = false, slideJumpBoostTimer = 0, slideJumpDX = 0, slideJumpDZ = 0, slideJumpSpeed = 0;
 
- // スライディング中にジャンプした時の速度を控えめに調整（加速しすぎない）
  hold(document.getElementById('jump'), () => {
   if(player.posture === 3){
    if(canStandAt(player.x, player.z, 0)) player.posture = 0;
@@ -1936,12 +2548,12 @@ try {
  let crouchPressStart = 0, crouchHolding = false, proneTriggeredByHold = false;
  const crouch = document.getElementById('crouch');
  crouch.addEventListener('pointerdown', e => {
-  e.preventDefault(); if(dead || layoutEditing || settingsOpen || !isGameStarted()) return;
+  e.preventDefault(); if(dead || layoutEditing || isSettingsOpen() || !isGameStarted()) return;
   crouch.setPointerCapture(e.pointerId);
   crouchPressStart = performance.now(); crouchHolding = true; proneTriggeredByHold = false;
  });
  crouch.addEventListener('pointerup', () => {
-  if(layoutEditing || settingsOpen){ crouchHolding = false; return; }
+  if(layoutEditing || isSettingsOpen()){ crouchHolding = false; return; }
   const wasHolding = crouchHolding; crouchHolding = false;
   if(!wasHolding || proneTriggeredByHold){ proneTriggeredByHold = false; return; }
   const strength = Math.min(1, Math.hypot(joy.x, joy.y)), moving = strength > 0.55;
@@ -1967,7 +2579,7 @@ try {
   joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
  }
  joyArea.addEventListener('pointerdown', e => {
-  if(layoutEditing || dead || settingsOpen || !isGameStarted()) return;
+  if(layoutEditing || dead || isSettingsOpen() || !isGameStarted()) return;
   e.preventDefault(); e.stopPropagation();
   joy.pointer = e.pointerId; joyArea.setPointerCapture(e.pointerId); setJoy(e);
  });
@@ -1977,7 +2589,7 @@ try {
 
  const look = document.getElementById('look');
  look.addEventListener('pointerdown', e => {
-  if(dead || layoutEditing || settingsOpen || !isGameStarted() || e.clientX < innerWidth * 0.43) return;
+  if(dead || layoutEditing || isSettingsOpen() || !isGameStarted() || e.clientX < innerWidth * 0.43) return;
   e.preventDefault(); lookPointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
   look.setPointerCapture(e.pointerId);
  });
@@ -1990,9 +2602,25 @@ try {
  function endLook(e){ lookPointers.delete(e.pointerId); }
  look.addEventListener('pointerup', endLook); look.addEventListener('pointercancel', endLook);
 
- const panel = document.getElementById('settingsPanel');
+ // カスタムボタン配置の復元＆保存
+ const settingsModal = document.getElementById('settingsModal');
  let layoutEditing = false;
  const movableElements = ['joyArea', 'fire', 'jump', 'crouch', 'reload'].map(id => document.getElementById(id));
+
+ function applySavedLayout() {
+  const savedLayout = window.__razeAccount.settings.layout || {};
+  for (const el of movableElements) {
+   const pos = savedLayout[el.id];
+   if (pos && pos.left && pos.top) {
+    el.style.left = pos.left;
+    el.style.top = pos.top;
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+   }
+  }
+ }
+ applySavedLayout();
+
  function resetActiveInputs(){
   fireHeld = false; aiming = false; firePointer = null;
   joy.x = joy.y = 0; joy.pointer = null; joyKnob.style.transform = 'translate(0,0)';
@@ -2004,6 +2632,13 @@ try {
   document.getElementById('editLayout').textContent = on ? '配置編集を終了' : '配置を変更する';
   if(on) resetActiveInputs();
  }
+ window.__razeExitLayoutEdit = () => {
+  if (layoutEditing) setLayoutEditing(false);
+ };
+ window.__razeResumeFromSettings = () => {
+  resetActiveInputs();
+ };
+
  for(const el of movableElements){
   let drag = null;
   el.addEventListener('pointerdown', e => {
@@ -2023,29 +2658,46 @@ try {
   const endDrag = e => { if(drag && drag.id === e.pointerId) drag = null; };
   el.addEventListener('pointerup', endDrag); el.addEventListener('pointercancel', endDrag);
  }
+
  document.getElementById('editLayout').onclick = () => {
-  const next = !layoutEditing; setLayoutEditing(next);
-  if(next){ panel.style.display = 'none'; settingsOpen = false; }
+  const next = !layoutEditing;
+  setLayoutEditing(next);
+  if(next) settingsModal.classList.add('hidden');
  };
- document.getElementById('saveLayout').onclick = () => { setLayoutEditing(false); };
+ document.getElementById('saveLayout').onclick = () => {
+  setLayoutEditing(false);
+  const layoutData = {};
+  for (const el of movableElements) {
+   if (el.style.left && el.style.top) {
+    layoutData[el.id] = { left: el.style.left, top: el.style.top };
+   }
+  }
+  window.__razeAccount.settings.layout = layoutData;
+  saveAccount(window.__razeAccount);
+ };
  document.getElementById('resetLayout').onclick = () => {
   for(const el of movableElements){
    el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
    el.style.width = ''; el.style.height = '';
   }
+  window.__razeAccount.settings.layout = {};
+  saveAccount(window.__razeAccount);
+ };
+ document.getElementById('abortMatchBtn').onclick = () => {
+  returnToHome();
  };
  document.getElementById('settingsBtn').addEventListener('click', () => {
   if(layoutEditing) setLayoutEditing(false);
-  resetActiveInputs(); panel.style.display = 'block'; settingsOpen = true;
+  resetActiveInputs();
+  openSettings();
  });
- document.getElementById('closeSettings').addEventListener('click', () => {
-  if(layoutEditing) setLayoutEditing(false);
-  panel.style.display = 'none'; settingsOpen = false;
- });
+
  function setMode(m){
   fireMode = m;
   document.getElementById('modeA').classList.toggle('selected', m === 'A');
   document.getElementById('modeB').classList.toggle('selected', m === 'B');
+  window.__razeAccount.settings.fireMode = m;
+  saveAccount(window.__razeAccount);
  }
  document.getElementById('modeA').onclick = () => setMode('A');
  document.getElementById('modeB').onclick = () => setMode('B');
@@ -2087,7 +2739,7 @@ try {
    ctx.fillStyle = '#ff4768';
    ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#c488ff';
+  ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#e45bcf';
   ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 10); ctx.lineTo(0, 6); ctx.lineTo(-9, 10);
   ctx.closePath(); ctx.fill(); ctx.restore();
  }
@@ -2096,7 +2748,7 @@ try {
  function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.04);
-  if(!isGameStarted() || settingsOpen){ renderer.render(scene, camera); return; }
+  if(!isGameStarted() || isSettingsOpen()){ renderer.render(scene, camera); return; }
   if(!dead){
    if(crouchHolding && !proneTriggeredByHold && performance.now() - crouchPressStart >= 500){
     proneTriggeredByHold = true;
@@ -2143,13 +2795,10 @@ try {
 
    updateVertical(dt);
    if(reloading){
-    reloadTimer -= dt; reloadProgress = THREE.MathUtils.clamp(1 - reloadTimer / RELOAD_TIME, 0, 1);
+    reloadTimer -= dt;
     if(reloadTimer <= 0){
      const n = Math.min(MAG_SIZE - ammo, reserveAmmo);
-     ammo += n; reserveAmmo -= n; reloading = false; reloadTimer = 0; reloadProgress = 0;
-     magazineMesh.visible = true; magazineMesh.position.set(0, -0.115, 0.072);
-     freshMagazine.visible = false; reloadHand.visible = false;
-     droppedMag.visible = false; droppedMagActive = false;
+     ammo += n; reserveAmmo -= n; reloading = false; reloadTimer = 0;
      weapon.rotation.set(0, 0, 0); updateHUD();
     }
    }
@@ -2195,7 +2844,7 @@ try {
   player.x = PLAYER_SPAWN.x; player.z = PLAYER_SPAWN.z; player.yaw = PLAYER_SPAWN.yaw; player.pitch = 0;
   player.jump = 0; player.vy = 0; player.floorY = 0; player.grounded = true; player.posture = 0;
   slideJumpBoostTimer = 0; slideJumpSpeed = 0;
-  playerHP = 100; kills = 0; ammo = 17; reserveAmmo = 51; reloading = false; reloadTimer = 0; reloadProgress = 0;
+  playerHP = 100; kills = 0; ammo = 17; reserveAmmo = 51; reloading = false; reloadTimer = 0;
   dead = false; resetActiveInputs(); slideTime = 0; slideCooldown = 0; slideSpeed = 0; jumpQueued = false;
   camera.fov = 82; weapon.position.copy(normalPosition); weapon.rotation.set(0, 0, 0);
   bots.forEach((b, i) => {
@@ -2206,17 +2855,17 @@ try {
   updateHUD(); drawMinimap();
  }
 
- window.__razeResetAndPlay = function(){
+ window.__razeStartAIMatch = function(){
   resetGameState();
-  window.__setRazeScreen('play');
  };
- window.__razeResetOnly = function(){
+ window.__razeStopMatch = function(){
   resetGameState();
  };
 
  addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(window.__razeAccount.settings.graphics === 'LOW' ? 1.0 : Math.min(devicePixelRatio, 1.5));
   drawMinimap();
  });
  updateHUD(); drawMinimap();
@@ -2224,5 +2873,6 @@ try {
  console.error(err);
 }
 </script>
+
 </body>
 </html>
