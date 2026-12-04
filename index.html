@@ -1974,7 +1974,6 @@ try {
    const isCarbine = weaponKey === 'carbine';
    const pitchScale = (isCarbine ? 1.16 : 0.88) + Math.random() * 0.04;
 
-   // 1. 銃身コア打撃音（SMGは高回転の鋭いキック、ピストルは重厚な低音）
    const punchOsc = audioCtx.createOscillator();
    const punchGain = audioCtx.createGain();
    punchOsc.type = isCarbine ? 'triangle' : 'sine';
@@ -1985,7 +1984,6 @@ try {
    punchOsc.connect(punchGain); punchGain.connect(masterComp);
    punchOsc.start(t); punchOsc.stop(t + 0.18);
 
-   // 2. 銃口マズルブラスト（帯域フィルタで明確に音色を変化）
    const blastSrc = audioCtx.createBufferSource();
    blastSrc.buffer = noiseBuffer;
    const bpBlast = audioCtx.createBiquadFilter();
@@ -1999,7 +1997,6 @@ try {
    blastSrc.connect(bpBlast); bpBlast.connect(blastGain); blastGain.connect(masterComp);
    blastSrc.start(t); blastSrc.stop(t + 0.135);
 
-   // 3. 高域スナップ／クラック
    const crackSrc = audioCtx.createBufferSource();
    crackSrc.buffer = noiseBuffer;
    const hpCrack = audioCtx.createBiquadFilter();
@@ -2011,11 +2008,9 @@ try {
    crackSrc.connect(hpCrack); hpCrack.connect(crackGain); crackGain.connect(masterComp);
    crackSrc.start(t); crackSrc.stop(t + 0.038);
 
-   // 4. ボルト／スライド機械音
    playMetalClick(t, 0.006, isCarbine ? 4200 : 2850, 3.8, 0.36, 0.028);
    playMetalClick(t, 0.034, isCarbine ? 5100 : 2350, 4.5, 0.30, 0.026);
 
-   // 5. 室内反響
    if (impulseBuffer) {
     const revSrc = audioCtx.createBufferSource();
     revSrc.buffer = noiseBuffer;
@@ -2127,7 +2122,6 @@ try {
    if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   // マガジンリリース：鋭い金属クリック＋引き抜きスライド音
    playMetalClick(t, 0.0, 4600, 5.0, 0.52, 0.035);
    playMetalClick(t, 0.025, 2900, 4.0, 0.36, 0.032);
    const slideNoise = audioCtx.createBufferSource();
@@ -2149,7 +2143,6 @@ try {
    if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   // 新マガジン装填：低いボディヒット＋二重ロック音
    const thump = audioCtx.createOscillator();
    const tGain = audioCtx.createGain();
    thump.type = 'triangle';
@@ -2168,7 +2161,6 @@ try {
    if (!isSfxEnabled()) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   // ボルト／スライド解放：乾いた金属チャキッ音
    playMetalClick(t, 0.0, 4300, 5.2, 0.54, 0.032);
    playMetalClick(t, 0.038, 6100, 6.2, 0.48, 0.036);
   },
@@ -2774,7 +2766,7 @@ try {
  const darkMetal = new THREE.MeshStandardMaterial({color: 0x1c2026, metalness: 0.82, roughness: 0.32});
  const grooveMat = new THREE.MeshStandardMaterial({color: 0x0d1013, metalness: 0.72, roughness: 0.50});
  const gripPanelMat = new THREE.MeshStandardMaterial({color: 0x1b2026, roughness: 0.84, metalness: 0.20});
- const sightMat = new THREE.MeshStandardMaterial({color: 0x0c0f12, metalness: 0.55, roughness: 0.30});
+ const sightMat = new THREE.MeshStandardMaterial({color: 0x0e1116, metalness: 0.62, roughness: 0.28});
  const reticleGlowMat = new THREE.MeshBasicMaterial({color: 0xff5ce6});
 
  // --- 1. RAZE-9 PISTOL ---
@@ -2826,63 +2818,61 @@ try {
  const pMagBase = new THREE.Mesh(new THREE.BoxGeometry(0.110, 0.020, 0.134), detailMetal);
  pMagBase.position.set(0, -0.215, 0.072); pMagGroup.add(pMagBase);
 
- // --- 2. PX-9 CARBINE (3D立体サイト強化版SMG) ---
+ // --- 2. PX-9 CARBINE (立体ホロサイト＋フロントサイト) ---
  const cSlideGroup = new THREE.Group(); carbineGroup.add(cSlideGroup);
- const cReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.152, 0.122, 0.42), darkMetal);
- cReceiver.position.set(0, 0.078, -0.06); cSlideGroup.add(cReceiver);
- const cBolt = new THREE.Mesh(new THREE.BoxGeometry(0.122, 0.064, 0.18), detailMetal);
- cBolt.position.set(0, 0.082, -0.04); cSlideGroup.add(cBolt);
- const cHandguard = new THREE.Mesh(new THREE.BoxGeometry(0.136, 0.106, 0.36), mat.polymer);
- cHandguard.position.set(0, 0.076, -0.41); carbineGroup.add(cHandguard);
+ const cReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.148, 0.116, 0.42), darkMetal);
+ cReceiver.position.set(0, 0.076, -0.06); cSlideGroup.add(cReceiver);
+ const cBolt = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.060, 0.18), detailMetal);
+ cBolt.position.set(0, 0.080, -0.04); cSlideGroup.add(cBolt);
+ const cHandguard = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.100, 0.36), mat.polymer);
+ cHandguard.position.set(0, 0.074, -0.41); carbineGroup.add(cHandguard);
  for(const side of [-1, 1]){
   for(let i = 0; i < 4; i++){
-   const slot = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.022, 0.042), grooveMat);
-   slot.position.set(side * 0.070, 0.076, -0.31 - i * 0.065); carbineGroup.add(slot);
+   const slot = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.020, 0.042), grooveMat);
+   slot.position.set(side * 0.068, 0.074, -0.31 - i * 0.065); carbineGroup.add(slot);
   }
  }
- const cBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.22, 16), detailMetal);
- cBarrel.rotation.x = Math.PI / 2; cBarrel.position.set(0, 0.076, -0.64); carbineGroup.add(cBarrel);
- const cFlashHider = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.065, 16), darkMetal);
- cFlashHider.rotation.x = Math.PI / 2; cFlashHider.position.set(0, 0.076, -0.76); carbineGroup.add(cFlashHider);
+ const cBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.22, 16), detailMetal);
+ cBarrel.rotation.x = Math.PI / 2; cBarrel.position.set(0, 0.074, -0.64); carbineGroup.add(cBarrel);
+ const cFlashHider = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.033, 0.065, 16), darkMetal);
+ cFlashHider.rotation.x = Math.PI / 2; cFlashHider.position.set(0, 0.074, -0.76); carbineGroup.add(cFlashHider);
 
- const cTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.68), grooveMat);
- cTopRail.position.set(0, 0.146, -0.24); carbineGroup.add(cTopRail);
+ const cTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.106, 0.020, 0.68), grooveMat);
+ cTopRail.position.set(0, 0.140, -0.24); carbineGroup.add(cTopRail);
 
- // 立体オープンホロ/リフレックスサイト（ベース + 左右ピラー + 上部フード + 照準点）
+ // 立体オープンホロサイト（照準軸 Y = 0.204, Z = -0.08）
+ const SIGHT_AXIS_Y = 0.204;
  const cSightBase = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.022, 0.135), sightMat);
- cSightBase.position.set(0, 0.162, -0.09); carbineGroup.add(cSightBase);
- const cSightLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.076, 0.125), sightMat);
- cSightLeftWall.position.set(-0.048, 0.204, -0.09);
- cSightLeftWall.rotation.z = -0.14; carbineGroup.add(cSightLeftWall);
- const cSightRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.076, 0.125), sightMat);
- cSightRightWall.position.set(0.048, 0.204, -0.09);
- cSightRightWall.rotation.z = 0.14; carbineGroup.add(cSightRightWall);
- const cSightTopHood = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.014, 0.105), detailMetal);
- cSightTopHood.position.set(0, 0.243, -0.09); carbineGroup.add(cSightTopHood);
+ cSightBase.position.set(0, 0.156, -0.08); carbineGroup.add(cSightBase);
+ const cSightLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.074, 0.125), sightMat);
+ cSightLeftWall.position.set(-0.048, SIGHT_AXIS_Y, -0.08); carbineGroup.add(cSightLeftWall);
+ const cSightRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.074, 0.125), sightMat);
+ cSightRightWall.position.set(0.048, SIGHT_AXIS_Y, -0.08); carbineGroup.add(cSightRightWall);
+ const cSightTopHood = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.014, 0.115), detailMetal);
+ cSightTopHood.position.set(0, SIGHT_AXIS_Y + 0.036, -0.08); carbineGroup.add(cSightTopHood);
 
- const cHoloReticle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.012), reticleGlowMat);
- cHoloReticle.position.set(0, 0.206, -0.09); carbineGroup.add(cHoloReticle);
+ const cHoloReticle = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.011, 0.011), reticleGlowMat);
+ cHoloReticle.position.set(0, SIGHT_AXIS_Y, -0.08); carbineGroup.add(cHoloReticle);
 
- // 立体フロントサイトポスト（高さを出して照準しやすく）
- const cFrontBase = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.018, 0.055), sightMat);
- cFrontBase.position.set(0, 0.162, -0.54); carbineGroup.add(cFrontBase);
- const cFrontSight = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.042, 0.026), sightMat);
- cFrontSight.position.set(0, 0.188, -0.54); carbineGroup.add(cFrontSight);
+ // 立体フロントサイトポスト（照準軸 Y = 0.204 に先端ドットを合わせる）
+ const cFrontBase = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.018, 0.055), sightMat);
+ cFrontBase.position.set(0, 0.156, -0.54); carbineGroup.add(cFrontBase);
+ const cFrontSight = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.044, 0.024), sightMat);
+ cFrontSight.position.set(0, 0.184, -0.54); carbineGroup.add(cFrontSight);
  const cFrontDot = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.014), reticleGlowMat);
- cFrontDot.position.set(0, 0.206, -0.54); carbineGroup.add(cFrontDot);
+ cFrontDot.position.set(0, SIGHT_AXIS_Y, -0.54); carbineGroup.add(cFrontDot);
 
- const cGrip = new THREE.Mesh(new THREE.BoxGeometry(0.126, 0.26, 0.145), mat.polymer);
+ const cGrip = new THREE.Mesh(new THREE.BoxGeometry(0.124, 0.25, 0.14), mat.polymer);
  cGrip.position.set(0, -0.14, 0.08); cGrip.rotation.x = 0.22; carbineGroup.add(cGrip);
- const cStock = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.16, 0.32), darkMetal);
+ const cStock = new THREE.Mesh(new THREE.BoxGeometry(0.114, 0.15, 0.30), darkMetal);
  cStock.position.set(0, 0.02, 0.28); cStock.rotation.x = 0.06; carbineGroup.add(cStock);
 
  const cMagGroup = new THREE.Group(); carbineGroup.add(cMagGroup);
- const cMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.24, 0.125), darkMetal);
+ const cMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.23, 0.12), darkMetal);
  cMagBody.position.set(0, -0.13, -0.16); cMagBody.rotation.x = -0.12; cMagGroup.add(cMagBody);
- const cMagBase = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.022, 0.138), detailMetal);
- cMagBase.position.set(0, -0.25, -0.145); cMagBase.rotation.x = -0.12; cMagGroup.add(cMagBase);
+ const cMagBase = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.022, 0.134), detailMetal);
+ cMagBase.position.set(0, -0.245, -0.145); cMagBase.rotation.x = -0.12; cMagGroup.add(cMagBase);
 
- // グリップ手パーツ（丸い手メッシュが視界に出ないよう角型/カフ構成に整理）
  function buildGripHands(isCarbine){
   const hands = new THREE.Group();
   const rCuff = new THREE.Mesh(new THREE.BoxGeometry(0.136, 0.075, 0.145), mat.black);
@@ -2896,8 +2886,8 @@ try {
    const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.118, 0.165), mat.glove);
    lPalm.position.set(-0.082, -0.145, 0.075); lPalm.rotation.set(0.12, 0.14, 0); hands.add(lPalm);
   } else {
-   const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.096, 0.145), mat.glove);
-   lPalm.position.set(-0.084, -0.025, -0.34); lPalm.rotation.set(0.08, 0.12, 0); hands.add(lPalm);
+   const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.092, 0.14), mat.glove);
+   lPalm.position.set(-0.082, -0.025, -0.34); lPalm.rotation.set(0.08, 0.12, 0); hands.add(lPalm);
   }
   return hands;
  }
@@ -2910,8 +2900,9 @@ try {
  weapon.add(muzzleLight);
 
  const normalPosition = new THREE.Vector3(0.33, -0.30, -0.68);
- const aimPositionPistol = new THREE.Vector3(0.013, -0.198, -0.46);
- const aimPositionCarbine = new THREE.Vector3(0.011, -0.264, -0.43);
+ const aimPositionPistol = new THREE.Vector3(0.008, -0.194, -0.45);
+ // サイト照準線(Y=0.204)がカメラ中心(Y=0)に来るよう Y = -0.204 に配置
+ const aimPositionCarbine = new THREE.Vector3(0.006, -0.204, -0.42);
  let currentAimPosition = aimPositionPistol.clone();
 
  function syncWeaponVisual(wKey, refillAmmo = true) {
@@ -2921,8 +2912,8 @@ try {
   pistolGroup.visible = !isCarbine;
   carbineGroup.visible = isCarbine;
   currentAimPosition.copy(isCarbine ? aimPositionCarbine : aimPositionPistol);
-  flash.position.set(0, 0.076, isCarbine ? -0.82 : -0.48);
-  muzzleLight.position.set(0, 0.076, isCarbine ? -0.86 : -0.53);
+  flash.position.set(0, 0.074, isCarbine ? -0.82 : -0.48);
+  muzzleLight.position.set(0, 0.074, isCarbine ? -0.86 : -0.53);
   if (refillAmmo) {
    ammo = currentWeaponDef.magSize;
    reserveAmmo = currentWeaponDef.reserveAmmo;
@@ -4046,14 +4037,15 @@ try {
   const target = aiming && !reloading ? currentAimPosition : normalPosition;
   const moving = Math.hypot(joy.x, joy.y) > 0.08 && player.grounded;
   if(moving && !aiming) moveBob += dt * (sprinting ? 13 : 8);
-  weaponSwayX = THREE.MathUtils.damp(weaponSwayX, -joy.x * 0.018, 7, dt);
-  weaponSwayY = THREE.MathUtils.damp(weaponSwayY, Math.abs(joy.y) * 0.008, 7, dt);
-  weapon.position.x = THREE.MathUtils.damp(weapon.position.x, target.x + weaponSwayX, 13, dt);
-  weapon.position.y = THREE.MathUtils.damp(weapon.position.y, target.y + Math.sin(moveBob) * (moving ? 0.012 : 0.002) + weaponSwayY - recoil * 0.022 - landingDip * 0.15, 13, dt);
-  weapon.position.z = THREE.MathUtils.damp(weapon.position.z, target.z + recoil * 0.065, 13, dt);
+  weaponSwayX = THREE.MathUtils.damp(weaponSwayX, aiming ? 0 : -joy.x * 0.018, 12, dt);
+  weaponSwayY = THREE.MathUtils.damp(weaponSwayY, aiming ? 0 : Math.abs(joy.y) * 0.008, 12, dt);
+  const bobAmp = aiming ? 0 : (moving ? 0.012 : 0.002);
+  weapon.position.x = THREE.MathUtils.damp(weapon.position.x, target.x + weaponSwayX, 18, dt);
+  weapon.position.y = THREE.MathUtils.damp(weapon.position.y, target.y + Math.sin(moveBob) * bobAmp + weaponSwayY - recoil * 0.022 - landingDip * 0.15, 18, dt);
+  weapon.position.z = THREE.MathUtils.damp(weapon.position.z, target.z + recoil * 0.065, 18, dt);
   if (!reloading) {
-   weapon.rotation.x = THREE.MathUtils.damp(weapon.rotation.x, recoil * 0.065, 13, dt);
-   weapon.rotation.z = THREE.MathUtils.damp(weapon.rotation.z, player.posture === 3 ? -0.22 : 0, 10, dt);
+   weapon.rotation.x = THREE.MathUtils.damp(weapon.rotation.x, recoil * 0.065, 18, dt);
+   weapon.rotation.z = THREE.MathUtils.damp(weapon.rotation.z, player.posture === 3 ? -0.22 : 0, 14, dt);
   }
   document.getElementById('crosshair').style.opacity = aiming ? '0' : '1';
   updateCamera();
