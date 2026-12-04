@@ -376,42 +376,6 @@ canvas {
   color: var(--pink);
 }
 
-/* リロード進行バー */
-#reloadIndicator {
-  display: none;
-  position: absolute;
-  left: 50%;
-  top: calc(50% + 26px);
-  transform: translateX(-50%);
-  width: 94px;
-  text-align: center;
-  z-index: 6;
-}
-
-#reloadIndicator small {
-  display: block;
-  font-family: Orbitron, sans-serif;
-  font-size: 8px;
-  letter-spacing: 2px;
-  color: var(--pink);
-  margin-bottom: 3px;
-}
-
-.reload-track {
-  width: 100%;
-  height: 4px;
-  background: rgba(18, 12, 24, 0.85);
-  border: 1px solid rgba(228, 91, 207, 0.5);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-#reloadBarFill {
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, #a52b9e, #ff79d6);
-}
-
 #look {
   position: absolute;
   right: 0;
@@ -500,6 +464,7 @@ canvas {
   font-size: 8px;
 }
 
+/* リロードボタン自体でリロード進行度を表示 */
 #reload {
   right: 28px;
   bottom: calc(max(25px, env(safe-area-inset-bottom)) + 100px);
@@ -507,7 +472,30 @@ canvas {
   height: 48px;
   border-radius: 8px;
   font-size: 10px;
-  background: rgba(68, 20, 64, 0.92);
+  background: rgba(42, 14, 40, 0.92);
+  overflow: hidden;
+}
+
+#reloadBtnFill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, rgba(228, 91, 207, 0.85), rgba(165, 43, 158, 0.95));
+  pointer-events: none;
+  z-index: 0;
+}
+
+#reloadBtnLabel {
+  position: relative;
+  z-index: 1;
+  letter-spacing: 0.8px;
+}
+
+#reload.is-reloading {
+  border-color: var(--pink);
+  box-shadow: 0 0 16px rgba(228, 91, 207, 0.55);
 }
 
 #settingsBtn {
@@ -1156,16 +1144,15 @@ canvas {
     <div id="killMainText">ELIMINATED</div>
     <div id="killSubText">+100 CONFIRMED</div>
   </div>
-  <div id="reloadIndicator">
-    <small>RELOADING</small>
-    <div class="reload-track"><div id="reloadBarFill"></div></div>
-  </div>
   <div id="look"></div>
   <div id="joyArea" class="movable"><div id="joyKnob"></div></div>
   <div id="hint">左：移動・ダッシュ / 右：視点 / CROUCH長押し：即伏せ / ハシゴ：上へ登る</div>
   <div class="btn movable" id="crouch">CROUCH</div>
   <div class="btn movable" id="jump">JUMP</div>
-  <div class="btn movable" id="reload">RELOAD</div>
+  <div class="btn movable" id="reload">
+    <div id="reloadBtnFill"></div>
+    <span id="reloadBtnLabel">RELOAD</span>
+  </div>
   <div class="btn movable" id="fire">FIRE</div>
   <div id="layoutHint">ボタンをドラッグして配置。完了したらSETTINGで保存</div>
   <button id="settingsBtn" type="button">⚙ SETTING</button>
@@ -1676,21 +1663,32 @@ try {
  const scene = new THREE.Scene();
 
  // ==========================================
- // PRO-FEEL PROCEDURAL AUDIO ENGINE (WEB AUDIO)
+ // REALISTIC MULTI-LAYER AUDIO ENGINE
  // ==========================================
  let audioCtx = null;
  let noiseBuffer = null;
+ let masterComp = null;
 
  function initAudio() {
   if (!audioCtx) {
    const Ctx = window.AudioContext || window.webkitAudioContext;
    if (Ctx) {
     audioCtx = new Ctx();
+    masterComp = audioCtx.createDynamicsCompressor();
+    masterComp.threshold.value = -14;
+    masterComp.knee.value = 18;
+    masterComp.ratio.value = 6;
+    masterComp.attack.value = 0.002;
+    masterComp.release.value = 0.12;
+    masterComp.connect(audioCtx.destination);
+
     const sampleRate = audioCtx.sampleRate;
-    const len = sampleRate * 1.0;
+    const len = sampleRate * 1.2;
     noiseBuffer = audioCtx.createBuffer(1, len, sampleRate);
     const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) {
+     data[i] = Math.random() * 2 - 1;
+    }
    }
   }
   if (audioCtx && audioCtx.state === 'suspended') {
@@ -1704,126 +1702,214 @@ try {
  }
 
  const sfx = {
+  // 多層ピストル銃声（火薬破裂 + 金属スライド機械音 + 室内反響ディレイ）
   shoot() {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
+   const pitchJitter = 0.96 + Math.random() * 0.08;
 
-   // 低音パンチ
-   const osc = audioCtx.createOscillator();
-   const gain = audioCtx.createGain();
-   osc.type = 'triangle';
-   osc.frequency.setValueAtTime(195, t);
-   osc.frequency.exponentialRampToValueAtTime(42, t + 0.085);
-   gain.gain.setValueAtTime(0.32, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-   osc.connect(gain); gain.connect(audioCtx.destination);
-   osc.start(t); osc.stop(t + 0.095);
+   // 1. 銃口衝撃波（超短時間・高音圧パンチ）
+   const punchOsc = audioCtx.createOscillator();
+   const punchGain = audioCtx.createGain();
+   punchOsc.type = 'sawtooth';
+   punchOsc.frequency.setValueAtTime(240 * pitchJitter, t);
+   punchOsc.frequency.exponentialRampToValueAtTime(36, t + 0.065);
+   punchGain.gain.setValueAtTime(0.45, t);
+   punchGain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+   punchOsc.connect(punchGain); punchGain.connect(masterComp);
+   punchOsc.start(t); punchOsc.stop(t + 0.075);
 
-   // 銃声クラックノイズ
    if (noiseBuffer) {
-    const src = audioCtx.createBufferSource();
-    src.buffer = noiseBuffer;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1400, t);
-    filter.Q.value = 0.9;
-    const nGain = audioCtx.createGain();
-    nGain.gain.setValueAtTime(0.28, t);
-    nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
-    src.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
-    src.start(t); src.stop(t + 0.08);
+    // 2. 火薬の乾いた破裂音（ミッド〜ハイの鋭いクラック）
+    const crackSrc = audioCtx.createBufferSource();
+    crackSrc.buffer = noiseBuffer;
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(420, t);
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'peaking';
+    bp.frequency.setValueAtTime(1850 * pitchJitter, t);
+    bp.gain.value = 9;
+    const crackGain = audioCtx.createGain();
+    crackGain.gain.setValueAtTime(0.55, t);
+    crackGain.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+    crackSrc.connect(hp); hp.connect(bp); bp.connect(crackGain); crackGain.connect(masterComp);
+    crackSrc.start(t); crackSrc.stop(t + 0.09);
+
+    // 3. 屋内アリーナの反響テール（少し遅れて広がる空気の振動）
+    const tailSrc = audioCtx.createBufferSource();
+    tailSrc.buffer = noiseBuffer;
+    const tailFilter = audioCtx.createBiquadFilter();
+    tailFilter.type = 'lowpass';
+    tailFilter.frequency.setValueAtTime(980, t + 0.015);
+    tailFilter.frequency.exponentialRampToValueAtTime(240, t + 0.28);
+    const tailGain = audioCtx.createGain();
+    tailGain.gain.setValueAtTime(0.001, t);
+    tailGain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+    tailGain.gain.exponentialRampToValueAtTime(0.001, t + 0.29);
+    tailSrc.connect(tailFilter); tailFilter.connect(tailGain); tailGain.connect(masterComp);
+    tailSrc.start(t); tailSrc.stop(t + 0.30);
    }
+
+   // 4. 金属スライドのブローバック作動音（カチャッ）
+   const mechOsc = audioCtx.createOscillator();
+   const mechGain = audioCtx.createGain();
+   mechOsc.type = 'square';
+   mechOsc.frequency.setValueAtTime(2900 * pitchJitter, t + 0.018);
+   mechOsc.frequency.exponentialRampToValueAtTime(1250, t + 0.042);
+   mechGain.gain.setValueAtTime(0.001, t);
+   mechGain.gain.setValueAtTime(0.09, t + 0.018);
+   mechGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+   mechOsc.connect(mechGain); mechGain.connect(masterComp);
+   mechOsc.start(t + 0.018); mechOsc.stop(t + 0.05);
   },
+
+  // 着弾音（アーマーへの鈍い衝撃 + ヘッドショット時はヘルメット貫通音）
   hit(isCrit = false) {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   const osc = audioCtx.createOscillator();
-   const gain = audioCtx.createGain();
-   osc.type = 'sine';
-   osc.frequency.setValueAtTime(isCrit ? 1680 : 980, t);
-   osc.frequency.exponentialRampToValueAtTime(isCrit ? 2250 : 620, t + 0.055);
-   gain.gain.setValueAtTime(isCrit ? 0.24 : 0.17, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-   osc.connect(gain); gain.connect(audioCtx.destination);
-   osc.start(t); osc.stop(t + 0.065);
+
+   // ボディ着弾の重いサッド音
+   const thud = audioCtx.createOscillator();
+   const thudGain = audioCtx.createGain();
+   thud.type = 'triangle';
+   thud.frequency.setValueAtTime(isCrit ? 320 : 190, t);
+   thud.frequency.exponentialRampToValueAtTime(55, t + 0.055);
+   thudGain.gain.setValueAtTime(0.28, t);
+   thudGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+   thud.connect(thudGain); thudGain.connect(masterComp);
+   thud.start(t); thud.stop(t + 0.065);
+
+   if (isCrit) {
+    // ヘッドショット時の鋭い金属・クリティカル音
+    const ping = audioCtx.createOscillator();
+    const pingGain = audioCtx.createGain();
+    ping.type = 'sine';
+    ping.frequency.setValueAtTime(2150, t);
+    ping.frequency.exponentialRampToValueAtTime(1480, t + 0.09);
+    pingGain.gain.setValueAtTime(0.24, t);
+    pingGain.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+    ping.connect(pingGain); pingGain.connect(masterComp);
+    ping.start(t); ping.stop(t + 0.10);
+   }
   },
+
+  // 撃破音（重厚な低音ドロップ＋高音のエネルギー消散音）
   kill(isCrit = false) {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   const freqs = isCrit ? [784, 1046.5, 1567.98] : [587.33, 880, 1174.66];
-   freqs.forEach((f, idx) => {
+
+   const sub = audioCtx.createOscillator();
+   const subGain = audioCtx.createGain();
+   sub.type = 'sine';
+   sub.frequency.setValueAtTime(140, t);
+   sub.frequency.exponentialRampToValueAtTime(34, t + 0.24);
+   subGain.gain.setValueAtTime(0.32, t);
+   subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+   sub.connect(subGain); subGain.connect(masterComp);
+   sub.start(t); sub.stop(t + 0.26);
+
+   const notes = isCrit ? [880, 1318.5, 1760] : [660, 990];
+   notes.forEach((freq, i) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'triangle';
-    const start = t + idx * 0.032;
-    osc.frequency.setValueAtTime(f, start);
-    gain.gain.setValueAtTime(0.18, start);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(start); osc.stop(start + 0.17);
+    const st = t + i * 0.035;
+    osc.frequency.setValueAtTime(freq, st);
+    gain.gain.setValueAtTime(0.16, st);
+    gain.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
+    osc.connect(gain); gain.connect(masterComp);
+    osc.start(st); osc.stop(st + 0.17);
    });
   },
-  reloadStart() {
+
+  // マガジンリリース音（カチャッ・シュッ）
+  reloadMagOut() {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
+   const t = audioCtx.currentTime;
+   const osc = audioCtx.createOscillator();
+   const gain = audioCtx.createGain();
+   osc.type = 'triangle';
+   osc.frequency.setValueAtTime(1650, t);
+   osc.frequency.exponentialRampToValueAtTime(520, t + 0.045);
+   gain.gain.setValueAtTime(0.16, t);
+   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+   osc.connect(gain); gain.connect(masterComp);
+   osc.start(t); osc.stop(t + 0.055);
+  },
+
+  // 新マガジン挿入音（ガチッ）
+  reloadMagIn() {
+   if (!isSfxEnabled()) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
    const osc = audioCtx.createOscillator();
    const gain = audioCtx.createGain();
    osc.type = 'square';
-   osc.frequency.setValueAtTime(420, t);
-   osc.frequency.exponentialRampToValueAtTime(220, t + 0.06);
-   gain.gain.setValueAtTime(0.09, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
-   osc.connect(gain); gain.connect(audioCtx.destination);
-   osc.start(t); osc.stop(t + 0.07);
+   osc.frequency.setValueAtTime(480, t);
+   osc.frequency.exponentialRampToValueAtTime(1120, t + 0.04);
+   gain.gain.setValueAtTime(0.14, t);
+   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.048);
+   osc.connect(gain); gain.connect(masterComp);
+   osc.start(t); osc.stop(t + 0.055);
   },
-  reloadEnd() {
+
+  // スライドリリース音（ジャキン！）
+  reloadSlideRelease() {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   [520, 860].forEach((f, idx) => {
+   [1950, 2650].forEach((f, idx) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    const st = t + idx * 0.055;
+    osc.type = 'sawtooth';
+    const st = t + idx * 0.032;
     osc.frequency.setValueAtTime(f, st);
-    gain.gain.setValueAtTime(0.14, st);
-    gain.gain.exponentialRampToValueAtTime(0.001, st + 0.06);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(st); osc.stop(st + 0.065);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.65, st + 0.035);
+    gain.gain.setValueAtTime(0.12, st);
+    gain.gain.exponentialRampToValueAtTime(0.001, st + 0.04);
+    osc.connect(gain); gain.connect(masterComp);
+    osc.start(st); osc.stop(st + 0.045);
    });
   },
+
+  // コンクリート床を滑るスライディング音
   slide() {
    if (!isSfxEnabled() || !noiseBuffer) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
    const src = audioCtx.createBufferSource();
    src.buffer = noiseBuffer;
    const filter = audioCtx.createBiquadFilter();
    filter.type = 'bandpass';
-   filter.frequency.setValueAtTime(650, t);
-   filter.frequency.exponentialRampToValueAtTime(280, t + 0.35);
+   filter.frequency.setValueAtTime(920, t);
+   filter.frequency.exponentialRampToValueAtTime(340, t + 0.48);
+   filter.Q.value = 1.4;
    const gain = audioCtx.createGain();
-   gain.gain.setValueAtTime(0.11, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-   src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-   src.start(t); src.stop(t + 0.37);
+   gain.gain.setValueAtTime(0.01, t);
+   gain.gain.linearRampToValueAtTime(0.18, t + 0.04);
+   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+   src.connect(filter); filter.connect(gain); gain.connect(masterComp);
+   src.start(t); src.stop(t + 0.52);
   },
+
+  // 被弾インパクト音
   hurt() {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx) return;
+   initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
    const osc = audioCtx.createOscillator();
    const gain = audioCtx.createGain();
    osc.type = 'sawtooth';
-   osc.frequency.setValueAtTime(135, t);
-   osc.frequency.exponentialRampToValueAtTime(48, t + 0.14);
-   gain.gain.setValueAtTime(0.22, t);
+   osc.frequency.setValueAtTime(145, t);
+   osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+   gain.gain.setValueAtTime(0.28, t);
    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-   osc.connect(gain); gain.connect(audioCtx.destination);
+   osc.connect(gain); gain.connect(masterComp);
    osc.start(t); osc.stop(t + 0.16);
   }
  };
@@ -2075,18 +2161,21 @@ try {
   box(x, h + 0.03, z, w + 0.04, 0.06, d + 0.04, mat.dark, false, true);
  }
 
+ // 【修正】Three.jsのY軸回転 (rotY) と完全一致する回転ボックス当たり判定
  function distToCollider(x, z, c){
-  if(c.localHx !== undefined && c.localHz !== undefined){
-   const rot = c.rotY || 0;
+  if(c.localHx !== undefined && c.localHz !== undefined && (c.rotY || 0) !== 0){
+   const rot = c.rotY;
    const dx = x - c.x, dz = z - c.z;
-   const cosInv = Math.cos(-rot), sinInv = Math.sin(-rot);
-   const lx = dx * cosInv - dz * sinInv;
-   const lz = dx * sinInv + dz * cosInv;
+   const cosR = Math.cos(rot), sinR = Math.sin(rot);
+   // ワールド差分 (dx, dz) をオブジェクトのローカル座標へ逆回転
+   const lx = dx * cosR - dz * sinR;
+   const lz = dx * sinR + dz * cosR;
    const clx = THREE.MathUtils.clamp(lx, -c.localHx, c.localHx);
    const clz = THREE.MathUtils.clamp(lz, -c.localHz, c.localHz);
    const d = Math.hypot(lx - clx, lz - clz);
-   const wx = c.x + clx * Math.cos(rot) - clz * Math.sin(rot);
-   const wz = c.z + clx * Math.sin(rot) + clz * Math.cos(rot);
+   // 最接近点をワールド座標へ戻す
+   const wx = c.x + clx * cosR + clz * sinR;
+   const wz = c.z - clx * sinR + clz * cosR;
    return {d, nx: wx, nz: wz};
   }
   const nx = THREE.MathUtils.clamp(x, c.x - c.hx, c.x + c.hx);
@@ -2200,6 +2289,7 @@ try {
  let fireMode = acc.settings.fireMode || 'A';
  const MAG_SIZE = 17, FIRE_INTERVAL = 0.20, ADS_READY_FOV = 59, RELOAD_TIME = 2.25, JUMP_VELOCITY = 6.6;
  let ammo = 17, reserveAmmo = 51, reloading = false, reloadTimer = 0, lastShotTime = -10;
+ let reloadSoundStage = 0;
  let playerHP = 100, kills = 0, dead = false;
  let streakCount = 0, lastKillTimestamp = 0;
 
@@ -2210,8 +2300,16 @@ try {
  const killFeedBanner = document.getElementById('killFeedBanner');
  const killMainText = document.getElementById('killMainText');
  const killSubText = document.getElementById('killSubText');
- const reloadIndicator = document.getElementById('reloadIndicator');
- const reloadBarFill = document.getElementById('reloadBarFill');
+
+ const reloadBtn = document.getElementById('reload');
+ const reloadBtnFill = document.getElementById('reloadBtnFill');
+ const reloadBtnLabel = document.getElementById('reloadBtnLabel');
+
+ function resetReloadButtonUI() {
+  reloadBtn.classList.remove('is-reloading');
+  reloadBtnFill.style.height = '0%';
+  reloadBtnLabel.textContent = 'RELOAD';
+ }
 
  let hitmarkerTimer = null;
  function triggerHitmarker(isCrit = false) {
@@ -2276,13 +2374,63 @@ try {
  shotRaycaster.near = 0.14; shotRaycaster.far = 180;
  const sightRaycaster = new THREE.Raycaster();
  sightRaycaster.near = 0;
- const effects = [], casings = [], sparks = [];
+ const effects = [], casings = [], sparks = [], dustParticles = [];
  const impactGeo = new THREE.SphereGeometry(0.042, 8, 8);
  const impactMat = new THREE.MeshBasicMaterial({color: 0xe45bcf});
  const sparkGeo = new THREE.BoxGeometry(0.025, 0.025, 0.025);
  const sparkMat = new THREE.MeshBasicMaterial({color: 0xffb8f2});
  const casingGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.055, 8);
  const casingMat = new THREE.MeshStandardMaterial({color: 0xb18a43, metalness: 0.7});
+
+ // ピンク寄り紫色の塵（ダスト）用ジオメトリ＆マテリアル
+ const dustGeo = new THREE.BoxGeometry(0.052, 0.052, 0.052);
+ const dustColors = [0xe45bcf, 0xd147c3, 0xb832b0, 0xf27ee2, 0x9b2699];
+
+ function spawnEnemyDustDissolve(worldPos) {
+  const count = 92;
+  for (let i = 0; i < count; i++) {
+   const col = dustColors[i % dustColors.length];
+   const dMat = new THREE.MeshBasicMaterial({
+    color: col,
+    transparent: true,
+    opacity: 0.95
+   });
+   const p = new THREE.Mesh(dustGeo, dMat);
+
+   // 敵の全身シルエット（頭〜胴体〜足元）に沿って粒子を配置
+   const hRatio = Math.random();
+   const bodyY = 0.12 + hRatio * 1.62;
+   const spreadR = hRatio > 0.78 ? 0.18 : 0.28;
+   const angle = Math.random() * Math.PI * 2;
+   const dist = Math.random() * spreadR;
+
+   p.position.set(
+    worldPos.x + Math.cos(angle) * dist,
+    worldPos.y + bodyY,
+    worldPos.z + Math.sin(angle) * dist
+   );
+   p.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+   const baseScale = 0.55 + Math.random() * 0.95;
+   p.scale.setScalar(baseScale);
+   scene.add(p);
+
+   const outwardSpeed = 0.45 + Math.random() * 1.45;
+   const life = 0.65 + Math.random() * 0.55;
+   dustParticles.push({
+    object: p,
+    material: dMat,
+    vel: new THREE.Vector3(
+     Math.cos(angle) * outwardSpeed + (Math.random() - 0.5) * 0.4,
+     0.65 + Math.random() * 1.55,
+     Math.sin(angle) * outwardSpeed + (Math.random() - 0.5) * 0.4
+    ),
+    spin: new THREE.Vector3((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8),
+    life,
+    maxLife: life,
+    baseScale
+   });
+  }
+ }
 
  const weapon = new THREE.Group(); camera.add(weapon);
  const pistol = new THREE.Group(); weapon.add(pistol);
@@ -2413,10 +2561,11 @@ try {
  function startReload(){
   if(reloading || ammo === MAG_SIZE || reserveAmmo <= 0 || dead) return;
   fireHeld = false; aiming = false; firePointer = null;
-  reloading = true; reloadTimer = RELOAD_TIME;
-  reloadIndicator.style.display = 'block';
-  reloadBarFill.style.width = '0%';
-  sfx.reloadStart();
+  reloading = true; reloadTimer = RELOAD_TIME; reloadSoundStage = 0;
+  reloadBtn.classList.add('is-reloading');
+  reloadBtnFill.style.height = '0%';
+  reloadBtnLabel.textContent = RELOAD_TIME.toFixed(1) + 's';
+  sfx.reloadMagOut();
   updateHUD();
  }
  function addTracer(a, b, color = 0xe45bcf, life = 0.07){
@@ -2430,7 +2579,6 @@ try {
   m.position.copy(p); scene.add(m);
   effects.push({object: m, life: 0.22, max: 0.22});
 
-  // 着弾スパーク飛散
   for(let i = 0; i < 6; i++){
    const sp = new THREE.Mesh(sparkGeo, sparkMat);
    sp.position.copy(p);
@@ -2814,7 +2962,11 @@ try {
   bot.hp -= amount; bot.hpFill.scale.x = Math.max(0, bot.hp / 100);
   bot.hpFill.position.x = -(1 - bot.hp / 100) * 0.29;
   if(bot.hp <= 0){
-   bot.alive = false; bot.group.visible = false; bot.respawn = 4.2; kills++;
+   bot.alive = false;
+   spawnEnemyDustDissolve(bot.group.position);
+   bot.group.visible = false;
+   bot.respawn = 4.2;
+   kills++;
    sfx.kill(isHeadshot);
    triggerKillBanner(isHeadshot);
    updateHUD(); return;
@@ -2837,7 +2989,7 @@ try {
  }
  function showResultScreen(){
   dead = true; fireHeld = false; aiming = false; firePointer = null;
-  reloadIndicator.style.display = 'none';
+  resetReloadButtonUI();
 
   const account = window.__razeAccount;
   account.totalKills += kills;
@@ -3231,8 +3383,8 @@ try {
   const corners = [[-lx, -lz], [lx, -lz], [lx, lz], [-lx, lz]];
   ctx.beginPath();
   corners.forEach((p, i) => {
-   const wx = o.x + p[0] * cosR - p[1] * sinR;
-   const wz = o.z + p[0] * sinR + p[1] * cosR;
+   const wx = o.x + p[0] * cosR + p[1] * sinR;
+   const wz = o.z - p[0] * sinR + p[1] * cosR;
    const q = mapPoint(wx, wz, c, s, cx, cy, scale);
    if(i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
   });
@@ -3310,14 +3462,22 @@ try {
 
    updateVertical(dt);
 
-   // スピード感ビネット
    const fastMoving = player.posture === 3 || slideJumpBoostTimer > 0 || (sprinting && strength > 0.85);
    speedVignette.style.opacity = fastMoving ? '1' : '0';
 
    if(reloading){
     reloadTimer -= dt;
     const progress = THREE.MathUtils.clamp(1 - reloadTimer / RELOAD_TIME, 0, 1);
-    reloadBarFill.style.width = `${progress * 100}%`;
+
+    // RELOADボタン自身のゲージと残秒数を更新
+    reloadBtnFill.style.height = `${progress * 100}%`;
+    reloadBtnLabel.textContent = Math.max(0, reloadTimer).toFixed(1) + 's';
+
+    // リロード途中（約58%）でマガジン挿入音
+    if (reloadSoundStage === 0 && progress >= 0.58) {
+     reloadSoundStage = 1;
+     sfx.reloadMagIn();
+    }
 
     // リロード中の銃傾き＆マガジン着脱アニメーション
     const phase = Math.sin(progress * Math.PI);
@@ -3328,10 +3488,10 @@ try {
     if(reloadTimer <= 0){
      const n = Math.min(MAG_SIZE - ammo, reserveAmmo);
      ammo += n; reserveAmmo -= n; reloading = false; reloadTimer = 0;
-     reloadIndicator.style.display = 'none';
+     resetReloadButtonUI();
      weapon.rotation.set(0, 0, 0);
      magGroup.position.y = 0;
-     sfx.reloadEnd();
+     sfx.reloadSlideRelease();
      updateHUD();
     }
    }
@@ -3358,6 +3518,25 @@ try {
    sp.object.position.addScaledVector(sp.vel, dt);
    sp.object.scale.setScalar(Math.max(0.01, sp.life * 3.5));
    if(sp.life <= 0){ scene.remove(sp.object); sparks.splice(i, 1); }
+  }
+  // 撃破時のピンク寄り紫色の塵（ダスト）アニメーション更新
+  for(let i = dustParticles.length - 1; i >= 0; i--){
+   const dp = dustParticles[i];
+   dp.life -= dt;
+   dp.vel.multiplyScalar(Math.pow(0.28, dt));
+   dp.vel.y += 0.35 * dt;
+   dp.object.position.addScaledVector(dp.vel, dt);
+   dp.object.rotation.x += dp.spin.x * dt;
+   dp.object.rotation.y += dp.spin.y * dt;
+   dp.object.rotation.z += dp.spin.z * dt;
+   const ratio = Math.max(0, dp.life / dp.maxLife);
+   dp.material.opacity = ratio * 0.95;
+   dp.object.scale.setScalar(Math.max(0.01, dp.baseScale * ratio));
+   if(dp.life <= 0){
+    scene.remove(dp.object);
+    dp.material.dispose();
+    dustParticles.splice(i, 1);
+   }
   }
   for(let i = effects.length - 1; i >= 0; i--){
    const e = effects[i]; e.life -= dt;
@@ -3397,11 +3576,16 @@ try {
   slideJumpBoostTimer = 0; slideJumpSpeed = 0;
   playerHP = 100; kills = 0; ammo = 17; reserveAmmo = 51; reloading = false; reloadTimer = 0;
   streakCount = 0; lastKillTimestamp = 0;
-  reloadIndicator.style.display = 'none';
+  resetReloadButtonUI();
   damageVignette.style.opacity = '0';
   speedVignette.style.opacity = '0';
   dead = false; resetActiveInputs(); slideTime = 0; slideCooldown = 0; slideSpeed = 0; jumpQueued = false;
   camera.fov = 82; weapon.position.copy(normalPosition); weapon.rotation.set(0, 0, 0); magGroup.position.y = 0;
+  for(let i = dustParticles.length - 1; i >= 0; i--){
+   scene.remove(dustParticles[i].object);
+   dustParticles[i].material.dispose();
+  }
+  dustParticles.length = 0;
   bots.forEach((b, i) => {
    const sp = findSafeSpawnPoint(ENEMY_SPAWNS[i][0], ENEMY_SPAWNS[i][1]);
    b.group.position.set(sp.x, 0, sp.z); b.alive = true; b.hp = 100; b.group.visible = true; b.respawn = 0;
