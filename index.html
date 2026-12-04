@@ -1367,7 +1367,7 @@ canvas {
         <span class="menu-text">LOADOUT</span>
       </button>
     </div>
-    <div class="version">RAZE // BUILD 004-FIX</div>
+    <div class="version">RAZE // BUILD 005-FIX</div>
   </footer>
 </section>
 
@@ -2031,7 +2031,7 @@ try {
 
    const isCarbine = weaponKey === 'carbine';
    const isShotgun = weaponKey === 'shotgun';
-   const pitchScale = (isShotgun ? 0.68 : isCarbine ? 1.16 : 0.88) + Math.random() * 0.04;
+   const pitchScale = ((isShotgun ? 0.68 : isCarbine ? 1.16 : 0.88)) + Math.random() * 0.04;
 
    const punchOsc = audioCtx.createOscillator();
    const punchGain = audioCtx.createGain();
