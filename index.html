@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#08070b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -79,6 +79,24 @@
   };
   img.src = svgUrl;
 })();
+
+// iOS Safari 連打・ピンチズーム抑止
+(function preventZoomGestures() {
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const now = Date.now();
+    if (now - lastTouchEnd <= 320) {
+      e.preventDefault();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  document.addEventListener('gesturestart', function (e) {
+    e.preventDefault();
+  }, { passive: false });
+})();
 </script>
 
 <style>
@@ -101,6 +119,7 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 html, body {
@@ -114,10 +133,17 @@ html, body {
   touch-action: none;
 }
 
+input {
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+}
+
 button {
   font-family: inherit;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 /* =========================
@@ -354,6 +380,46 @@ canvas {
   font-weight: 700;
   letter-spacing: 2.5px;
   color: var(--pink);
+}
+
+#waitingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: rgba(8, 7, 11, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  pointer-events: auto;
+}
+
+.waiting-box {
+  width: 100%;
+  max-width: 320px;
+  padding: 26px 20px;
+  background: #151019;
+  border: 1px solid var(--pink);
+  box-shadow: 0 0 36px rgba(190, 50, 170, 0.28);
+}
+
+.waiting-room {
+  font-family: Orbitron, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--pink);
+  margin: 10px 0 6px;
+}
+
+.waiting-sub {
+  font-size: 11px;
+  color: #c4a8c5;
+  line-height: 1.6;
+  margin-bottom: 16px;
 }
 
 #moveZone {
@@ -1212,6 +1278,21 @@ canvas {
   <button id="settingsBtn" type="button">⚙ SETTING</button>
 </div>
 
+<!-- ONLINE WAITING OVERLAY -->
+<div id="waitingOverlay" class="hidden">
+  <div class="waiting-box">
+    <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:#c4a8c5;">
+      ONLINE // 1ST TO 10 KILLS
+    </div>
+    <div class="waiting-room" id="waitingRoomLabel">ROOM // RAZE01</div>
+    <div class="waiting-sub" id="waitingStatusText">
+      友達が同じルームコードで参加するのを待機中...<br>
+      2人そろったら自動で試合開始！
+    </div>
+    <button class="sub-close-btn" type="button" onclick="returnToHome()">CANCEL &amp; RETURN</button>
+  </div>
+</div>
+
 <!-- =====================
      TITLE SCREEN
 ===================== -->
@@ -1225,7 +1306,7 @@ canvas {
     <div class="title-description">ENTER THE BATTLEFIELD</div>
     <button class="primary-btn" onclick="startGame()">START GAME</button>
   </div>
-  <div class="title-footer">SYSTEM ONLINE // V. 2.0.0</div>
+  <div class="title-footer">SYSTEM ONLINE // V. 2.1.0</div>
 </section>
 
 
@@ -1295,7 +1376,7 @@ canvas {
         <span class="menu-text">LOADOUT</span>
       </button>
     </div>
-    <div class="version">RAZE // BUILD 002-NET</div>
+    <div class="version">RAZE // BUILD 003-10KILLS</div>
   </footer>
 </section>
 
@@ -1355,22 +1436,22 @@ canvas {
 
 <div id="onlineModal" class="modal hidden">
   <div class="modal-box">
-    <h2>ONLINE // LOBBY</h2>
+    <h2>ONLINE // 10 KILLS</h2>
     <div class="server-status-pill">
       <span class="server-status-dot"></span>
-      <span>SERVER // CLOUDFLARE EDGE READY</span>
+      <span>1ST TO 10 KILLS // OPPOSITE SPAWN</span>
     </div>
     <p style="font-size:11px;color:#c4a8c5;line-height:1.5;margin-bottom:12px;">
-      同じルームコードを入力すると、フレンドと自動でマッチングして対戦できます。
+      同じルームコードを入力すると待機画面に入り、友達が接続されたら反対側スポーンから10キル先取の対戦が始まります。
     </p>
 
     <div style="font-size:10px;color:#c4a8c5;letter-spacing:1px;">
       ROOM CODE（半角英数字）
     </div>
-    <input id="roomCodeInput" class="account-input" type="text" maxlength="10" placeholder="RAZE01">
+    <input id="roomCodeInput" class="account-input" type="text" maxlength="12" placeholder="RAZE01">
 
-    <button class="close-btn" type="button" onclick="createOnlineRoom()">CREATE ROOM &amp; DEPLOY</button>
-    <button class="panelBtn" type="button" style="margin-top:8px;" onclick="joinOnlineRoom()">JOIN ROOM</button>
+    <button class="close-btn" type="button" onclick="createOnlineRoom()">CREATE ROOM &amp; WAIT</button>
+    <button class="panelBtn" type="button" style="margin-top:8px;" onclick="joinOnlineRoom()">JOIN ROOM &amp; WAIT</button>
     <button class="sub-close-btn" type="button" onclick="closeOnlineModal()">CANCEL</button>
   </div>
 </div>
@@ -1470,10 +1551,10 @@ canvas {
 
 <div id="resultModal" class="modal hidden">
   <div class="modal-box" style="text-align:center;">
-    <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:#e45bcf;">
+    <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:#e45bcf;" id="resultHeaderSub">
       MISSION COMPLETE
     </div>
-    <h2 style="margin-top:6px;margin-bottom:10px;">RESULT</h2>
+    <h2 style="margin-top:6px;margin-bottom:10px;" id="resultTitle">RESULT</h2>
     <div id="rankBanner" style="font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:2px;color:#f5eff8;padding:8px;border:1px solid #9e3a91;background:#261029;">
       RANK B // FIELD AGENT
     </div>
@@ -1484,7 +1565,7 @@ canvas {
         <strong id="resKills">0</strong>
       </div>
       <div class="stat-card">
-        <small>TOTAL KILLS</small>
+        <small id="resSecondLabel">TOTAL KILLS</small>
         <strong id="resTotalKills">0</strong>
       </div>
     </div>
@@ -1506,12 +1587,16 @@ canvas {
 <script>
 const RAZE_STORAGE_KEY = 'raze_account_data_v2';
 const FIXED_SERVER_URL = 'https://young-sun-9c8a.kazuki-ikuzak.workers.dev/';
+const WIN_KILL_TARGET = 10;
 
-function toWebSocketUrl(rawUrl) {
-  return String(rawUrl || '')
+function toWebSocketUrl(rawUrl, roomCode = '') {
+  const base = String(rawUrl || '')
     .trim()
     .replace(/^https:\/\//i, 'wss://')
     .replace(/^http:\/\//i, 'ws://');
+  if (!roomCode) return base;
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}room=${encodeURIComponent(roomCode)}`;
 }
 
 const WEAPON_DEFS = {
@@ -1626,7 +1711,8 @@ function saveAccount(acc) {
 
 window.__razeAccount = loadAccount();
 window.__razeInBattle = false;
-window.__razeGameMode = 'AI'; // 'AI' | 'TRAINING' | 'ONLINE'
+window.__razeOnlineWaiting = false;
+window.__razeGameMode = 'AI';
 window.__razeLastRoomInfo = null;
 
 function calcLevel(totalKills) {
@@ -1693,7 +1779,22 @@ function deployWithMode(mode, roomInfo = null) {
   document.getElementById('resultModal').classList.add('hidden');
   document.getElementById('onlineModal').classList.add('hidden');
   document.getElementById('hud').style.display = 'block';
-  window.__razeInBattle = true;
+
+  const waitOverlay = document.getElementById('waitingOverlay');
+  if (mode === 'ONLINE') {
+    window.__razeOnlineWaiting = true;
+    window.__razeInBattle = false;
+    const code = (roomInfo && roomInfo.roomCode) || 'RAZE01';
+    document.getElementById('waitingRoomLabel').textContent = 'ROOM // ' + code;
+    document.getElementById('waitingStatusText').innerHTML =
+      '友達が同じルームコードで参加するのを待機中...<br>2人そろったら自動で試合開始！';
+    waitOverlay.classList.remove('hidden');
+  } else {
+    window.__razeOnlineWaiting = false;
+    window.__razeInBattle = true;
+    waitOverlay.classList.add('hidden');
+  }
+
   if (typeof window.__razeStartMatch === 'function') {
     window.__razeStartMatch(mode, roomInfo || window.__razeLastRoomInfo);
   }
@@ -1701,7 +1802,7 @@ function deployWithMode(mode, roomInfo = null) {
 
 function createOnlineRoom() {
   const wsUrl = toWebSocketUrl(FIXED_SERVER_URL);
-  const code = (document.getElementById('roomCodeInput').value || 'RAZE01').trim().toUpperCase();
+  const code = (document.getElementById('roomCodeInput').value || 'RAZE01').trim().toUpperCase().slice(0, 12);
   window.__razeAccount.wsUrl = wsUrl;
   saveAccount(window.__razeAccount);
   deployWithMode('ONLINE', { action: 'create', roomCode: code, wsUrl });
@@ -1709,7 +1810,7 @@ function createOnlineRoom() {
 
 function joinOnlineRoom() {
   const wsUrl = toWebSocketUrl(FIXED_SERVER_URL);
-  const code = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase();
+  const code = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase().slice(0, 12);
   if (!code) {
     showHomeNotice('ルームコードを入力してください');
     return;
@@ -1761,7 +1862,7 @@ function startGame() {
 function openSettings() {
   const layoutCtrl = document.getElementById('inGameLayoutControls');
   if (layoutCtrl) {
-    layoutCtrl.style.display = window.__razeInBattle ? 'block' : 'none';
+    layoutCtrl.style.display = (window.__razeInBattle || window.__razeOnlineWaiting) ? 'block' : 'none';
   }
   document.getElementById('settingsModal').classList.remove('hidden');
 }
@@ -1845,6 +1946,8 @@ function redeployCurrentMode() {
 
 function returnToHome() {
   window.__razeInBattle = false;
+  window.__razeOnlineWaiting = false;
+  document.getElementById('waitingOverlay').classList.add('hidden');
   document.getElementById('resultModal').classList.add('hidden');
   document.getElementById('settingsModal').classList.add('hidden');
   document.getElementById('hud').style.display = 'none';
@@ -1990,11 +2093,11 @@ try {
    const bpBlast = audioCtx.createBiquadFilter();
    bpBlast.type = 'bandpass';
    bpBlast.frequency.setValueAtTime((isShotgun ? 760 : isCarbine ? 1950 : 980) * pitchScale, t);
-   bpBlast.frequency.exponentialRampToValueAtTime(isShotgun ? 140 : isCarbine ? 520 : 190, t + (isShotgun ? 0.19 : 0.12));
+   bpBlast.frequency.exponentialRampToValueAtTime(isShotgun ? 140 : isCarbine ? 520 : 190, t + (isShotgun ? 0.19 : isCarbine ? 0.12));
    bpBlast.Q.value = isCarbine ? 1.15 : 0.8;
    const blastGain = audioCtx.createGain();
    blastGain.gain.setValueAtTime(0.96, t);
-   blastGain.gain.exponentialRampToValueAtTime(0.001, t + (isShotgun ? 0.20 : 0.13));
+   blastGain.gain.exponentialRampToValueAtTime(0.001, t + (isShotgun ? 0.20 : isCarbine ? 0.13));
    blastSrc.connect(bpBlast); bpBlast.connect(blastGain); blastGain.connect(masterComp);
    blastSrc.start(t); blastSrc.stop(t + 0.21);
 
@@ -2469,8 +2572,9 @@ try {
  // ==========================================
  // 4. PLAYER & COMBAT STATE
  // ==========================================
- const PLAYER_SPAWN = {x: -34.0, z: 0.0, yaw: -Math.PI / 2};
- const player = {x: PLAYER_SPAWN.x, z: PLAYER_SPAWN.z, yaw: PLAYER_SPAWN.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0};
+ const SPAWN_WEST = {x: -34.0, z: 0.0, yaw: -Math.PI / 2};
+ const SPAWN_EAST = {x: 34.0, z: 0.0, yaw: Math.PI / 2};
+ const player = {x: SPAWN_WEST.x, z: SPAWN_WEST.z, yaw: SPAWN_WEST.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0};
 
  const joy = { x: 0, y: 0, pointer: null, originX: 0, originY: 0, maxRadius: 64 };
  const lookPointers = new Map();
@@ -2485,7 +2589,7 @@ try {
  let ammo = currentWeaponDef.magSize, reserveAmmo = currentWeaponDef.reserveAmmo;
  let reloading = false, reloadTimer = 0, lastShotTime = -10;
  let reloadSoundStage = 0;
- let playerHP = 100, kills = 0, dead = false;
+ let playerHP = 100, kills = 0, opponentKills = 0, dead = false;
  let streakCount = 0, lastKillTimestamp = 0;
 
  const status = document.getElementById('status'), hpBar = document.getElementById('hpBar');
@@ -2569,15 +2673,17 @@ try {
   return !document.getElementById('settingsModal').classList.contains('hidden');
  }
  function isGameStarted() {
-  return Boolean(window.__razeInBattle);
+  return Boolean(window.__razeInBattle) && !window.__razeOnlineWaiting;
  }
  function updateHUD(){
   const mode = window.__razeGameMode || 'AI';
-  const activeCount = mode === 'ONLINE'
-   ? RazeNet.remotePlayers.size
-   : bots.filter(b => b.alive).length;
-  const targetLabel = mode === 'TRAINING' ? 'TARGETS' : mode === 'ONLINE' ? 'PLAYERS' : 'ENEMIES';
-  status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | KILLS: ${kills}<br>AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''} | ${targetLabel}: ${activeCount}`;
+  if (mode === 'ONLINE') {
+   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | SCORE: ${kills} - ${opponentKills} (FIRST TO ${WIN_KILL_TARGET})<br>AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''}`;
+  } else {
+   const activeCount = bots.filter(b => b.alive).length;
+   const targetLabel = mode === 'TRAINING' ? 'TARGETS' : 'ENEMIES';
+   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | KILLS: ${kills}<br>AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''} | ${targetLabel}: ${activeCount}`;
+  }
   hpBar.style.width = playerHP + '%';
   hpBar.style.background = playerHP <= 30 ? '#ff4768' : 'linear-gradient(90deg,#a52b9e,#e45bcf)';
  }
@@ -2676,7 +2782,6 @@ try {
  const sightMat = new THREE.MeshStandardMaterial({color: 0x0e1116, metalness: 0.62, roughness: 0.28});
  const reticleGlowMat = new THREE.MeshBasicMaterial({color: 0xff5ce6});
 
- // --- 1. RAZE-9 PISTOL ---
  const pSlideGroup = new THREE.Group(); pistolGroup.add(pSlideGroup);
  const pSlideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.104, 0.50), mat.slide);
  pSlideMesh.position.set(0, 0.082, -0.09); pSlideGroup.add(pSlideMesh);
@@ -2706,7 +2811,6 @@ try {
  const pMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.18, 0.118), darkMetal);
  pMagBody.position.set(0, -0.115, 0.072); pMagGroup.add(pMagBody);
 
- // --- 2. PX-9 CARBINE ---
  const cSlideGroup = new THREE.Group(); carbineGroup.add(cSlideGroup);
  const cReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.148, 0.116, 0.42), darkMetal);
  cReceiver.position.set(0, 0.076, -0.06); cSlideGroup.add(cReceiver);
@@ -2743,7 +2847,6 @@ try {
  const cMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.23, 0.12), darkMetal);
  cMagBody.position.set(0, -0.13, -0.16); cMagBody.rotation.x = -0.12; cMagGroup.add(cMagBody);
 
- // --- 3. VORTEX-12 SG (SHOTGUN) ---
  const sSlideGroup = new THREE.Group(); shotgunGroup.add(sSlideGroup);
  const sReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.132, 0.48), darkMetal);
  sReceiver.position.set(0, 0.072, -0.08); sSlideGroup.add(sReceiver);
@@ -2862,7 +2965,7 @@ try {
  }
 
  function tryFireWeapon(){
-  if(!fireHeld || !aiming || reloading || ammo <= 0 || dead) return;
+  if(!fireHeld || !aiming || reloading || ammo <= 0 || dead || !isGameStarted()) return;
   if(camera.fov > currentWeaponDef.adsFov + 2) return;
   const now = performance.now() / 1000;
   if(now - lastShotTime < currentWeaponDef.fireInterval) return;
@@ -2932,7 +3035,10 @@ try {
   }
 
   if (window.__razeGameMode === 'ONLINE') {
-   RazeNet.sendShoot(activeWeaponId);
+   RazeNet.sendShoot(activeWeaponId, muzzle, new THREE.Vector3().subVectors(
+    camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 60),
+    muzzle
+   ).normalize());
   }
 
   if(ammo === 0 && reserveAmmo > 0) startReload();
@@ -3250,20 +3356,104 @@ try {
   ws: null,
   connected: false,
   roomCode: '',
+  mySide: 'WEST',
   remotePlayers: new Map(),
   lastSendTime: 0,
+  matchFinished: false,
+
+  getSpawnBySide(side) {
+   return side === 'EAST' ? SPAWN_EAST : SPAWN_WEST;
+  },
+
+  applyMySpawn(side) {
+   this.mySide = side === 'EAST' ? 'EAST' : 'WEST';
+   const sp = this.getSpawnBySide(this.mySide);
+   player.x = sp.x;
+   player.z = sp.z;
+   player.yaw = sp.yaw;
+   player.pitch = 0;
+   player.jump = 0;
+   player.vy = 0;
+   player.floorY = 0;
+   player.grounded = true;
+   player.posture = 0;
+   playerHP = 100;
+   dead = false;
+   updateCamera();
+   updateHUD();
+  },
+
+  ensureRemotePlayer(id, side = null, name = 'OPERATOR', initialPos = null) {
+   if (!id || id === window.__razeAccount.playerId) return null;
+   let rp = this.remotePlayers.get(id);
+   const enemySide = side || (this.mySide === 'WEST' ? 'EAST' : 'WEST');
+   const defaultSpawn = this.getSpawnBySide(enemySide);
+   const sx = initialPos && typeof initialPos.x === 'number' ? initialPos.x : defaultSpawn.x;
+   const sy = initialPos && typeof initialPos.y === 'number' ? initialPos.y : 0;
+   const sz = initialPos && typeof initialPos.z === 'number' ? initialPos.z : defaultSpawn.z;
+
+   if (!rp) {
+    const rig = buildSoldierRig(sx, sz, { remotePlayerId: id });
+    rig.group.position.set(sx, sy, sz);
+    rig.group.rotation.y = enemySide === 'EAST' ? Math.PI / 2 : -Math.PI / 2;
+    rp = {
+     id,
+     name,
+     side: enemySide,
+     rig,
+     targetPos: new THREE.Vector3(sx, sy, sz),
+     targetYaw: enemySide === 'EAST' ? Math.PI / 2 : -Math.PI / 2,
+     hp: 100,
+     kills: 0,
+     walk: 0
+    };
+    this.remotePlayers.set(id, rp);
+    updateHUD();
+   }
+   return rp;
+  },
+
+  beginOnlineBattle() {
+   if (this.matchFinished) return;
+   window.__razeOnlineWaiting = false;
+   window.__razeInBattle = true;
+   document.getElementById('waitingOverlay').classList.add('hidden');
+   kills = 0;
+   opponentKills = 0;
+   playerHP = 100;
+   dead = false;
+   this.applyMySpawn(this.mySide);
+   for (const rp of this.remotePlayers.values()) {
+    const oppSp = this.getSpawnBySide(rp.side);
+    rp.targetPos.set(oppSp.x, 0, oppSp.z);
+    rp.rig.group.position.set(oppSp.x, 0, oppSp.z);
+    rp.rig.group.visible = true;
+    rp.hp = 100;
+    rp.rig.hpFill.scale.x = 1;
+    rp.rig.hpFill.position.x = 0;
+   }
+   this.sendState(performance.now() / 1000, true);
+   updateHUD();
+   drawMinimap();
+  },
 
   connect(wsUrl, roomCode, action) {
    this.disconnect();
    this.roomCode = roomCode;
-   const normalizedUrl = toWebSocketUrl(wsUrl || FIXED_SERVER_URL);
-   netBadge.textContent = `CONNECTING // ${roomCode}`;
+   this.matchFinished = false;
+   const targetUrl = toWebSocketUrl(wsUrl || FIXED_SERVER_URL, roomCode);
+   netBadge.textContent = `WAITING // ${roomCode}`;
+   document.getElementById('waitingStatusText').innerHTML =
+    `ルーム <b>${roomCode}</b> に接続中...<br>友達が参加したら自動で試合開始（10キル先取）！`;
+
    try {
-    const ws = new WebSocket(normalizedUrl);
+    const ws = new WebSocket(targetUrl);
     this.ws = ws;
     ws.onopen = () => {
      this.connected = true;
-     netBadge.textContent = `ONLINE // ${roomCode}`;
+     netBadge.textContent = `WAITING // ${roomCode}`;
+     document.getElementById('waitingStatusText').innerHTML =
+      `ルーム <b>${roomCode}</b> で待機中...<br>友達が同じルームコードを入れると自動で始まります！`;
      this.send({
       type: action === 'create' ? 'create_room' : 'join_room',
       room: roomCode,
@@ -3280,15 +3470,15 @@ try {
     };
     ws.onclose = () => {
      this.connected = false;
-     if (window.__razeGameMode === 'ONLINE') {
-      netBadge.textContent = `OFFLINE // ${roomCode}`;
+     if (window.__razeGameMode === 'ONLINE' && !this.matchFinished) {
+      netBadge.textContent = `DISCONNECTED // ${roomCode}`;
      }
     };
     ws.onerror = () => {
-     netBadge.textContent = `SYNC STANDBY // ${roomCode}`;
+     netBadge.textContent = `RETRY // ${roomCode}`;
     };
    } catch (e) {
-    netBadge.textContent = `STANDBY // ${roomCode}`;
+    netBadge.textContent = `ERROR // ${roomCode}`;
    }
   },
 
@@ -3306,33 +3496,44 @@ try {
 
   send(payload) {
    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-    this.ws.send(JSON.stringify(payload));
+    try {
+     this.ws.send(JSON.stringify(payload));
+    } catch (e) {}
    }
   },
 
-  sendState(nowSec) {
-   if (!this.connected || nowSec - this.lastSendTime < 0.05) return;
+  sendState(nowSec, force = false) {
+   if (!this.connected || !isGameStarted() || dead) return;
+   if (!force && nowSec - this.lastSendTime < 0.05) return;
    this.lastSendTime = nowSec;
    this.send({
     type: 'state',
     room: this.roomCode,
     id: window.__razeAccount.playerId,
+    side: this.mySide,
     x: Number(player.x.toFixed(3)),
     y: Number((player.floorY + player.jump).toFixed(3)),
     z: Number(player.z.toFixed(3)),
     yaw: Number(player.yaw.toFixed(3)),
     posture: player.posture,
     hp: playerHP,
+    kills,
     weapon: activeWeaponId
    });
   },
 
-  sendShoot(weaponId) {
+  sendShoot(weaponId, muzzlePos, dirVec) {
    this.send({
     type: 'shoot',
     room: this.roomCode,
     id: window.__razeAccount.playerId,
-    weapon: weaponId
+    weapon: weaponId,
+    mx: muzzlePos ? Number(muzzlePos.x.toFixed(2)) : undefined,
+    my: muzzlePos ? Number(muzzlePos.y.toFixed(2)) : undefined,
+    mz: muzzlePos ? Number(muzzlePos.z.toFixed(2)) : undefined,
+    dx: dirVec ? Number(dirVec.x.toFixed(3)) : undefined,
+    dy: dirVec ? Number(dirVec.y.toFixed(3)) : undefined,
+    dz: dirVec ? Number(dirVec.z.toFixed(3)) : undefined
    });
   },
 
@@ -3347,29 +3548,118 @@ try {
    });
   },
 
+  sendKillUpdate(currentKills) {
+   this.send({
+    type: 'kill_update',
+    room: this.roomCode,
+    id: window.__razeAccount.playerId,
+    kills: currentKills
+   });
+  },
+
   handleMessage(msg) {
-   if (!msg || msg.id === window.__razeAccount.playerId) return;
+   if (!msg) return;
+   if (msg.type === 'welcome' || msg.type === 'joined' || msg.type === 'room_ready') {
+    if (msg.side) {
+     this.applyMySpawn(msg.side);
+    }
+    if (Array.isArray(msg.peers)) {
+     for (const peer of msg.peers) {
+      if (peer.id && peer.id !== window.__razeAccount.playerId) {
+       this.ensureRemotePlayer(peer.id, peer.side, peer.name);
+      }
+     }
+    }
+    if (msg.matchStarted && this.remotePlayers.size >= 1) {
+     netBadge.textContent = `ONLINE // ${this.roomCode}`;
+     this.beginOnlineBattle();
+    }
+    return;
+   }
+
+   if (msg.type === 'peer_joined') {
+    if (msg.id && msg.id !== window.__razeAccount.playerId) {
+     this.ensureRemotePlayer(msg.id, msg.side, msg.name);
+     this.sendState(performance.now() / 1000, true);
+    }
+    return;
+   }
+
+   if (msg.type === 'match_start') {
+    if (msg.yourSide) {
+     this.mySide = msg.yourSide;
+    }
+    if (Array.isArray(msg.players)) {
+     for (const p of msg.players) {
+      if (p.id && p.id !== window.__razeAccount.playerId) {
+       this.ensureRemotePlayer(p.id, p.side, p.name);
+      }
+     }
+    }
+    netBadge.textContent = `ONLINE // ${this.roomCode}`;
+    this.beginOnlineBattle();
+    return;
+   }
+
+   if (msg.id === window.__razeAccount.playerId) return;
+
    if (msg.type === 'state') {
-    let rp = this.remotePlayers.get(msg.id);
-    if (!rp) {
-     const rig = buildSoldierRig(msg.x || 0, msg.z || 0, { remotePlayerId: msg.id });
-     rp = {
-      id: msg.id,
-      rig,
-      targetPos: new THREE.Vector3(msg.x || 0, msg.y || 0, msg.z || 0),
-      targetYaw: msg.yaw || 0,
-      hp: msg.hp ?? 100
-     };
-     this.remotePlayers.set(msg.id, rp);
+    const rp = this.ensureRemotePlayer(msg.id, msg.side, msg.name, { x: msg.x, y: msg.y, z: msg.z });
+    if (!rp) return;
+    if (window.__razeOnlineWaiting && !this.matchFinished) {
+     netBadge.textContent = `ONLINE // ${this.roomCode}`;
+     this.beginOnlineBattle();
+    }
+    const prevX = rp.targetPos.x, prevZ = rp.targetPos.z;
+    rp.targetPos.set(msg.x ?? rp.targetPos.x, msg.y ?? 0, msg.z ?? rp.targetPos.z);
+    if (Math.hypot(rp.targetPos.x - prevX, rp.targetPos.z - prevZ) > 0.01) {
+     rp.walk += 0.35;
+    }
+    rp.targetYaw = typeof msg.yaw === 'number' ? msg.yaw : rp.targetYaw;
+    rp.hp = typeof msg.hp === 'number' ? msg.hp : rp.hp;
+    if (typeof msg.kills === 'number') {
+     opponentKills = Math.max(opponentKills, msg.kills);
      updateHUD();
     }
-    rp.targetPos.set(msg.x, msg.y, msg.z);
-    rp.targetYaw = msg.yaw;
-    rp.hp = msg.hp ?? rp.hp;
     rp.rig.hpFill.scale.x = Math.max(0, rp.hp / 100);
     rp.rig.hpFill.position.x = -(1 - rp.hp / 100) * 0.29;
+   } else if (msg.type === 'shoot') {
+    if (typeof msg.mx === 'number' && typeof msg.dx === 'number') {
+     const start = new THREE.Vector3(msg.mx, msg.my, msg.mz);
+     const end = start.clone().addScaledVector(new THREE.Vector3(msg.dx, msg.dy, msg.dz).normalize(), 60);
+     addTracer(start, end, 0xff5577, 0.09);
+    }
    } else if (msg.type === 'hit' && msg.target === window.__razeAccount.playerId) {
-    hurtPlayer(msg.damage || 20);
+    if (!isGameStarted() || dead || this.matchFinished) return;
+    const prevHp = playerHP;
+    hurtPlayer(msg.damage || 20, msg.from);
+    if (prevHp > 0 && playerHP <= 0) {
+     this.send({
+      type: 'player_eliminated',
+      room: this.roomCode,
+      victimId: window.__razeAccount.playerId,
+      killerId: msg.from
+     });
+    }
+   } else if (msg.type === 'player_eliminated' && msg.killerId === window.__razeAccount.playerId) {
+    if (!this.matchFinished) {
+     kills++;
+     sfx.kill(false);
+     triggerKillBanner(false);
+     this.sendKillUpdate(kills);
+     updateHUD();
+     if (kills >= WIN_KILL_TARGET) {
+      this.finishOnlineMatch(true);
+     }
+    }
+   } else if (msg.type === 'score_sync') {
+    if (typeof msg.kills === 'number') {
+     opponentKills = Math.max(opponentKills, msg.kills);
+     updateHUD();
+    }
+   } else if (msg.type === 'match_end') {
+    const won = msg.winnerId === window.__razeAccount.playerId;
+    this.finishOnlineMatch(won);
    } else if (msg.type === 'leave') {
     const rp = this.remotePlayers.get(msg.id);
     if (rp) {
@@ -3380,18 +3670,53 @@ try {
    }
   },
 
+  finishOnlineMatch(iWon) {
+   if (this.matchFinished) return;
+   this.matchFinished = true;
+   dead = true;
+   fireHeld = false;
+   aiming = false;
+   firePointer = null;
+   resetReloadButtonUI();
+
+   const account = window.__razeAccount;
+   account.totalKills += kills;
+   account.matches += 1;
+   if (kills > account.bestKills) account.bestKills = kills;
+   saveAccount(account);
+   refreshAccountUI();
+
+   document.getElementById('resultHeaderSub').textContent = `1ST TO ${WIN_KILL_TARGET} KILLS // ONLINE MATCH`;
+   document.getElementById('resultTitle').textContent = iWon ? 'VICTORY' : 'DEFEAT';
+   document.getElementById('rankBanner').textContent = iWon
+    ? `WINNER // REACHED ${WIN_KILL_TARGET} KILLS`
+    : `DEFEATED // OPPONENT REACHED ${WIN_KILL_TARGET} KILLS`;
+   document.getElementById('resKills').textContent = String(kills);
+   document.getElementById('resSecondLabel').textContent = 'OPPONENT KILLS';
+   document.getElementById('resTotalKills').textContent = String(opponentKills);
+   document.getElementById('finalStats').textContent = `${account.name} // LV.${calcLevel(account.totalKills)} (SAVED)`;
+   document.getElementById('resultModal').classList.remove('hidden');
+  },
+
   updateRemotePlayers(dt) {
    for (const rp of this.remotePlayers.values()) {
+    const dx = rp.targetPos.x - rp.rig.group.position.x;
+    const dz = rp.targetPos.z - rp.rig.group.position.z;
+    const moving = Math.hypot(dx, dz) > 0.04;
     rp.rig.group.position.lerp(rp.targetPos, Math.min(1, dt * 14));
     rp.rig.group.rotation.y = rp.targetYaw;
+    if (moving) rp.walk += dt * 8;
+    const swing = moving ? Math.sin(rp.walk) * 0.45 : 0;
+    rp.rig.legPivotL.rotation.x = swing;
+    rp.rig.legPivotR.rotation.x = -swing;
    }
   },
 
   getHitMeshes() {
-   if (window.__razeGameMode !== 'ONLINE') return [];
+   if (window.__razeGameMode !== 'ONLINE' || !isGameStarted()) return [];
    const list = [];
    for (const rp of this.remotePlayers.values()) {
-    list.push(...rp.rig.hitMeshes);
+    if (rp.rig.group.visible) list.push(...rp.rig.hitMeshes);
    }
    return list;
   }
@@ -3495,15 +3820,18 @@ try {
   refreshAccountUI();
 
   const rating = kills >= 6 ? 'RANK S // SUPREME VANGUARD' : kills >= 3 ? 'RANK A // TACTICAL OPERATOR' : 'RANK B // FIELD AGENT';
+  document.getElementById('resultHeaderSub').textContent = 'MISSION COMPLETE';
+  document.getElementById('resultTitle').textContent = 'RESULT';
   document.getElementById('rankBanner').textContent = rating;
   document.getElementById('resKills').textContent = String(kills);
+  document.getElementById('resSecondLabel').textContent = 'TOTAL KILLS';
   document.getElementById('resTotalKills').textContent = String(account.totalKills);
   document.getElementById('finalStats').textContent = `${account.name} // LV.${calcLevel(account.totalKills)} (SAVED)`;
   document.getElementById('resultModal').classList.remove('hidden');
  }
 
  let damageFlashTimer = null;
- function hurtPlayer(amount){
+ function hurtPlayer(amount, attackerId = null){
   if(dead || !isGameStarted() || isSettingsOpen() || window.__razeGameMode === 'TRAINING') return;
   playerHP = Math.max(0, playerHP - amount);
   sfx.hurt();
@@ -3512,7 +3840,15 @@ try {
   if (damageFlashTimer) clearTimeout(damageFlashTimer);
   damageFlashTimer = setTimeout(() => { damageVignette.style.opacity = '0'; }, 180);
   updateHUD();
-  if(playerHP <= 0) showResultScreen();
+
+  if (playerHP <= 0) {
+   if (window.__razeGameMode === 'ONLINE') {
+    playerHP = 100;
+    RazeNet.applyMySpawn(RazeNet.mySide);
+   } else {
+    showResultScreen();
+   }
+  }
  }
  function faceBotPlayer(g, dx, dz){ g.rotation.y = Math.atan2(-dx, -dz); }
  function getFlankTarget(b){
@@ -3942,6 +4278,7 @@ try {
   }
   if (window.__razeGameMode === 'ONLINE') {
    for (const rp of RazeNet.remotePlayers.values()) {
+    if (!rp.rig.group.visible) continue;
     const p = mapPoint(rp.rig.group.position.x, rp.rig.group.position.z, c, s, cx, cy, scale);
     ctx.fillStyle = '#ff4768';
     ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
@@ -3955,248 +4292,273 @@ try {
    }
   }
   ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#e45bcf';
-  ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 10); ctx.lineTo(0, 6); ctx.lineTo(-9, 10);
-  ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 10); ctx.lineTo(0, 5); ctx.lineTo(-9, 10); ctx.closePath(); ctx.fill();
+  ctx.restore();
  }
 
- const clock = new THREE.Clock(); let miniTimer = 0;
- function animate(){
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.04);
-  const nowSec = performance.now() / 1000;
+ window.__razeStartMatch = function(mode, roomInfo = null) {
+  window.__razeGameMode = mode;
+  kills = 0;
+  opponentKills = 0;
+  streakCount = 0;
+  lastKillTimestamp = 0;
+  playerHP = 100;
+  dead = false;
+  syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
+  resetActiveInputs();
 
-  if(!isGameStarted() || isSettingsOpen()){ renderer.render(scene, camera); return; }
+  if (mode === 'ONLINE') {
+   RazeNet.applyMySpawn('WEST');
+   const code = (roomInfo && roomInfo.roomCode) || 'RAZE01';
+   const action = (roomInfo && roomInfo.action) || 'join';
+   const wsUrl = (roomInfo && roomInfo.wsUrl) || window.__razeAccount.wsUrl;
+   RazeNet.connect(wsUrl, code, action);
+  } else {
+   RazeNet.disconnect();
+   netBadge.textContent = mode === 'TRAINING' ? 'TRAINING' : 'AI MODE';
+   player.x = SPAWN_WEST.x;
+   player.z = SPAWN_WEST.z;
+   player.yaw = SPAWN_WEST.yaw;
+   player.pitch = 0;
+   player.jump = 0;
+   player.vy = 0;
+   player.floorY = 0;
+   player.grounded = true;
+   player.posture = 0;
+   bots.forEach(b => respawnBot(b));
+   updateCamera();
+   updateHUD();
+  }
+ };
+
+ window.__razeStopMatch = function() {
+  RazeNet.disconnect();
+  resetActiveInputs();
+  resetReloadButtonUI();
+ };
+
+ addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+ });
+
+ let last = performance.now();
+ function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+
+  if (!isGameStarted() && !window.__razeOnlineWaiting) {
+   updateCamera();
+   renderer.render(scene, camera);
+   return;
+  }
+
+  if (isSettingsOpen() || window.__razeOnlineWaiting) {
+   updateCamera();
+   drawMinimap();
+   renderer.render(scene, camera);
+   return;
+  }
+
   if(!dead){
-   if(crouchHolding && !proneTriggeredByHold && performance.now() - crouchPressStart >= 500){
+   if(slideCooldown > 0) slideCooldown -= dt;
+   if(slideJumpBoostTimer > 0) slideJumpBoostTimer -= dt;
+
+   if(crouchHolding && !proneTriggeredByHold && (performance.now() - crouchPressStart) >= 320){
     proneTriggeredByHold = true;
-    player.posture = (player.posture === 2 && canStandAt(player.x, player.z, 0)) ? 0 : 2;
-    slideTime = 0;
+    slideTime = 0; slideJumpBoostTimer = 0;
+    if(player.posture !== 2) player.posture = 2;
    }
+
    const strength = Math.min(1, Math.hypot(joy.x, joy.y));
-   sprinting = strength > 0.72 && player.posture === 0 && player.grounded;
+   sprinting = strength > 0.72 && player.posture === 0 && !aiming && player.grounded;
    updateMoveIndicator(strength, sprinting);
 
-   const speed = player.posture === 1 ? 1.9 : player.posture === 2 ? 0.95 : sprinting ? 8.8 : 3.4;
-   slideCooldown = Math.max(0, slideCooldown - dt);
-   const prevX = player.x, prevZ = player.z;
-
-   if(player.posture === 3){
+   if(slideTime > 0){
     slideTime -= dt;
-    slideSpeed = Math.max(4.2, slideSpeed - 4.2 * dt);
-    movePlayer(slideDX * slideSpeed * dt, slideDZ * slideSpeed * dt);
+    const t = 1 - Math.max(0, slideTime / 0.68);
+    const curSpeed = slideSpeed * (1 - t * 0.62);
+    const prevX = player.x, prevZ = player.z;
+    movePlayer(slideDX * curSpeed * dt, slideDZ * curSpeed * dt);
+    stepDistanceAccum += Math.hypot(player.x - prevX, player.z - prevZ);
     if(slideTime <= 0){
-     player.posture = canStandAt(player.x, player.z, 0) ? 0 : 1;
-     slideSpeed = 0;
+     player.posture = canStandAt(player.x, player.z, 0) ? 0 : (canStandAt(player.x, player.z, 1) ? 1 : 2);
     }
    }else if(slideJumpBoostTimer > 0){
-    slideJumpBoostTimer = Math.max(0, slideJumpBoostTimer - dt);
-    slideJumpSpeed = Math.max(7.2, slideJumpSpeed - 1.45 * dt);
-    let steerX = 0, steerZ = 0;
-    if(strength > 0.05){
+    const prevX = player.x, prevZ = player.z;
+    movePlayer(slideJumpDX * slideJumpSpeed * dt, slideJumpDZ * slideJumpSpeed * dt);
+    stepDistanceAccum += Math.hypot(player.x - prevX, player.z - prevZ);
+    slideJumpSpeed = Math.max(4.6, slideJumpSpeed - 5.2 * dt);
+    if(strength > 0.08){
      const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
-     steerX = (side * c - f * s) * 2.8 * dt;
-     steerZ = (-side * s - f * c) * 2.8 * dt;
+     const moveScale = aiming ? 0.45 : (sprinting ? 1.0 : 0.78);
+     const pPrevX = player.x, pPrevZ = player.z;
+     movePlayer((side * c - f * s) * strength * 4.6 * moveScale * dt, (-side * s - f * c) * strength * 4.6 * moveScale * dt);
+     stepDistanceAccum += Math.hypot(player.x - pPrevX, player.z - pPrevZ);
     }
-    movePlayer(slideJumpDX * slideJumpSpeed * dt + steerX, slideJumpDZ * slideJumpSpeed * dt + steerZ);
-   }else if(strength > 0.05){
+   }else if(strength > 0.08){
     const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
-    const moveX = (side * c - f * s) * speed * dt;
-    const moveZ = (-side * s - f * c) * speed * dt;
-    const airBoost = player.grounded ? 1.0 : 1.05;
-    movePlayer(moveX * airBoost, moveZ * airBoost);
+    const postureScale = player.posture === 2 ? 0.36 : (player.posture === 1 ? 0.62 : 1.0);
+    const moveScale = aiming ? 0.56 : (sprinting ? 1.04 : 0.80);
+    const speed = 4.6 * postureScale * moveScale;
+    const prevX = player.x, prevZ = player.z;
+    movePlayer((side * c - f * s) * strength * speed * dt, (-side * s - f * c) * strength * speed * dt);
+    stepDistanceAccum += Math.hypot(player.x - prevX, player.z - prevZ);
    }
 
-   if(player.grounded && player.posture !== 3){
-    const movedDist = Math.hypot(player.x - prevX, player.z - prevZ);
-    stepDistanceAccum += movedDist;
-    const stepStride = sprinting ? 2.45 : 1.85;
-    if(stepDistanceAccum >= stepStride){
-     stepDistanceAccum %= stepStride;
-     sfx.step(player.floorY > 0.1);
-    }
+   if(player.grounded && stepDistanceAccum >= (sprinting ? 2.1 : 2.65)){
+    stepDistanceAccum = 0;
+    sfx.step(player.floorY > 0.1);
    }
 
    if(jumpQueued && player.grounded){
-    player.grounded = false;
-    player.vy = 6.6;
-    player.jump = 0;
-    jumpQueued = false;
+    player.vy = 6.2; player.grounded = false; jumpQueued = false;
    }
-
    updateVertical(dt);
-
-   const fastMoving = player.posture === 3 || slideJumpBoostTimer > 0 || (sprinting && strength > 0.85);
-   speedVignette.style.opacity = fastMoving ? '1' : '0';
 
    if(reloading){
     reloadTimer -= dt;
-    const progress = THREE.MathUtils.clamp(1 - reloadTimer / currentWeaponDef.reloadTime, 0, 1);
-    reloadBtnFill.style.height = `${progress * 100}%`;
+    const progress = THREE.MathUtils.clamp(1 - (reloadTimer / currentWeaponDef.reloadTime), 0, 1);
+    reloadBtnFill.style.height = (progress * 100).toFixed(1) + '%';
     reloadBtnLabel.textContent = Math.max(0, reloadTimer).toFixed(1) + 's';
 
-    if (reloadSoundStage === 0 && progress >= 0.58) {
+    if(reloadSoundStage === 0 && progress >= 0.48){
      reloadSoundStage = 1;
      sfx.reloadMagIn();
     }
-
-    const phase = Math.sin(progress * Math.PI);
-    weapon.rotation.z = -0.38 * phase;
-    weapon.rotation.x = 0.25 * phase;
-    pMagGroup.position.y = -0.26 * Math.sin(Math.min(1, progress * 1.4) * Math.PI);
-    cMagGroup.position.y = -0.26 * Math.sin(Math.min(1, progress * 1.4) * Math.PI);
-
-    if(reloadTimer <= 0){
-     const n = Math.min(currentWeaponDef.magSize - ammo, reserveAmmo);
-     ammo += n; reserveAmmo -= n; reloading = false; reloadTimer = 0;
-     resetReloadButtonUI();
-     weapon.rotation.set(0, 0, 0);
-     pMagGroup.position.y = 0;
-     cMagGroup.position.y = 0;
+    if(reloadSoundStage === 1 && progress >= 0.82){
+     reloadSoundStage = 2;
      sfx.reloadSlideRelease();
+    }
+    if(reloadTimer <= 0){
+     const need = currentWeaponDef.magSize - ammo, take = Math.min(need, reserveAmmo);
+     ammo += take; reserveAmmo -= take;
+     reloading = false; reloadSoundStage = 0;
+     pMagGroup.position.y = 0; cMagGroup.position.y = 0;
+     resetReloadButtonUI();
      updateHUD();
     }
    }
+   tryFireWeapon();
 
-   updateBots(dt);
-   if (window.__razeGameMode === 'ONLINE') {
-    RazeNet.sendState(nowSec);
-    RazeNet.updateRemotePlayers(dt);
+   const targetFov = aiming ? currentWeaponDef.adsFov : (sprinting ? 87 : (player.posture === 3 ? 89 : 82));
+   camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov + killFovKick, 16 * dt);
+   killFovKick = Math.max(0, killFovKick - 14 * dt);
+   camera.updateProjectionMatrix();
+
+   if(speedVignette){
+    const speedVignetteAlpha = player.posture === 3 ? 0.65 : (sprinting ? 0.34 : 0);
+    speedVignette.style.opacity = String(speedVignetteAlpha);
    }
-  }
 
-  recoil = THREE.MathUtils.damp(recoil, 0, 9, dt);
-  aimKick = THREE.MathUtils.damp(aimKick, 0, 8, dt);
-  cameraShake = THREE.MathUtils.damp(cameraShake, 0, 18, dt);
-  landingDip = THREE.MathUtils.damp(landingDip, 0, 14, dt);
-  killFovKick = THREE.MathUtils.damp(killFovKick, 0, 10, dt);
+   recoil = Math.max(0, recoil - dt * 1.45);
+   aimKick = Math.max(0, aimKick - dt * 0.45);
+   cameraShake = Math.max(0, cameraShake - dt * 0.16);
+   landingDip = Math.max(0, landingDip - dt * 0.85);
+   if(slideTimer > 0) slideTimer = Math.max(0, slideTimer - dt);
+   if(flashTime > 0){
+    flashTime -= dt;
+    if(flashTime <= 0){ flash.visible = false; muzzleLight.intensity = 0; }
+   }
 
-  if(slideTimer > 0){
-   slideTimer = Math.max(0, slideTimer - dt);
-   const kickZ = 0.11 * Math.sin((1 - slideTimer / 0.10) * Math.PI);
-   pSlideGroup.position.z = kickZ;
-   cSlideGroup.position.z = kickZ * 0.75;
-   sSlideGroup.position.z = kickZ * 1.2;
+   const targetPos = aiming ? currentAimPosition : normalPosition;
+   const bobAmt = (strength > 0.08 && player.grounded) ? (aiming ? 0.003 : (sprinting ? 0.015 : 0.008)) : 0;
+   if(bobAmt > 0) moveBob += dt * (sprinting ? 14 : 9);
+   else moveBob = 0;
+
+   const bobX = Math.cos(moveBob * 0.5) * bobAmt;
+   const bobY = Math.abs(Math.sin(moveBob)) * bobAmt;
+   const targetSwayX = THREE.MathUtils.clamp(-joy.x * (aiming ? 0.006 : 0.018), -0.025, 0.025);
+   const targetSwayY = THREE.MathUtils.clamp(joy.y * (aiming ? 0.005 : 0.014), -0.02, 0.02);
+   weaponSwayX = THREE.MathUtils.lerp(weaponSwayX, targetSwayX, 12 * dt);
+   weaponSwayY = THREE.MathUtils.lerp(weaponSwayY, targetSwayY, 12 * dt);
+
+   weapon.position.x = THREE.MathUtils.lerp(weapon.position.x, targetPos.x + bobX + weaponSwayX, 18 * dt);
+   weapon.position.y = THREE.MathUtils.lerp(weapon.position.y, targetPos.y - bobY + weaponSwayY, 18 * dt);
+   weapon.position.z = THREE.MathUtils.lerp(weapon.position.z, targetPos.z + recoil * (aiming ? 0.12 : 0.24), 22 * dt);
+
+   const slideKick = slideTimer > 0 ? Math.sin((1 - slideTimer / 0.10) * Math.PI) * 0.065 : 0;
+   pSlideGroup.position.z = slideKick;
+   cSlideGroup.position.z = slideKick * 1.15;
+   sSlideGroup.position.z = slideKick * 1.25;
+
+   if(reloading){
+    const p = 1 - Math.max(0, reloadTimer / currentWeaponDef.reloadTime);
+    const dip = Math.sin(p * Math.PI);
+    weapon.rotation.x = THREE.MathUtils.lerp(weapon.rotation.x, -dip * 0.42, 16 * dt);
+    weapon.rotation.z = THREE.MathUtils.lerp(weapon.rotation.z, dip * 0.24, 16 * dt);
+    const magDrop = Math.sin(p * Math.PI) * 0.24;
+    pMagGroup.position.y = -magDrop;
+    cMagGroup.position.y = -magDrop;
+   }else{
+    const targetRotX = aiming ? 0.0 : recoil * (aiming ? 0.08 : 0.34);
+    const targetRotY = aiming ? 0.0 : -weaponSwayX * 1.4;
+    const targetRotZ = aiming ? 0.0 : -weaponSwayX * 1.8 - (player.posture === 3 ? 0.08 : 0);
+    weapon.rotation.x = THREE.MathUtils.lerp(weapon.rotation.x, targetRotX, 20 * dt);
+    weapon.rotation.y = THREE.MathUtils.lerp(weapon.rotation.y, targetRotY, 16 * dt);
+    weapon.rotation.z = THREE.MathUtils.lerp(weapon.rotation.z, targetRotZ, 16 * dt);
+    pMagGroup.position.y = THREE.MathUtils.lerp(pMagGroup.position.y, 0, 16 * dt);
+    cMagGroup.position.y = THREE.MathUtils.lerp(cMagGroup.position.y, 0, 16 * dt);
+   }
+
+   updateCamera();
+   updateBots(dt);
+   RazeNet.updateRemotePlayers(dt);
+   RazeNet.sendState(now / 1000, false);
   }else{
-   pSlideGroup.position.z = 0;
-   cSlideGroup.position.z = 0;
-   sSlideGroup.position.z = 0;
+   updateCamera();
+   RazeNet.updateRemotePlayers(dt);
   }
 
   for(let i = casings.length - 1; i >= 0; i--){
-   const c = casings[i]; c.life -= dt; c.velocity.y -= 9.8 * dt; c.object.position.addScaledVector(c.velocity, dt);
-   if(c.object.position.y < 0.03){ c.object.position.y = 0.03; c.velocity.y = 0; }
+   const c = casings[i]; c.life -= dt;
+   c.velocity.y -= 9.8 * dt; c.object.position.addScaledVector(c.velocity, dt);
+   c.object.rotation.x += 12 * dt; c.object.rotation.z += 9 * dt;
+   if(c.object.position.y < 0.05){ c.object.position.y = 0.05; c.velocity.set(0, 0, 0); }
    if(c.life <= 0){ scene.remove(c.object); casings.splice(i, 1); }
   }
   for(let i = sparks.length - 1; i >= 0; i--){
-   const sp = sparks[i]; sp.life -= dt; sp.vel.y -= 11.5 * dt;
-   sp.object.position.addScaledVector(sp.vel, dt);
-   sp.object.scale.setScalar(Math.max(0.01, sp.life * 3.5));
+   const sp = sparks[i]; sp.life -= dt;
+   sp.vel.y -= 14 * dt; sp.object.position.addScaledVector(sp.vel, dt);
    if(sp.life <= 0){ scene.remove(sp.object); sparks.splice(i, 1); }
   }
   for(let i = dustParticles.length - 1; i >= 0; i--){
    const dp = dustParticles[i];
    dp.life -= dt;
-   dp.vel.multiplyScalar(Math.pow(0.28, dt));
-   dp.vel.y += 0.35 * dt;
-   dp.object.position.addScaledVector(dp.vel, dt);
-   dp.object.rotation.x += dp.spin.x * dt;
-   dp.object.rotation.y += dp.spin.y * dt;
-   dp.object.rotation.z += dp.spin.z * dt;
-   const ratio = Math.max(0, dp.life / dp.maxLife);
-   dp.object.scale.setScalar(Math.max(0.01, dp.baseScale * ratio));
    if(dp.life <= 0){
     dp.object.visible = false;
     dustParticles.splice(i, 1);
+    continue;
    }
+   dp.vel.y -= 3.2 * dt;
+   dp.vel.multiplyScalar(Math.max(0, 1 - 2.4 * dt));
+   dp.object.position.addScaledVector(dp.vel, dt);
+   if(dp.object.position.y < 0.03){
+    dp.object.position.y = 0.03;
+    dp.vel.y = Math.abs(dp.vel.y) * 0.25;
+    dp.vel.x *= 0.7;
+    dp.vel.z *= 0.7;
+   }
+   dp.object.rotation.x += dp.spin.x * dt;
+   dp.object.rotation.y += dp.spin.y * dt;
+   dp.object.rotation.z += dp.spin.z * dt;
+   const ratio = dp.life / dp.maxLife;
+   dp.object.scale.setScalar(dp.baseScale * (0.25 + 0.75 * ratio));
   }
   for(let i = effects.length - 1; i >= 0; i--){
    const e = effects[i]; e.life -= dt;
-   if(e.material) e.material.opacity = Math.max(0, e.life / e.max);
+   if(e.material) e.material.opacity = Math.max(0, e.life / e.max) * 0.85;
    if(e.life <= 0){ scene.remove(e.object); effects.splice(i, 1); }
   }
-  flashTime -= dt; if(flashTime <= 0){ flash.visible = false; muzzleLight.intensity = 0; }
 
-  const speedFovBoost = (player.posture === 3 || slideJumpBoostTimer > 0) ? 7.5 : (sprinting ? 3.5 : 0);
-  const targetFov = (aiming && !reloading ? currentWeaponDef.adsFov : 82 + speedFovBoost) + killFovKick;
-  camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 12, dt);
-  camera.updateProjectionMatrix();
-
-  tryFireWeapon();
-
-  const target = aiming && !reloading ? currentAimPosition : normalPosition;
-  const moving = Math.hypot(joy.x, joy.y) > 0.08 && player.grounded;
-  if(moving && !aiming) moveBob += dt * (sprinting ? 13 : 8);
-  weaponSwayX = THREE.MathUtils.damp(weaponSwayX, aiming ? 0 : -joy.x * 0.018, 12, dt);
-  weaponSwayY = THREE.MathUtils.damp(weaponSwayY, aiming ? 0 : Math.abs(joy.y) * 0.008, 12, dt);
-  const bobAmp = aiming ? 0 : (moving ? 0.012 : 0.002);
-  weapon.position.x = THREE.MathUtils.damp(weapon.position.x, target.x + weaponSwayX, 18, dt);
-  weapon.position.y = THREE.MathUtils.damp(weapon.position.y, target.y + Math.sin(moveBob) * bobAmp + weaponSwayY - recoil * 0.022 - landingDip * 0.15, 18, dt);
-  weapon.position.z = THREE.MathUtils.damp(weapon.position.z, target.z + recoil * 0.065, 18, dt);
-  if (!reloading) {
-   weapon.rotation.x = THREE.MathUtils.damp(weapon.rotation.x, recoil * 0.065, 18, dt);
-   weapon.rotation.z = THREE.MathUtils.damp(weapon.rotation.z, player.posture === 3 ? -0.22 : 0, 14, dt);
-  }
-  crosshairEl.style.opacity = aiming ? '0' : '1';
-  updateCamera();
-  miniTimer += dt; if(miniTimer > 0.12){ drawMinimap(); miniTimer = 0; }
+  drawMinimap();
   renderer.render(scene, camera);
  }
- animate();
-
- function resetGameState(mode = 'AI', roomInfo = null){
-  player.x = PLAYER_SPAWN.x; player.z = PLAYER_SPAWN.z; player.yaw = PLAYER_SPAWN.yaw; player.pitch = 0;
-  player.jump = 0; player.vy = 0; player.floorY = 0; player.grounded = true; player.posture = 0;
-  slideJumpBoostTimer = 0; slideJumpSpeed = 0; stepDistanceAccum = 0;
-  syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
-  playerHP = 100; kills = 0;
-  streakCount = 0; lastKillTimestamp = 0;
-  damageVignette.style.opacity = '0';
-  speedVignette.style.opacity = '0';
-  dead = false; resetActiveInputs(); slideTime = 0; slideCooldown = 0; slideSpeed = 0; jumpQueued = false;
-  camera.fov = 82; weapon.position.copy(normalPosition);
-
-  for(let i = dustParticles.length - 1; i >= 0; i--){
-   dustParticles[i].object.visible = false;
-  }
-  dustParticles.length = 0;
-
-  if (mode === 'ONLINE') {
-   const activeRoom = roomInfo || window.__razeLastRoomInfo || { action: 'create', roomCode: 'RAZE01', wsUrl: toWebSocketUrl(FIXED_SERVER_URL) };
-   netBadge.textContent = `ONLINE // ${activeRoom.roomCode}`;
-   bots.forEach(b => { b.alive = false; b.group.visible = false; });
-   RazeNet.connect(activeRoom.wsUrl, activeRoom.roomCode, activeRoom.action);
-  } else {
-   RazeNet.disconnect();
-   netBadge.textContent = mode === 'TRAINING' ? 'TRAINING RANGE' : 'AI COMBAT';
-   const spawnList = mode === 'TRAINING' ? TRAINING_SPAWNS : ENEMY_SPAWNS;
-   bots.forEach((b, i) => {
-    const sp = findSafeSpawnPoint(spawnList[i][0], spawnList[i][1]);
-    b.group.position.set(sp.x, 0, sp.z); b.alive = true; b.hp = 100; b.group.visible = true; b.respawn = 0;
-    b.hpFill.scale.x = 1; b.hpFill.position.x = 0; resetBotAI(b);
-   });
-  }
-  updateHUD(); drawMinimap();
- }
-
- window.__razeStartMatch = function(mode, roomInfo){
-  resetGameState(mode, roomInfo);
- };
- window.__razeStopMatch = function(){
-  RazeNet.disconnect();
-  resetGameState('AI', null);
- };
-
- addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(window.__razeAccount.settings.graphics === 'LOW' ? 1.0 : Math.min(devicePixelRatio, 1.5));
-  drawMinimap();
- });
- updateHUD(); drawMinimap();
+ requestAnimationFrame(loop);
 } catch (err) {
- console.error(err);
+ console.error('RAZE Engine Error:', err);
 }
 </script>
-
 </body>
 </html>
