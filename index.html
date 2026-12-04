@@ -181,7 +181,6 @@ canvas {
   touch-action: none;
 }
 
-/* 被弾時ダメージビネット */
 #damageVignette {
   position: fixed;
   inset: 0;
@@ -192,7 +191,6 @@ canvas {
   transition: opacity 0.14s ease-out;
 }
 
-/* スプリント・スライディング時のスピードエッジ */
 #speedVignette {
   position: fixed;
   inset: 0;
@@ -297,7 +295,6 @@ canvas {
 #crosshair:before { width: 2px; height: 18px; left: 8px; }
 #crosshair:after { height: 2px; width: 18px; top: 8px; }
 
-/* ヒットマーカー（×印） */
 #hitmarker {
   position: absolute;
   left: 50%;
@@ -335,7 +332,6 @@ canvas {
 #hitmarker span:nth-child(3) { bottom: 4px; left: 2px; transform: rotate(-45deg); }
 #hitmarker span:nth-child(4) { bottom: 4px; right: 2px; transform: rotate(45deg); }
 
-/* キル通知・ストリークバナー */
 #killFeedBanner {
   position: absolute;
   left: 50%;
@@ -376,7 +372,6 @@ canvas {
   color: var(--pink);
 }
 
-/* 画面左側全体を移動タッチエリア化 */
 #moveZone {
   position: absolute;
   left: 0;
@@ -388,7 +383,6 @@ canvas {
   z-index: 1;
 }
 
-/* 画面右側全体を視点操作エリア化 */
 #look {
   position: absolute;
   right: 0;
@@ -400,7 +394,6 @@ canvas {
   z-index: 1;
 }
 
-/* 移動方向とダッシュ状態を軽く表示するインジケーター */
 #moveIndicator {
   position: absolute;
   left: 16px;
@@ -477,7 +470,6 @@ canvas {
   font-size: 8px;
 }
 
-/* リロードボタン自体でリロード進行度を表示 */
 #reload {
   right: 28px;
   bottom: calc(max(25px, env(safe-area-inset-bottom)) + 100px);
@@ -1677,14 +1669,15 @@ try {
  const scene = new THREE.Scene();
 
  // ==========================================
- // COD / KNIVES OUT STYLE TACTICAL AUDIO ENGINE
+ // REALISTIC TACTICAL AUDIO ENGINE (NO RETRO SYNTH)
  // ==========================================
  let audioCtx = null;
  let noiseBuffer = null;
+ let metallicBuffer = null;
  let impulseBuffer = null;
  let masterComp = null;
 
- function createArenaImpulse(ctx, duration = 0.42, decay = 4.2) {
+ function createArenaImpulse(ctx, duration = 0.45, decay = 4.0) {
   const rate = ctx.sampleRate;
   const length = Math.floor(rate * duration);
   const buf = ctx.createBuffer(2, length, rate);
@@ -1692,11 +1685,27 @@ try {
    const data = buf.getChannelData(ch);
    for (let i = 0; i < length; i++) {
     const t = i / rate;
-    // アーリーリフレクション（壁反射の初期スパイク） + 減衰テール
-    const early = (t < 0.045 && i % Math.max(1, Math.floor(rate * 0.006)) === 0) ? 0.65 : 0;
+    const refSpike = (t < 0.055 && i % Math.max(1, Math.floor(rate * 0.008)) === 0) ? 0.52 : 0;
     const env = Math.pow(1 - i / length, decay);
-    data[i] = ((Math.random() * 2 - 1) * env * 0.55) + early * (Math.random() * 2 - 1);
+    data[i] = ((Math.random() * 2 - 1) * env * 0.58) + refSpike * (Math.random() * 2 - 1);
    }
+  }
+  return buf;
+ }
+
+ function createMetallicNoise(ctx, duration = 0.25) {
+  const rate = ctx.sampleRate;
+  const len = Math.floor(rate * duration);
+  const buf = ctx.createBuffer(1, len, rate);
+  const d = buf.getChannelData(0);
+  // 金属板・スライドの共鳴に近い密集インパルス列
+  for (let i = 0; i < len; i++) {
+   const t = i / rate;
+   const env = Math.exp(-t * 48);
+   const ring = Math.sin(t * 2 * Math.PI * 3420) * 0.45
+              + Math.sin(t * 2 * Math.PI * 5180) * 0.35
+              + Math.sin(t * 2 * Math.PI * 7640) * 0.25;
+   d[i] = ((Math.random() * 2 - 1) * 0.65 + ring * 0.55) * env;
   }
   return buf;
  }
@@ -1707,22 +1716,23 @@ try {
    if (Ctx) {
     audioCtx = new Ctx();
     masterComp = audioCtx.createDynamicsCompressor();
-    masterComp.threshold.value = -11;
-    masterComp.knee.value = 14;
-    masterComp.ratio.value = 8;
-    masterComp.attack.value = 0.0015;
-    masterComp.release.value = 0.09;
+    masterComp.threshold.value = -10;
+    masterComp.knee.value = 16;
+    masterComp.ratio.value = 7;
+    masterComp.attack.value = 0.0012;
+    masterComp.release.value = 0.085;
     masterComp.connect(audioCtx.destination);
 
     const sampleRate = audioCtx.sampleRate;
-    const len = sampleRate * 1.4;
+    const len = Math.floor(sampleRate * 1.5);
     noiseBuffer = audioCtx.createBuffer(1, len, sampleRate);
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < len; i++) {
      data[i] = Math.random() * 2 - 1;
     }
 
-    impulseBuffer = createArenaImpulse(audioCtx, 0.38, 4.5);
+    metallicBuffer = createMetallicNoise(audioCtx, 0.22);
+    impulseBuffer = createArenaImpulse(audioCtx, 0.44, 3.8);
    }
   }
   if (audioCtx && audioCtx.state === 'suspended') {
@@ -1735,149 +1745,163 @@ try {
   return Boolean(window.__razeAccount && window.__razeAccount.settings.sfx);
  }
 
+ // 金属クリック・スライド作動音ヘルパー（矩形波を使わずフィルタリングされたノイズ＋高域ベルで生成）
+ function playMetalClick(t, offset, freqCenter, qVal, gainPeak, dur = 0.032) {
+  if (!metallicBuffer) return;
+  const src = audioCtx.createBufferSource();
+  src.buffer = metallicBuffer;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(freqCenter, t + offset);
+  bp.Q.value = qVal;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.setValueAtTime(gainPeak, t + offset);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + offset + dur);
+  src.connect(bp); bp.connect(g); g.connect(masterComp);
+  src.start(t + offset); src.stop(t + offset + dur + 0.01);
+ }
+
  const sfx = {
-  // CoD・荒野行動風の重厚＆鋭い銃声（低音ボディ＋ガス破裂＋金属スライド＋アリーナ残響）
+  // リアルな実銃・ミリタリーFPS風銃声（低音圧サージ＋弾丸クラック＋ガスブラスト＋金属スライド＋壁反響）
   shoot() {
    if (!isSfxEnabled()) return;
-   initAudio(); if (!audioCtx || !masterComp) return;
+   initAudio(); if (!audioCtx || !masterComp || !noiseBuffer) return;
    const t = audioCtx.currentTime;
-   const jitter = 0.965 + Math.random() * 0.07;
+   const pitchScale = 0.97 + Math.random() * 0.06;
 
-   // 1. 胸に響く低音サブ＆ボディパンチ
+   // 1. 低音圧チェストパンチ（純粋なサイン波の急速ピッチドロップで重低音のみ生成）
    const subOsc = audioCtx.createOscillator();
    const subGain = audioCtx.createGain();
    subOsc.type = 'sine';
-   subOsc.frequency.setValueAtTime(175 * jitter, t);
-   subOsc.frequency.exponentialRampToValueAtTime(32, t + 0.095);
-   subGain.gain.setValueAtTime(0.68, t);
-   subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.105);
+   subOsc.frequency.setValueAtTime(145 * pitchScale, t);
+   subOsc.frequency.exponentialRampToValueAtTime(28, t + 0.12);
+   subGain.gain.setValueAtTime(0.85, t);
+   subGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.13);
    subOsc.connect(subGain); subGain.connect(masterComp);
-   subOsc.start(t); subOsc.stop(t + 0.11);
+   subOsc.start(t); subOsc.stop(t + 0.14);
 
-   const punchOsc = audioCtx.createOscillator();
-   const punchGain = audioCtx.createGain();
-   punchOsc.type = 'sawtooth';
-   punchOsc.frequency.setValueAtTime(310 * jitter, t);
-   punchOsc.frequency.exponentialRampToValueAtTime(48, t + 0.055);
-   punchGain.gain.setValueAtTime(0.46, t);
-   punchGain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-   punchOsc.connect(punchGain); punchGain.connect(masterComp);
-   punchOsc.start(t); punchOsc.stop(t + 0.065);
+   // 2. 銃口ガスブラスト（中低域〜中域の濃厚なノイズバースト）
+   const blastSrc = audioCtx.createBufferSource();
+   blastSrc.buffer = noiseBuffer;
+   const lpBlast = audioCtx.createBiquadFilter();
+   lpBlast.type = 'lowpass';
+   lpBlast.frequency.setValueAtTime(1850 * pitchScale, t);
+   lpBlast.frequency.exponentialRampToValueAtTime(240, t + 0.11);
+   const blastGain = audioCtx.createGain();
+   blastGain.gain.setValueAtTime(0.82, t);
+   blastGain.gain.exponentialRampToValueAtTime(0.001, t + 0.115);
+   blastSrc.connect(lpBlast); lpBlast.connect(blastGain); blastGain.connect(masterComp);
+   blastSrc.start(t); blastSrc.stop(t + 0.12);
 
-   if (noiseBuffer) {
-    // 2. 高音圧ガス＆火薬の鋭いスナップ（弾丸の空気を裂く音）
-    const snapSrc = audioCtx.createBufferSource();
-    snapSrc.buffer = noiseBuffer;
-    const hp = audioCtx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(680, t);
-    const presence = audioCtx.createBiquadFilter();
-    presence.type = 'bandpass';
-    presence.frequency.setValueAtTime(2400 * jitter, t);
-    presence.Q.value = 1.1;
-    const snapGain = audioCtx.createGain();
-    snapGain.gain.setValueAtTime(0.75, t);
-    snapGain.gain.exponentialRampToValueAtTime(0.001, t + 0.068);
-    snapSrc.connect(hp); hp.connect(presence); presence.connect(snapGain); snapGain.connect(masterComp);
-    snapSrc.start(t); snapSrc.stop(t + 0.075);
+   // 3. 弾丸の超音速クラック（極めて短い鋭い高域アタック）
+   const crackSrc = audioCtx.createBufferSource();
+   crackSrc.buffer = noiseBuffer;
+   const hpCrack = audioCtx.createBiquadFilter();
+   hpCrack.type = 'highpass';
+   hpCrack.frequency.setValueAtTime(1600, t);
+   const pkCrack = audioCtx.createBiquadFilter();
+   pkCrack.type = 'peaking';
+   pkCrack.frequency.setValueAtTime(3600 * pitchScale, t);
+   pkCrack.Q.value = 1.4;
+   pkCrack.gain.value = 6;
+   const crackGain = audioCtx.createGain();
+   crackGain.gain.setValueAtTime(0.72, t);
+   crackGain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+   crackSrc.connect(hpCrack); hpCrack.connect(pkCrack); pkCrack.connect(crackGain); crackGain.connect(masterComp);
+   crackSrc.start(t); crackSrc.stop(t + 0.035);
 
-    // 3. 屋内アリーナの反響（ConvolverNodeによるリアルな壁跳ね返り）
-    if (impulseBuffer) {
-     const revSrc = audioCtx.createBufferSource();
-     revSrc.buffer = noiseBuffer;
-     const revFilter = audioCtx.createBiquadFilter();
-     revFilter.type = 'lowpass';
-     revFilter.frequency.setValueAtTime(1450, t);
-     revFilter.frequency.exponentialRampToValueAtTime(320, t + 0.34);
+   // 4. スライド後退・ロックの金属音（リアルな金属ノイズ）
+   playMetalClick(t, 0.012, 4200 * pitchScale, 3.2, 0.28, 0.026);
+   playMetalClick(t, 0.046, 3100 * pitchScale, 4.0, 0.22, 0.024);
 
-     const conv = audioCtx.createConvolver();
-     conv.buffer = impulseBuffer;
+   // 5. 屋内アリーナの残響テール
+   if (impulseBuffer) {
+    const revSrc = audioCtx.createBufferSource();
+    revSrc.buffer = noiseBuffer;
+    const revLp = audioCtx.createBiquadFilter();
+    revLp.type = 'lowpass';
+    revLp.frequency.setValueAtTime(1250, t);
+    revLp.frequency.exponentialRampToValueAtTime(260, t + 0.38);
 
-     const revGain = audioCtx.createGain();
-     revGain.gain.setValueAtTime(0.36, t);
-     revGain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+    const conv = audioCtx.createConvolver();
+    conv.buffer = impulseBuffer;
 
-     revSrc.connect(revFilter);
-     revFilter.connect(conv);
-     conv.connect(revGain);
-     revGain.connect(masterComp);
-     revSrc.start(t); revSrc.stop(t + 0.38);
-    }
+    const revGain = audioCtx.createGain();
+    revGain.gain.setValueAtTime(0.42, t);
+    revGain.gain.exponentialRampToValueAtTime(0.001, t + 0.40);
+
+    revSrc.connect(revLp); revLp.connect(conv); conv.connect(revGain); revGain.connect(masterComp);
+    revSrc.start(t); revSrc.stop(t + 0.42);
    }
-
-   // 4. 金属スライド後退〜前進のメカニカル作動音
-   const boltOsc = audioCtx.createOscillator();
-   const boltGain = audioCtx.createGain();
-   boltOsc.type = 'square';
-   boltOsc.frequency.setValueAtTime(3400 * jitter, t + 0.015);
-   boltOsc.frequency.exponentialRampToValueAtTime(1400, t + 0.048);
-   boltGain.gain.setValueAtTime(0.001, t);
-   boltGain.gain.setValueAtTime(0.12, t + 0.015);
-   boltGain.gain.exponentialRampToValueAtTime(0.001, t + 0.052);
-   boltOsc.connect(boltGain); boltGain.connect(masterComp);
-   boltOsc.start(t + 0.015); boltOsc.stop(t + 0.056);
   },
 
-  // 移動時のリアルな足音（床材による音色変化）
   step(onWood = false) {
    if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   const j = 0.92 + Math.random() * 0.16;
+   const j = 0.93 + Math.random() * 0.14;
 
    const low = audioCtx.createOscillator();
    const lowGain = audioCtx.createGain();
    low.type = 'sine';
-   low.frequency.setValueAtTime((onWood ? 135 : 105) * j, t);
-   low.frequency.exponentialRampToValueAtTime(38, t + 0.065);
-   lowGain.gain.setValueAtTime(onWood ? 0.16 : 0.14, t);
-   lowGain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+   low.frequency.setValueAtTime((onWood ? 128 : 96) * j, t);
+   low.frequency.exponentialRampToValueAtTime(34, t + 0.07);
+   lowGain.gain.setValueAtTime(0.20, t);
+   lowGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
    low.connect(lowGain); lowGain.connect(masterComp);
-   low.start(t); low.stop(t + 0.075);
+   low.start(t); low.stop(t + 0.08);
 
    const grit = audioCtx.createBufferSource();
    grit.buffer = noiseBuffer;
    const filter = audioCtx.createBiquadFilter();
    filter.type = 'bandpass';
-   filter.frequency.setValueAtTime((onWood ? 780 : 1350) * j, t);
-   filter.Q.value = onWood ? 2.4 : 1.5;
+   filter.frequency.setValueAtTime((onWood ? 820 : 1420) * j, t);
+   filter.Q.value = onWood ? 2.2 : 1.4;
    const gGain = audioCtx.createGain();
-   gGain.gain.setValueAtTime(0.08, t);
+   gGain.gain.setValueAtTime(0.11, t);
    gGain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
    grit.connect(filter); filter.connect(gGain); gGain.connect(masterComp);
    grit.start(t); grit.stop(t + 0.06);
   },
 
-  // 着弾音（ボディヒット＆ヘッドショットクリティカル）
+  // リアルな着弾音（ボディヒット：重く鈍い衝撃音 / ヘッドショット：鋭いクリティカルクラック）
   hit(isCrit = false) {
-   if (!isSfxEnabled()) return;
+   if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
 
+   // 着弾の重み（低音サージ）
    const thud = audioCtx.createOscillator();
    const thudGain = audioCtx.createGain();
-   thud.type = 'triangle';
-   thud.frequency.setValueAtTime(isCrit ? 360 : 210, t);
-   thud.frequency.exponentialRampToValueAtTime(52, t + 0.06);
-   thudGain.gain.setValueAtTime(0.34, t);
-   thudGain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+   thud.type = 'sine';
+   thud.frequency.setValueAtTime(isCrit ? 240 : 155, t);
+   thud.frequency.exponentialRampToValueAtTime(36, t + 0.075);
+   thudGain.gain.setValueAtTime(isCrit ? 0.55 : 0.42, t);
+   thudGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
    thud.connect(thudGain); thudGain.connect(masterComp);
-   thud.start(t); thud.stop(t + 0.07);
+   thud.start(t); thud.stop(t + 0.085);
 
+   // 装備・防具・肉体への着弾ノイズ
+   const imp = audioCtx.createBufferSource();
+   imp.buffer = noiseBuffer;
+   const bp = audioCtx.createBiquadFilter();
+   bp.type = 'bandpass';
+   bp.frequency.setValueAtTime(isCrit ? 3400 : 1250, t);
+   bp.Q.value = isCrit ? 2.6 : 1.5;
+   const iGain = audioCtx.createGain();
+   iGain.gain.setValueAtTime(isCrit ? 0.52 : 0.34, t);
+   iGain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+   imp.connect(bp); bp.connect(iGain); iGain.connect(masterComp);
+   imp.start(t); imp.stop(t + 0.05);
+
+   // ヘッドショット時の高精細クリティカルスナップ
    if (isCrit) {
-    const ping = audioCtx.createOscillator();
-    const pingGain = audioCtx.createGain();
-    ping.type = 'sine';
-    ping.frequency.setValueAtTime(2480, t);
-    ping.frequency.exponentialRampToValueAtTime(1680, t + 0.10);
-    pingGain.gain.setValueAtTime(0.28, t);
-    pingGain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-    ping.connect(pingGain); pingGain.connect(masterComp);
-    ping.start(t); ping.stop(t + 0.12);
+    playMetalClick(t, 0.0, 5600, 5.5, 0.42, 0.045);
    }
   },
 
-  // 撃破確認音
+  // 撃破確認音（リアルな重低音ドロップ＋ソリッドなタクティカル確認トーン）
   kill(isCrit = false) {
    if (!isSfxEnabled()) return;
    initAudio(); if (!audioCtx || !masterComp) return;
@@ -1886,73 +1910,73 @@ try {
    const sub = audioCtx.createOscillator();
    const subGain = audioCtx.createGain();
    sub.type = 'sine';
-   sub.frequency.setValueAtTime(155, t);
-   sub.frequency.exponentialRampToValueAtTime(32, t + 0.26);
-   subGain.gain.setValueAtTime(0.38, t);
-   subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+   sub.frequency.setValueAtTime(135, t);
+   sub.frequency.exponentialRampToValueAtTime(28, t + 0.28);
+   subGain.gain.setValueAtTime(0.55, t);
+   subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.29);
    sub.connect(subGain); subGain.connect(masterComp);
-   sub.start(t); sub.stop(t + 0.28);
+   sub.start(t); sub.stop(t + 0.30);
 
-   const notes = isCrit ? [987.77, 1479.98, 1975.53] : [740, 1108.73];
-   notes.forEach((freq, i) => {
+   const freqs = isCrit ? [1180, 1760, 2380] : [920, 1380];
+   freqs.forEach((freq, i) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    const st = t + i * 0.032;
+    osc.type = 'sine';
+    const st = t + i * 0.036;
     osc.frequency.setValueAtTime(freq, st);
-    gain.gain.setValueAtTime(0.18, st);
-    gain.gain.exponentialRampToValueAtTime(0.001, st + 0.17);
+    gain.gain.setValueAtTime(0.22, st);
+    gain.gain.exponentialRampToValueAtTime(0.001, st + 0.16);
     osc.connect(gain); gain.connect(masterComp);
-    osc.start(st); osc.stop(st + 0.18);
+    osc.start(st); osc.stop(st + 0.17);
    });
   },
 
+  // リロード音（マガジンキャッチ解除＋引き抜き）
   reloadMagOut() {
-   if (!isSfxEnabled()) return;
+   if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   const osc = audioCtx.createOscillator();
-   const gain = audioCtx.createGain();
-   osc.type = 'triangle';
-   osc.frequency.setValueAtTime(1750, t);
-   osc.frequency.exponentialRampToValueAtTime(540, t + 0.045);
-   gain.gain.setValueAtTime(0.18, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-   osc.connect(gain); gain.connect(masterComp);
-   osc.start(t); osc.stop(t + 0.055);
+   playMetalClick(t, 0.0, 3800, 4.2, 0.35, 0.025);
+   const slideNoise = audioCtx.createBufferSource();
+   slideNoise.buffer = noiseBuffer;
+   const hp = audioCtx.createBiquadFilter();
+   hp.type = 'bandpass';
+   hp.frequency.setValueAtTime(1950, t + 0.03);
+   hp.Q.value = 1.8;
+   const g = audioCtx.createGain();
+   g.gain.setValueAtTime(0.001, t);
+   g.gain.setValueAtTime(0.18, t + 0.03);
+   g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+   slideNoise.connect(hp); hp.connect(g); g.connect(masterComp);
+   slideNoise.start(t + 0.03); slideNoise.stop(t + 0.17);
   },
 
+  // リロード音（新マガジン差し込み〜ロック）
   reloadMagIn() {
-   if (!isSfxEnabled()) return;
+   if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   const osc = audioCtx.createOscillator();
-   const gain = audioCtx.createGain();
-   osc.type = 'square';
-   osc.frequency.setValueAtTime(520, t);
-   osc.frequency.exponentialRampToValueAtTime(1240, t + 0.042);
-   gain.gain.setValueAtTime(0.16, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-   osc.connect(gain); gain.connect(masterComp);
-   osc.start(t); osc.stop(t + 0.055);
+   const thump = audioCtx.createOscillator();
+   const tGain = audioCtx.createGain();
+   thump.type = 'sine';
+   thump.frequency.setValueAtTime(165, t);
+   thump.frequency.exponentialRampToValueAtTime(48, t + 0.065);
+   tGain.gain.setValueAtTime(0.36, t);
+   tGain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+   thump.connect(tGain); tGain.connect(masterComp);
+   thump.start(t); thump.stop(t + 0.075);
+
+   playMetalClick(t, 0.015, 2900, 3.8, 0.34, 0.032);
+   playMetalClick(t, 0.042, 4600, 4.8, 0.28, 0.026);
   },
 
+  // リロード音（スライドストップ解放・実弾チャンバー装填）
   reloadSlideRelease() {
    if (!isSfxEnabled()) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   [2100, 2850].forEach((f, idx) => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    const st = t + idx * 0.03;
-    osc.frequency.setValueAtTime(f, st);
-    osc.frequency.exponentialRampToValueAtTime(f * 0.65, st + 0.035);
-    gain.gain.setValueAtTime(0.14, st);
-    gain.gain.exponentialRampToValueAtTime(0.001, st + 0.04);
-    osc.connect(gain); gain.connect(masterComp);
-    osc.start(st); osc.stop(st + 0.045);
-   });
+   playMetalClick(t, 0.0, 3600, 4.5, 0.36, 0.024);
+   playMetalClick(t, 0.032, 5100, 5.2, 0.32, 0.026);
   },
 
   slide() {
@@ -1974,19 +1998,34 @@ try {
    src.start(t); src.stop(t + 0.52);
   },
 
+  // 自機被弾音（防具衝撃＋重低音ヒット＋ギア擦れ）
   hurt() {
-   if (!isSfxEnabled()) return;
+   if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   const osc = audioCtx.createOscillator();
-   const gain = audioCtx.createGain();
-   osc.type = 'sawtooth';
-   osc.frequency.setValueAtTime(155, t);
-   osc.frequency.exponentialRampToValueAtTime(38, t + 0.15);
-   gain.gain.setValueAtTime(0.32, t);
-   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-   osc.connect(gain); gain.connect(masterComp);
-   osc.start(t); osc.stop(t + 0.17);
+
+   const low = audioCtx.createOscillator();
+   const lowGain = audioCtx.createGain();
+   low.type = 'sine';
+   low.frequency.setValueAtTime(130, t);
+   low.frequency.exponentialRampToValueAtTime(30, t + 0.16);
+   lowGain.gain.setValueAtTime(0.56, t);
+   lowGain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+   low.connect(lowGain); lowGain.connect(masterComp);
+   low.start(t); low.stop(t + 0.18);
+
+   const gear = audioCtx.createBufferSource();
+   gear.buffer = noiseBuffer;
+   const bp = audioCtx.createBiquadFilter();
+   bp.type = 'bandpass';
+   bp.frequency.setValueAtTime(980, t);
+   bp.frequency.exponentialRampToValueAtTime(340, t + 0.14);
+   bp.Q.value = 1.6;
+   const gGain = audioCtx.createGain();
+   gGain.gain.setValueAtTime(0.32, t);
+   gGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+   gear.connect(bp); bp.connect(gGain); gGain.connect(masterComp);
+   gear.start(t); gear.stop(t + 0.16);
   }
  };
 
@@ -2355,7 +2394,6 @@ try {
  const PLAYER_SPAWN = {x: -34.0, z: 0.0, yaw: -Math.PI / 2};
  const player = {x: PLAYER_SPAWN.x, z: PLAYER_SPAWN.z, yaw: PLAYER_SPAWN.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0};
 
- // 左画面全体対応の仮想移動ステート
  const joy = {
   x: 0, y: 0, pointer: null,
   originX: 0, originY: 0,
@@ -2898,12 +2936,23 @@ try {
  const flankSides = [-1, 1, 0, -1];
  const invisibleHitMaterial = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, colorWrite: false, depthWrite: false, side: THREE.DoubleSide});
 
+ // 敵AI用当たり判定：階段段差（step）や高台（y=1.8）の側壁・段差をすり抜けないよう厳密判定
  function botBlocked(x, z, feetY = 0){
-  const r = 0.44;
+  const r = 0.46;
   for(const c of colliders){
-   if(c.type === 'deck' || c.type === 'step') continue;
-   if(c.type === 'platform' && feetY >= c.top - 0.12) continue;
-   if(c.type === 'platform' && c.top <= 0.55) continue;
+   if(c.type === 'deck') continue;
+   if(c.type === 'step'){
+    const {d} = distToCollider(x, z, c);
+    if(d < r && c.top - feetY > 0.34) return true;
+    continue;
+   }
+   if(c.type === 'platform'){
+    if(feetY >= c.top - 0.14) continue;
+    if(c.top <= 0.55) continue;
+    const {d} = distToCollider(x, z, c);
+    if(d < r + 0.08) return true;
+    continue;
+   }
    const {d} = distToCollider(x, z, c);
    if(d < r) return true;
   }
@@ -3013,7 +3062,7 @@ try {
    attack: 1 + Math.random(), walk: Math.random() * 6, hpFill, respawn: 0,
    torso: torsoGroup, head: headGroup, armL, armR, enemyGun, legPivotL, legPivotR, legL, legR,
    state: 'patrol', lastSeen: null, searchTimer: 0, coverTarget: null, coverHold: 0,
-   flankTarget: null, flankTimer: 0, patrolWait: 0
+   flankTarget: null, flankTimer: 0, patrolWait: 0, stuckTimer: 0
   };
   for(const m of hitMeshes) m.userData.bot = bot;
   bots.push(bot); return bot;
@@ -3021,14 +3070,20 @@ try {
  ENEMY_SPAWNS.forEach((sp, i) => createBot(sp[0], sp[1], i));
 
  function moveBot(g, dx, dz){
-  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.06)), sx = dx / n, sz = dz / n;
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.05)), sx = dx / n, sz = dz / n;
   const feetY = g.position.y;
+  let movedAny = false;
   for(let i = 0; i < n; i++){
    const nx = g.position.x + sx, nz = g.position.z + sz;
-   if(!botBlocked(nx, nz, feetY)){ g.position.x = nx; g.position.z = nz; continue; }
-   if(!botBlocked(nx, g.position.z, feetY)) g.position.x = nx;
-   if(!botBlocked(g.position.x, nz, feetY)) g.position.z = nz;
+   if(!botBlocked(nx, nz, feetY)){
+    g.position.x = nx; g.position.z = nz; movedAny = true; continue;
+   }
+   let axisMoved = false;
+   if(!botBlocked(nx, g.position.z, feetY)){ g.position.x = nx; axisMoved = true; }
+   if(!botBlocked(g.position.x, nz, feetY)){ g.position.z = nz; axisMoved = true; }
+   if(axisMoved) movedAny = true;
   }
+  return movedAny;
  }
  function lineOfSight(from, to){
   const d = to.clone().sub(from), len = d.length(); if(len < 0.01) return true;
@@ -3047,7 +3102,7 @@ try {
   let best = null, bestScore = Infinity;
   for(const c of colliders){
    if(c.type === 'step' || c.type === 'deck' || c.top < 0.85) continue;
-   const ox = c.hx + 0.78, oz = c.hz + 0.78;
+   const ox = c.hx + 0.85, oz = c.hz + 0.85;
    const candidates = [
     [c.x - ox, c.z], [c.x + ox, c.z], [c.x, c.z - oz], [c.x, c.z + oz],
     [c.x - ox, c.z - oz], [c.x + ox, c.z - oz], [c.x - ox, c.z + oz], [c.x + ox, c.z + oz]
@@ -3084,7 +3139,7 @@ try {
  }
  function resetBotAI(b){
   b.state = 'patrol'; b.lastSeen = null; b.searchTimer = 0; b.coverTarget = null;
-  b.coverHold = 0; b.flankTarget = null; b.flankTimer = 0; b.patrolWait = 0;
+  b.coverHold = 0; b.flankTarget = null; b.flankTimer = 0; b.patrolWait = 0; b.stuckTimer = 0;
  }
  function respawnBot(bot){
   const raw = ENEMY_SPAWNS[(bot.index + Math.floor(Math.random() * ENEMY_SPAWNS.length)) % ENEMY_SPAWNS.length];
@@ -3136,9 +3191,32 @@ try {
  function moveTowardBot(b, tx, tz, speed, dt){
   const g = b.group, dx = tx - g.position.x, dz = tz - g.position.z, len = Math.hypot(dx, dz);
   if(len > 0.08){
-   moveBot(g, dx / len * Math.min(speed * dt, len), dz / len * Math.min(speed * dt, len));
-   b.walk += dt * 8; return true;
+   const step = Math.min(speed * dt, len);
+   const moved = moveBot(g, dx / len * step, dz / len * step);
+   if(!moved){
+    // 階段・高台エッジで引っかかったら横方向へ回避移動を試みる
+    const perpX = -dz / len, perpZ = dx / len;
+    const altSide = (b.index % 2 === 0) ? 1 : -1;
+    const alt1 = moveBot(g, perpX * altSide * step * 0.85, perpZ * altSide * step * 0.85);
+    const alt2 = !alt1 ? moveBot(g, -perpX * altSide * step * 0.85, -perpZ * altSide * step * 0.85) : true;
+    if(!alt1 && !alt2){
+     b.stuckTimer += dt;
+     if(b.stuckTimer > 0.65){
+      b.flankTarget = null;
+      b.coverTarget = null;
+      b.waypoint = (b.waypoint + 1) % botWaypoints.length;
+      b.stuckTimer = 0;
+     }
+    } else {
+     b.stuckTimer = Math.max(0, b.stuckTimer - dt * 0.5);
+    }
+   } else {
+    b.stuckTimer = Math.max(0, b.stuckTimer - dt);
+   }
+   b.walk += dt * 8;
+   return true;
   }
+  b.stuckTimer = 0;
   return false;
  }
  function updateBots(dt){
@@ -3202,7 +3280,8 @@ try {
       moving = moveTowardBot(b, g.position.x - dx / len * 2, g.position.z - dz / len * 2, 1.7, dt);
      }else{
       const side = b.index % 2 === 0 ? 1 : -1, len = dist || 1;
-      moveBot(g, -dz / len * side * 1.35 * dt, dx / len * side * 1.35 * dt); moving = true;
+      moving = moveBot(g, -dz / len * side * 1.35 * dt, dx / len * side * 1.35 * dt);
+      if(moving) b.walk += dt * 7;
      }
      faceBotPlayer(g, dx, dz);
     }
@@ -3360,7 +3439,6 @@ try {
    return;
   }
 
-  // 大きく指を動かしたときは原点をゆるやかに追従させ、画面左端でも全方向へ操作しやすくする
   if (dist > joy.maxRadius) {
    const pull = dist - joy.maxRadius;
    joy.originX += (rawDx / dist) * pull * 0.45;
