@@ -4,8 +4,118 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#08070b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RAZE">
 
 <title>RAZE - TACTICAL COMBAT</title>
+
+<script>
+(function applyRazeAppIcon() {
+  const svgMarkup = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#191124"/>
+      <stop offset="55%" stop-color="#0b0811"/>
+      <stop offset="100%" stop-color="#050408"/>
+    </radialGradient>
+    <linearGradient id="metalSheen" x1="18%" y1="14%" x2="84%" y2="88%">
+      <stop offset="0%" stop-color="#8c63a8"/>
+      <stop offset="22%" stop-color="#4e2e68"/>
+      <stop offset="48%" stop-color="#b78bd4"/>
+      <stop offset="68%" stop-color="#371d4d"/>
+      <stop offset="88%" stop-color="#6c458a"/>
+      <stop offset="100%" stop-color="#281438"/>
+    </linearGradient>
+    <linearGradient id="bevelEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d5b3eb" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#6e458c" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#1c0d29" stop-opacity="0.8"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#020104" flood-opacity="0.92"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#7a3eb0" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bgGlow)"/>
+
+  <g filter="url(#dropShadow)">
+    <!-- 上部アーチ＆鋭い左先端 -->
+    <path d="M 218 242
+             L 568 242
+             C 716 242 802 318 802 438
+             C 802 536 742 604 636 626
+             L 548 538
+             C 624 528 666 492 666 438
+             C 666 382 624 352 554 352
+             L 348 352
+             L 272 288
+             Z"
+          fill="url(#metalSheen)" stroke="url(#bevelEdge)" stroke-width="5" stroke-linejoin="miter"/>
+
+    <!-- 左縦柱（シャープな角と斜めカット） -->
+    <path d="M 272 372
+             L 396 372
+             L 396 516
+             L 486 516
+             L 424 584
+             L 396 584
+             L 396 716
+             L 272 782
+             Z"
+          fill="url(#metalSheen)" stroke="url(#bevelEdge)" stroke-width="5" stroke-linejoin="miter"/>
+
+    <!-- 右下へ伸びる鋭利なレッグ -->
+    <path d="M 488 576
+             L 616 576
+             L 816 782
+             L 654 782
+             Z"
+          fill="url(#metalSheen)" stroke="url(#bevelEdge)" stroke-width="5" stroke-linejoin="miter"/>
+
+    <!-- メタリック面の微細なハイライトライン -->
+    <path d="M 228 250 L 566 250 C 708 250 792 322 792 438"
+          fill="none" stroke="#e2c7f2" stroke-opacity="0.32" stroke-width="3"/>
+    <path d="M 280 380 L 280 770"
+          fill="none" stroke="#d5b3eb" stroke-opacity="0.28" stroke-width="3"/>
+    <path d="M 498 584 L 660 774"
+          fill="none" stroke="#d5b3eb" stroke-opacity="0.26" stroke-width="3"/>
+  </g>
+</svg>`.trim();
+
+  function setLinkIcon(rel, sizes, href) {
+    let link = document.querySelector(`link[rel="${rel}"]${sizes ? `[sizes="${sizes}"]` : ''}`);
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = rel;
+      if (sizes) link.sizes = sizes;
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }
+
+  const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = function () {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 1024, 1024);
+    const pngDataUrl = canvas.toDataURL('image/png');
+    setLinkIcon('apple-touch-icon', null, pngDataUrl);
+    setLinkIcon('apple-touch-icon', '180x180', pngDataUrl);
+    setLinkIcon('icon', '512x512', pngDataUrl);
+    setLinkIcon('shortcut icon', null, pngDataUrl);
+    URL.revokeObjectURL(svgUrl);
+  };
+  img.src = svgUrl;
+})();
+</script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;600;700;900&display=swap');
@@ -1637,11 +1747,6 @@ try {
   wall(x, z, sx, sz, mat.highWall, h);
  }
 
- // 回転コンテナの正確なローカル矩形当たり判定
- // Group の rotation.y = rotY に対し、ワールド座標 (x, z) から中心 (c.x, c.z) への差分を
- // 逆回転 (-rotY) するとローカル座標 (lx, lz) が得られる：
- // lx = dx * cos(-rotY) - dz * sin(-rotY)
- // lz = dx * sin(-rotY) + dz * cos(-rotY)
  function container(x, z, sx, sz, material, rotY = 0){
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
