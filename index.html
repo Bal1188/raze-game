@@ -149,9 +149,10 @@ html, body {
   color: var(--white);
   font-family: 'Noto Sans JP', sans-serif;
   overflow: hidden;
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   touch-action: none;
 }
 
@@ -625,8 +626,10 @@ canvas {
 }
 
 .screen {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 20;
   display: flex;
   flex-direction: column;
@@ -656,6 +659,7 @@ canvas {
   justify-content: center;
   align-items: center;
   text-align: center;
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
 }
 
 .title-content {
@@ -670,13 +674,13 @@ canvas {
   font-family: Orbitron, sans-serif;
   font-size: 9px;
   letter-spacing: 6px;
-  margin-bottom: 35px;
+  margin-bottom: 28px;
 }
 
 .logo {
   font-family: Orbitron, sans-serif;
   font-weight: 900;
-  font-size: clamp(65px, 17vw, 100px);
+  font-size: clamp(60px, 16vw, 96px);
   line-height: 1;
   letter-spacing: 5px;
   text-shadow:
@@ -693,13 +697,13 @@ canvas {
   letter-spacing: 8px;
   font-size: 10px;
   color: #c4a8c5;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .title-line {
   width: 75px;
   height: 2px;
-  margin: 38px auto;
+  margin: 30px auto;
   background: linear-gradient(90deg, transparent, var(--pink), transparent);
 }
 
@@ -707,7 +711,7 @@ canvas {
   font-size: 9px;
   letter-spacing: 4px;
   color: #928695;
-  margin-bottom: 65px;
+  margin-bottom: 44px;
 }
 
 .primary-btn {
@@ -731,12 +735,15 @@ canvas {
 
 .title-footer {
   position: absolute;
-  bottom: max(30px, env(safe-area-inset-bottom));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 0;
   width: 100%;
+  text-align: center;
   color: #625967;
   font-family: Orbitron, sans-serif;
   font-size: 8px;
   letter-spacing: 3px;
+  z-index: 2;
 }
 
 #homeScreen {
@@ -751,7 +758,8 @@ canvas {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: max(24px, env(safe-area-inset-top)) 20px 15px;
+  padding: max(18px, env(safe-area-inset-top)) 18px 10px;
+  flex-shrink: 0;
 }
 
 .player {
@@ -823,8 +831,8 @@ canvas {
 
 .hero-glow {
   position: absolute;
-  width: 270px;
-  height: 270px;
+  width: 250px;
+  height: 250px;
   border-radius: 50%;
   background: rgba(160,28,146,.12);
   filter: blur(65px);
@@ -833,7 +841,7 @@ canvas {
 .character {
   position: relative;
   width: min(80vw,350px);
-  height: min(38vh,340px);
+  height: min(32vh,280px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -850,7 +858,7 @@ canvas {
     linear-gradient(180deg,transparent,rgba(10,7,14,.2)),
     radial-gradient(ellipse, rgba(164,41,146,.24), transparent 65%);
   font-family: Orbitron,sans-serif;
-  font-size: 82px;
+  font-size: clamp(58px, 16vw, 82px);
   font-weight: 900;
   letter-spacing: 5px;
   color: #a66a9c;
@@ -858,9 +866,10 @@ canvas {
 }
 
 .hero-caption {
-  position: absolute;
-  bottom: 6px;
-  left: 20px;
+  position: relative;
+  width: 100%;
+  padding: 0 20px;
+  margin-top: 4px;
 }
 
 .hero-caption small {
@@ -872,16 +881,16 @@ canvas {
 
 .hero-caption h2 {
   font-family: Orbitron,sans-serif;
-  font-size: 24px;
+  font-size: 22px;
   letter-spacing: 3px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .hero-caption p {
   font-size: 9px;
   color: #938795;
   letter-spacing: 2px;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
 .home-weapon-bar {
@@ -891,6 +900,7 @@ canvas {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 0 13px 6px;
+  flex-shrink: 0;
 }
 
 .home-weapon-chip {
@@ -931,7 +941,8 @@ canvas {
 #modeNotice {
   position: relative;
   z-index: 5;
-  min-height: 22px;
+  min-height: 18px;
+  line-height: 18px;
   text-align: center;
   font-size: 11px;
   font-weight: 700;
@@ -941,6 +952,7 @@ canvas {
   padding: 0 16px;
   opacity: 0;
   transition: opacity 0.2s ease;
+  flex-shrink: 0;
 }
 
 #modeNotice.visible {
@@ -950,8 +962,9 @@ canvas {
 .menu-area {
   position: relative;
   z-index: 4;
-  padding: 6px 13px max(22px, env(safe-area-inset-bottom));
+  padding: 4px 13px max(16px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, transparent, #09070d 20%);
+  flex-shrink: 0;
 }
 
 .menu-label {
@@ -960,7 +973,7 @@ canvas {
   color: #807182;
   font-size: 8px;
   letter-spacing: 4px;
-  margin-bottom: 11px;
+  margin-bottom: 9px;
 }
 
 .menu {
@@ -971,14 +984,14 @@ canvas {
 
 .menu-btn {
   position: relative;
-  height: 72px;
+  height: 68px;
   background: linear-gradient(145deg,#211421,#100d14);
   border: 1px solid #483045;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   transition: .2s;
   overflow: hidden;
 }
@@ -1019,7 +1032,7 @@ canvas {
   color: #514653;
   font-size: 7px;
   letter-spacing: 2px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .modal {
@@ -1240,10 +1253,10 @@ canvas {
 }
 
 @media (max-height:650px) {
-  .character { height: 28vh; }
-  .character-art { font-size: 62px; }
-  .menu-btn { height: 62px; }
-  .title-description { margin-bottom: 35px; }
+  .character { height: 24vh; }
+  .character-art { font-size: 56px; }
+  .menu-btn { height: 58px; }
+  .title-description { margin-bottom: 28px; }
 }
 </style>
 </head>
@@ -1303,7 +1316,7 @@ canvas {
     <div class="title-description">ENTER THE BATTLEFIELD</div>
     <button class="primary-btn" onclick="startGame()">START GAME</button>
   </div>
-  <div class="title-footer">SYSTEM ONLINE // V. 2.1.1</div>
+  <div class="title-footer">SYSTEM ONLINE // V. 2.1.2</div>
 </section>
 
 <section id="homeScreen" class="screen hidden">
@@ -1368,7 +1381,7 @@ canvas {
         <span class="menu-text">LOADOUT</span>
       </button>
     </div>
-    <div class="version">RAZE // BUILD 006-FIX</div>
+    <div class="version">RAZE // BUILD 007-FAST</div>
   </footer>
 </section>
 
@@ -1397,7 +1410,7 @@ canvas {
       </div>
       <div class="weapon-spec">
         MAG: 28 / 84 ｜ DMG: 34 (HS 95)<br>
-        立体ホロサイト搭載SMG。連射レートが高く中近距離を制圧。
+        連射レートが高く中近距離を制圧するタクティカルSMG。
       </div>
     </button>
 
@@ -2547,6 +2560,8 @@ try {
  const SPAWN_EAST = {x: 34.0, z: 0.0, yaw: Math.PI / 2};
  const player = {x: SPAWN_WEST.x, z: SPAWN_WEST.z, yaw: SPAWN_WEST.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0};
 
+ const BASE_MOVE_SPEED = 7.4;
+
  const joy = { x: 0, y: 0, pointer: null, originX: 0, originY: 0, maxRadius: 64 };
  const lookPointers = new Map();
  let firePointer = null, fireLastX = 0, fireLastY = 0;
@@ -2759,6 +2774,7 @@ try {
  const sightMat = new THREE.MeshStandardMaterial({color: 0x0e1116, metalness: 0.62, roughness: 0.28});
  const reticleGlowMat = new THREE.MeshBasicMaterial({color: 0xff5ce6});
 
+ // RAZE-9 PISTOL（ハンドガン本体）
  const pSlideGroup = new THREE.Group(); pistolGroup.add(pSlideGroup);
  const pSlideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.104, 0.50), mat.slide);
  pSlideMesh.position.set(0, 0.082, -0.09); pSlideGroup.add(pSlideMesh);
@@ -2788,6 +2804,7 @@ try {
  const pMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.18, 0.118), darkMetal);
  pMagBody.position.set(0, -0.115, 0.072); pMagGroup.add(pMagBody);
 
+ // PX-9 CARBINE（SMG本体：アイアンサイト・サイト・ドットなし）
  const cSlideGroup = new THREE.Group(); carbineGroup.add(cSlideGroup);
  const cReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.148, 0.116, 0.42), darkMetal);
  cReceiver.position.set(0, 0.076, -0.06); cSlideGroup.add(cReceiver);
@@ -2800,22 +2817,6 @@ try {
  const cFlashHider = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.033, 0.065, 14), darkMetal);
  cFlashHider.rotation.x = Math.PI / 2; cFlashHider.position.set(0, 0.074, -0.76); carbineGroup.add(cFlashHider);
 
- const SIGHT_AXIS_Y = 0.204;
- const cSightBase = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.022, 0.135), sightMat);
- cSightBase.position.set(0, 0.156, -0.08); carbineGroup.add(cSightBase);
- const cSightLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.074, 0.125), sightMat);
- cSightLeftWall.position.set(-0.048, SIGHT_AXIS_Y, -0.08); carbineGroup.add(cSightLeftWall);
- const cSightRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.074, 0.125), sightMat);
- cSightRightWall.position.set(0.048, SIGHT_AXIS_Y, -0.08); carbineGroup.add(cSightRightWall);
- const cSightTopHood = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.014, 0.115), detailMetal);
- cSightTopHood.position.set(0, SIGHT_AXIS_Y + 0.036, -0.08); carbineGroup.add(cSightTopHood);
- const cHoloReticle = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.011, 0.011), reticleGlowMat);
- cHoloReticle.position.set(0, SIGHT_AXIS_Y, -0.08); carbineGroup.add(cHoloReticle);
- const cFrontSight = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.044, 0.024), sightMat);
- cFrontSight.position.set(0, 0.184, -0.54); carbineGroup.add(cFrontSight);
- const cFrontDot = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.014), reticleGlowMat);
- cFrontDot.position.set(0, SIGHT_AXIS_Y, -0.54); carbineGroup.add(cFrontDot);
-
  const cGrip = new THREE.Mesh(new THREE.BoxGeometry(0.124, 0.25, 0.14), mat.polymer);
  cGrip.position.set(0, -0.14, 0.08); cGrip.rotation.x = 0.22; carbineGroup.add(cGrip);
  const cStock = new THREE.Mesh(new THREE.BoxGeometry(0.114, 0.15, 0.30), darkMetal);
@@ -2824,6 +2825,7 @@ try {
  const cMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.23, 0.12), darkMetal);
  cMagBody.position.set(0, -0.13, -0.16); cMagBody.rotation.x = -0.12; cMagGroup.add(cMagBody);
 
+ // VORTEX-12 SG（ショットガン本体：アイアンサイト・サイト・ドットなし）
  const sSlideGroup = new THREE.Group(); shotgunGroup.add(sSlideGroup);
  const sReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.132, 0.48), darkMetal);
  sReceiver.position.set(0, 0.072, -0.08); sSlideGroup.add(sReceiver);
@@ -2835,10 +2837,6 @@ try {
  sPump.position.set(0, 0.044, -0.45); sSlideGroup.add(sPump);
  const sHeatShield = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.42), grooveMat);
  sHeatShield.position.set(0, 0.136, -0.48); shotgunGroup.add(sHeatShield);
- const sRearGhost = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 8, 16), sightMat);
- sRearGhost.position.set(0, 0.172, 0.06); shotgunGroup.add(sRearGhost);
- const sFrontBlade = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.036, 0.024), reticleGlowMat);
- sFrontBlade.position.set(0, 0.165, -0.78); shotgunGroup.add(sFrontBlade);
  const sGrip = new THREE.Mesh(new THREE.BoxGeometry(0.130, 0.25, 0.15), mat.polymer);
  sGrip.position.set(0, -0.14, 0.10); sGrip.rotation.x = 0.25; shotgunGroup.add(sGrip);
 
@@ -2869,8 +2867,8 @@ try {
  const normalPosition = new THREE.Vector3(0.33, -0.30, -0.68);
  const aimPositions = {
   pistol: new THREE.Vector3(0.008, -0.194, -0.45),
-  carbine: new THREE.Vector3(0.006, -0.204, -0.42),
-  shotgun: new THREE.Vector3(0.004, -0.172, -0.44)
+  carbine: new THREE.Vector3(0.006, -0.176, -0.42),
+  shotgun: new THREE.Vector3(0.004, -0.168, -0.44)
  };
  let currentAimPosition = aimPositions.pistol.clone();
 
@@ -3122,8 +3120,8 @@ try {
    if(dist <= lad.radius && feet <= lad.maxY + 0.25){
     if(joy.y < -0.15 || (!player.grounded && player.vy > -1.5)){
      player.grounded = false;
-     player.vy = Math.max(player.vy, 5.2);
-     player.jump += 5.2 * dt;
+     player.vy = Math.max(player.vy, 6.2);
+     player.jump += 6.2 * dt;
      if(player.floorY + player.jump >= lad.maxY - 0.15){
       player.z = THREE.MathUtils.lerp(player.z, lad.z - 0.75, 8 * dt);
      }
@@ -3138,7 +3136,7 @@ try {
   if(player.grounded){
    const target = getFloorHeight(player.x, player.z, player.floorY), d = target - player.floorY;
    if(Math.abs(d) <= 0.55){
-    const step = 8.5 * dt; player.floorY = Math.abs(d) <= step ? target : player.floorY + Math.sign(d) * step;
+    const step = 11.0 * dt; player.floorY = Math.abs(d) <= step ? target : player.floorY + Math.sign(d) * step;
    }else if(d < -0.32){
     player.grounded = false; player.jump = d; player.floorY = target; player.vy = 0;
    }
@@ -3146,7 +3144,7 @@ try {
    return;
   }
   const prev = player.floorY + player.jump;
-  player.vy -= 16.0 * dt;
+  player.vy -= 17.5 * dt;
   player.jump += player.vy * dt;
   let cur = player.floorY + player.jump;
   const bodyH = getPlayerBodyHeight();
@@ -4090,8 +4088,8 @@ try {
   if(player.posture === 3){
    if(canStandAt(player.x, player.z, 0)) player.posture = 0;
    slideJumpDX = slideDX; slideJumpDZ = slideDZ;
-   slideJumpSpeed = THREE.MathUtils.clamp(slideSpeed * 0.94, 7.6, 11.4);
-   slideTime = 0; slideJumpBoostTimer = 0.72;
+   slideJumpSpeed = THREE.MathUtils.clamp(slideSpeed * 0.98, 10.5, 15.5);
+   slideTime = 0; slideJumpBoostTimer = 0.78;
    if(player.grounded) jumpQueued = true;
   }else if(player.posture){
    if(canStandAt(player.x, player.z, 0)) player.posture = 0;
@@ -4117,7 +4115,7 @@ try {
    const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
    const dx = side * c - f * s, dz = -side * s - f * c, len = Math.hypot(dx, dz) || 1;
    slideDX = dx / len; slideDZ = dz / len;
-   slideSpeed = 12.2; slideTime = 0.68; slideCooldown = 0.72; player.posture = 3;
+   slideSpeed = 16.5; slideTime = 0.68; slideCooldown = 0.65; player.posture = 3;
    sfx.slide();
   }else if(player.posture === 0){
    player.posture = 1;
@@ -4420,25 +4418,25 @@ try {
     const prevX = player.x, prevZ = player.z;
     movePlayer(slideJumpDX * slideJumpSpeed * dt, slideJumpDZ * slideJumpSpeed * dt);
     stepDistanceAccum += Math.hypot(player.x - prevX, player.z - prevZ);
-    slideJumpSpeed = Math.max(4.6, slideJumpSpeed - 5.2 * dt);
+    slideJumpSpeed = Math.max(7.2, slideJumpSpeed - 6.5 * dt);
     if(strength > 0.08){
      const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
-     let moveScale = 0.78;
-     if (aiming) moveScale = 0.45;
-     else if (sprinting) moveScale = 1.0;
+     let moveScale = 0.85;
+     if (aiming) moveScale = 0.55;
+     else if (sprinting) moveScale = 1.08;
      const pPrevX = player.x, pPrevZ = player.z;
-     movePlayer((side * c - f * s) * strength * 4.6 * moveScale * dt, (-side * s - f * c) * strength * 4.6 * moveScale * dt);
+     movePlayer((side * c - f * s) * strength * BASE_MOVE_SPEED * moveScale * dt, (-side * s - f * c) * strength * BASE_MOVE_SPEED * moveScale * dt);
      stepDistanceAccum += Math.hypot(player.x - pPrevX, player.z - pPrevZ);
     }
    }else if(strength > 0.08){
     const f = -joy.y, side = joy.x, s = Math.sin(player.yaw), c = Math.cos(player.yaw);
     let postureScale = 1.0;
-    if (player.posture === 2) postureScale = 0.36;
-    else if (player.posture === 1) postureScale = 0.62;
-    let moveScale = 0.80;
-    if (aiming) moveScale = 0.56;
-    else if (sprinting) moveScale = 1.04;
-    const speed = 4.6 * postureScale * moveScale;
+    if (player.posture === 2) postureScale = 0.42;
+    else if (player.posture === 1) postureScale = 0.68;
+    let moveScale = 0.88;
+    if (aiming) moveScale = 0.65;
+    else if (sprinting) moveScale = 1.18;
+    const speed = BASE_MOVE_SPEED * postureScale * moveScale;
     const prevX = player.x, prevZ = player.z;
     movePlayer((side * c - f * s) * strength * speed * dt, (-side * s - f * c) * strength * speed * dt);
     stepDistanceAccum += Math.hypot(player.x - prevX, player.z - prevZ);
@@ -4452,7 +4450,7 @@ try {
    }
 
    if(jumpQueued && player.grounded){
-    player.vy = 6.2; player.grounded = false; jumpQueued = false;
+    player.vy = 6.8; player.grounded = false; jumpQueued = false;
    }
    updateVertical(dt);
 
@@ -4483,8 +4481,8 @@ try {
 
    let baseFov = 82;
    if (aiming) baseFov = currentWeaponDef.adsFov;
-   else if (sprinting) baseFov = 87;
-   else if (player.posture === 3) baseFov = 89;
+   else if (sprinting) baseFov = 88;
+   else if (player.posture === 3) baseFov = 90;
    camera.fov = THREE.MathUtils.lerp(camera.fov, baseFov + killFovKick, 16 * dt);
    killFovKick = Math.max(0, killFovKick - 14 * dt);
    camera.updateProjectionMatrix();
@@ -4513,7 +4511,7 @@ try {
     else if (sprinting) bobAmt = 0.015;
     else bobAmt = 0.008;
    }
-   if(bobAmt > 0) moveBob += dt * (sprinting ? 14 : 9);
+   if(bobAmt > 0) moveBob += dt * (sprinting ? 16 : 11);
    else moveBob = 0;
 
    const bobX = Math.cos(moveBob * 0.5) * bobAmt;
