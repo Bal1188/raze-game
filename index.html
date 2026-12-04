@@ -1344,7 +1344,7 @@ canvas {
       <strong>RAZE-9 PISTOL</strong>
     </button>
     <button type="button" class="home-weapon-chip" id="homeChipCarbine" onclick="selectWeapon('carbine')">
-      <small>CARBINE // 28</small>
+      <small>SMG // 28</small>
       <strong>PX-9 CARBINE</strong>
     </button>
   </div>
@@ -1431,7 +1431,7 @@ canvas {
       </div>
       <div class="weapon-spec">
         MAG: 28 / 84 ｜ DMG: 34 (HS 95)<br>
-        追加タクティカルカービン。連射間隔が短く制圧力が高い。
+        立体ホロサイト搭載SMG。連射間隔が短く制圧力が高い。
       </div>
     </button>
 
@@ -1873,7 +1873,7 @@ try {
  const scene = new THREE.Scene();
 
  // ==========================================
- // REALISTIC TACTICAL AUDIO ENGINE
+ // REFRESHED TACTICAL AUDIO ENGINE
  // ==========================================
  let audioCtx = null;
  let noiseBuffer = null;
@@ -1881,7 +1881,7 @@ try {
  let impulseBuffer = null;
  let masterComp = null;
 
- function createArenaImpulse(ctx, duration = 0.42, decay = 4.2) {
+ function createArenaImpulse(ctx, duration = 0.48, decay = 3.8) {
   const rate = ctx.sampleRate;
   const length = Math.floor(rate * duration);
   const buf = ctx.createBuffer(2, length, rate);
@@ -1889,26 +1889,26 @@ try {
    const data = buf.getChannelData(ch);
    for (let i = 0; i < length; i++) {
     const t = i / rate;
-    const refSpike = (t < 0.048 && i % Math.max(1, Math.floor(rate * 0.007)) === 0) ? 0.56 : 0;
+    const refSpike = (t < 0.06 && i % Math.max(1, Math.floor(rate * 0.009)) === 0) ? 0.65 : 0;
     const env = Math.pow(1 - i / length, decay);
-    data[i] = ((Math.random() * 2 - 1) * env * 0.62) + refSpike * (Math.random() * 2 - 1);
+    data[i] = ((Math.random() * 2 - 1) * env * 0.68) + refSpike * (Math.random() * 2 - 1);
    }
   }
   return buf;
  }
 
- function createMetallicNoise(ctx, duration = 0.24) {
+ function createMetallicNoise(ctx, duration = 0.28) {
   const rate = ctx.sampleRate;
   const len = Math.floor(rate * duration);
   const buf = ctx.createBuffer(1, len, rate);
   const d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) {
    const t = i / rate;
-   const env = Math.exp(-t * 52);
-   const ring = Math.sin(t * 2 * Math.PI * 3680) * 0.48
-              + Math.sin(t * 2 * Math.PI * 5420) * 0.36
-              + Math.sin(t * 2 * Math.PI * 7920) * 0.28;
-   d[i] = ((Math.random() * 2 - 1) * 0.68 + ring * 0.56) * env;
+   const env = Math.exp(-t * 44);
+   const ring = Math.sin(t * 2 * Math.PI * 2950) * 0.52
+              + Math.sin(t * 2 * Math.PI * 4680) * 0.44
+              + Math.sin(t * 2 * Math.PI * 7120) * 0.34;
+   d[i] = ((Math.random() * 2 - 1) * 0.72 + ring * 0.62) * env;
   }
   return buf;
  }
@@ -1919,11 +1919,11 @@ try {
    if (Ctx) {
     audioCtx = new Ctx();
     masterComp = audioCtx.createDynamicsCompressor();
-    masterComp.threshold.value = -9;
-    masterComp.knee.value = 14;
-    masterComp.ratio.value = 8;
+    masterComp.threshold.value = -8;
+    masterComp.knee.value = 12;
+    masterComp.ratio.value = 9;
     masterComp.attack.value = 0.001;
-    masterComp.release.value = 0.08;
+    masterComp.release.value = 0.075;
     masterComp.connect(audioCtx.destination);
 
     const sampleRate = audioCtx.sampleRate;
@@ -1934,8 +1934,8 @@ try {
      data[i] = Math.random() * 2 - 1;
     }
 
-    metallicBuffer = createMetallicNoise(audioCtx, 0.24);
-    impulseBuffer = createArenaImpulse(audioCtx, 0.42, 4.2);
+    metallicBuffer = createMetallicNoise(audioCtx, 0.28);
+    impulseBuffer = createArenaImpulse(audioCtx, 0.48, 3.8);
    }
   }
   if (audioCtx && audioCtx.state === 'suspended') {
@@ -1948,7 +1948,7 @@ try {
   return Boolean(window.__razeAccount && window.__razeAccount.settings.sfx);
  }
 
- function playMetalClick(t, offset, freqCenter, qVal, gainPeak, dur = 0.032) {
+ function playMetalClick(t, offset, freqCenter, qVal, gainPeak, dur = 0.036) {
   if (!metallicBuffer) return;
   const src = audioCtx.createBufferSource();
   src.buffer = metallicBuffer;
@@ -1972,71 +1972,64 @@ try {
    initAudio(); if (!audioCtx || !masterComp || !noiseBuffer) return;
    const t = audioCtx.currentTime;
    const isCarbine = weaponKey === 'carbine';
-   const pitchScale = (isCarbine ? 0.90 : 1.02) + Math.random() * 0.05;
+   const pitchScale = (isCarbine ? 1.16 : 0.88) + Math.random() * 0.04;
 
-   // 1. 重低音パンチ（カービンはより太く、ピストルは鋭く）
-   const subOsc = audioCtx.createOscillator();
-   const subGain = audioCtx.createGain();
-   subOsc.type = 'sine';
-   subOsc.frequency.setValueAtTime((isCarbine ? 162 : 148) * pitchScale, t);
-   subOsc.frequency.exponentialRampToValueAtTime(isCarbine ? 25 : 30, t + (isCarbine ? 0.14 : 0.11));
-   subGain.gain.setValueAtTime(isCarbine ? 0.95 : 0.86, t);
-   subGain.gain.exponentialRampToValueAtTime(0.0008, t + (isCarbine ? 0.15 : 0.12));
-   subOsc.connect(subGain); subGain.connect(masterComp);
-   subOsc.start(t); subOsc.stop(t + 0.16);
+   // 1. 銃身コア打撃音（SMGは高回転の鋭いキック、ピストルは重厚な低音）
+   const punchOsc = audioCtx.createOscillator();
+   const punchGain = audioCtx.createGain();
+   punchOsc.type = isCarbine ? 'triangle' : 'sine';
+   punchOsc.frequency.setValueAtTime((isCarbine ? 235 : 135) * pitchScale, t);
+   punchOsc.frequency.exponentialRampToValueAtTime(isCarbine ? 46 : 24, t + (isCarbine ? 0.095 : 0.16));
+   punchGain.gain.setValueAtTime(0.98, t);
+   punchGain.gain.exponentialRampToValueAtTime(0.0008, t + (isCarbine ? 0.105 : 0.17));
+   punchOsc.connect(punchGain); punchGain.connect(masterComp);
+   punchOsc.start(t); punchOsc.stop(t + 0.18);
 
-   // 2. 銃口ガスブラスト
+   // 2. 銃口マズルブラスト（帯域フィルタで明確に音色を変化）
    const blastSrc = audioCtx.createBufferSource();
    blastSrc.buffer = noiseBuffer;
-   const lpBlast = audioCtx.createBiquadFilter();
-   lpBlast.type = 'lowpass';
-   lpBlast.frequency.setValueAtTime((isCarbine ? 2250 : 1950) * pitchScale, t);
-   lpBlast.frequency.exponentialRampToValueAtTime(220, t + 0.11);
+   const bpBlast = audioCtx.createBiquadFilter();
+   bpBlast.type = 'bandpass';
+   bpBlast.frequency.setValueAtTime((isCarbine ? 1950 : 980) * pitchScale, t);
+   bpBlast.frequency.exponentialRampToValueAtTime(isCarbine ? 520 : 190, t + 0.12);
+   bpBlast.Q.value = isCarbine ? 1.15 : 0.85;
    const blastGain = audioCtx.createGain();
-   blastGain.gain.setValueAtTime(isCarbine ? 0.90 : 0.82, t);
-   blastGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-   blastSrc.connect(lpBlast); lpBlast.connect(blastGain); blastGain.connect(masterComp);
-   blastSrc.start(t); blastSrc.stop(t + 0.125);
+   blastGain.gain.setValueAtTime(0.96, t);
+   blastGain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+   blastSrc.connect(bpBlast); bpBlast.connect(blastGain); blastGain.connect(masterComp);
+   blastSrc.start(t); blastSrc.stop(t + 0.135);
 
-   // 3. 超音速クラック
+   // 3. 高域スナップ／クラック
    const crackSrc = audioCtx.createBufferSource();
    crackSrc.buffer = noiseBuffer;
    const hpCrack = audioCtx.createBiquadFilter();
    hpCrack.type = 'highpass';
-   hpCrack.frequency.setValueAtTime(1750, t);
-   const pkCrack = audioCtx.createBiquadFilter();
-   pkCrack.type = 'peaking';
-   pkCrack.frequency.setValueAtTime((isCarbine ? 3200 : 3850) * pitchScale, t);
-   pkCrack.Q.value = 1.5;
-   pkCrack.gain.value = 7;
+   hpCrack.frequency.setValueAtTime(isCarbine ? 2400 : 1450, t);
    const crackGain = audioCtx.createGain();
-   crackGain.gain.setValueAtTime(0.78, t);
-   crackGain.gain.exponentialRampToValueAtTime(0.001, t + 0.026);
-   crackSrc.connect(hpCrack); hpCrack.connect(pkCrack); pkCrack.connect(crackGain); crackGain.connect(masterComp);
-   crackSrc.start(t); crackSrc.stop(t + 0.032);
+   crackGain.gain.setValueAtTime(isCarbine ? 0.86 : 0.72, t);
+   crackGain.gain.exponentialRampToValueAtTime(0.001, t + 0.032);
+   crackSrc.connect(hpCrack); hpCrack.connect(crackGain); crackGain.connect(masterComp);
+   crackSrc.start(t); crackSrc.stop(t + 0.038);
 
-   // 4. ボルト/スライド作動音
-   playMetalClick(t, 0.010, isCarbine ? 3400 : 4400, 3.4, 0.30, 0.025);
-   playMetalClick(t, 0.042, isCarbine ? 2750 : 3250, 4.2, 0.24, 0.024);
+   // 4. ボルト／スライド機械音
+   playMetalClick(t, 0.006, isCarbine ? 4200 : 2850, 3.8, 0.36, 0.028);
+   playMetalClick(t, 0.034, isCarbine ? 5100 : 2350, 4.5, 0.30, 0.026);
 
-   // 5. アリーナ残響
+   // 5. 室内反響
    if (impulseBuffer) {
     const revSrc = audioCtx.createBufferSource();
     revSrc.buffer = noiseBuffer;
     const revLp = audioCtx.createBiquadFilter();
     revLp.type = 'lowpass';
-    revLp.frequency.setValueAtTime(1350, t);
-    revLp.frequency.exponentialRampToValueAtTime(240, t + 0.36);
-
+    revLp.frequency.setValueAtTime(1600, t);
+    revLp.frequency.exponentialRampToValueAtTime(260, t + 0.42);
     const conv = audioCtx.createConvolver();
     conv.buffer = impulseBuffer;
-
     const revGain = audioCtx.createGain();
-    revGain.gain.setValueAtTime(0.40, t);
-    revGain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-
+    revGain.gain.setValueAtTime(0.45, t);
+    revGain.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
     revSrc.connect(revLp); revLp.connect(conv); conv.connect(revGain); revGain.connect(masterComp);
-    revSrc.start(t); revSrc.stop(t + 0.40);
+    revSrc.start(t); revSrc.stop(t + 0.45);
    }
   },
 
@@ -2134,45 +2127,50 @@ try {
    if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   playMetalClick(t, 0.0, 3900, 4.4, 0.38, 0.025);
+   // マガジンリリース：鋭い金属クリック＋引き抜きスライド音
+   playMetalClick(t, 0.0, 4600, 5.0, 0.52, 0.035);
+   playMetalClick(t, 0.025, 2900, 4.0, 0.36, 0.032);
    const slideNoise = audioCtx.createBufferSource();
    slideNoise.buffer = noiseBuffer;
    const hp = audioCtx.createBiquadFilter();
    hp.type = 'bandpass';
-   hp.frequency.setValueAtTime(2050, t + 0.03);
-   hp.Q.value = 1.9;
+   hp.frequency.setValueAtTime(2400, t + 0.03);
+   hp.frequency.exponentialRampToValueAtTime(1100, t + 0.22);
+   hp.Q.value = 2.2;
    const g = audioCtx.createGain();
    g.gain.setValueAtTime(0.001, t);
-   g.gain.setValueAtTime(0.20, t + 0.03);
-   g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+   g.gain.setValueAtTime(0.32, t + 0.03);
+   g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
    slideNoise.connect(hp); hp.connect(g); g.connect(masterComp);
-   slideNoise.start(t + 0.03); slideNoise.stop(t + 0.17);
+   slideNoise.start(t + 0.03); slideNoise.stop(t + 0.24);
   },
 
   reloadMagIn() {
    if (!isSfxEnabled() || !noiseBuffer) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
+   // 新マガジン装填：低いボディヒット＋二重ロック音
    const thump = audioCtx.createOscillator();
    const tGain = audioCtx.createGain();
-   thump.type = 'sine';
-   thump.frequency.setValueAtTime(175, t);
-   thump.frequency.exponentialRampToValueAtTime(50, t + 0.065);
-   tGain.gain.setValueAtTime(0.40, t);
-   tGain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+   thump.type = 'triangle';
+   thump.frequency.setValueAtTime(220, t);
+   thump.frequency.exponentialRampToValueAtTime(48, t + 0.085);
+   tGain.gain.setValueAtTime(0.55, t);
+   tGain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
    thump.connect(tGain); tGain.connect(masterComp);
-   thump.start(t); thump.stop(t + 0.075);
+   thump.start(t); thump.stop(t + 0.095);
 
-   playMetalClick(t, 0.012, 3100, 4.0, 0.38, 0.034);
-   playMetalClick(t, 0.040, 4850, 5.0, 0.32, 0.028);
+   playMetalClick(t, 0.015, 3400, 4.5, 0.50, 0.04);
+   playMetalClick(t, 0.055, 5400, 5.8, 0.44, 0.035);
   },
 
   reloadSlideRelease() {
    if (!isSfxEnabled()) return;
    initAudio(); if (!audioCtx || !masterComp) return;
    const t = audioCtx.currentTime;
-   playMetalClick(t, 0.0, 3800, 4.6, 0.40, 0.026);
-   playMetalClick(t, 0.030, 5300, 5.4, 0.36, 0.028);
+   // ボルト／スライド解放：乾いた金属チャキッ音
+   playMetalClick(t, 0.0, 4300, 5.2, 0.54, 0.032);
+   playMetalClick(t, 0.038, 6100, 6.2, 0.48, 0.036);
   },
 
   slide() {
@@ -2766,7 +2764,7 @@ try {
  }
 
  // ==========================================
- // WEAPON VIEWMODELS (PISTOL + CARBINE)
+ // WEAPON VIEWMODELS (PISTOL + SMG/CARBINE)
  // ==========================================
  const weapon = new THREE.Group(); camera.add(weapon);
  const pistolGroup = new THREE.Group(); weapon.add(pistolGroup);
@@ -2776,9 +2774,10 @@ try {
  const darkMetal = new THREE.MeshStandardMaterial({color: 0x1c2026, metalness: 0.82, roughness: 0.32});
  const grooveMat = new THREE.MeshStandardMaterial({color: 0x0d1013, metalness: 0.72, roughness: 0.50});
  const gripPanelMat = new THREE.MeshStandardMaterial({color: 0x1b2026, roughness: 0.84, metalness: 0.20});
- const sightMat = new THREE.MeshStandardMaterial({color: 0x0c0f12, metalness: 0.45, roughness: 0.35});
+ const sightMat = new THREE.MeshStandardMaterial({color: 0x0c0f12, metalness: 0.55, roughness: 0.30});
+ const reticleGlowMat = new THREE.MeshBasicMaterial({color: 0xff5ce6});
 
- // --- 1. RAZE-9 PISTOL (刷新した拳銃モデル) ---
+ // --- 1. RAZE-9 PISTOL ---
  const pSlideGroup = new THREE.Group(); pistolGroup.add(pSlideGroup);
  const pSlideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.104, 0.50), mat.slide);
  pSlideMesh.position.set(0, 0.082, -0.09); pSlideGroup.add(pSlideMesh);
@@ -2818,7 +2817,7 @@ try {
  const pRearR = pRearL.clone(); pRearR.position.x = 0.034; pSlideGroup.add(pRearR);
  const pFront = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.026, 0.024), sightMat);
  pFront.position.set(0, 0.152, -0.31); pSlideGroup.add(pFront);
- const pFrontDot = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0xe45bcf}));
+ const pFrontDot = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 6), reticleGlowMat);
  pFrontDot.position.set(0, 0.165, -0.31); pSlideGroup.add(pFrontDot);
 
  const pMagGroup = new THREE.Group(); pistolGroup.add(pMagGroup);
@@ -2827,7 +2826,7 @@ try {
  const pMagBase = new THREE.Mesh(new THREE.BoxGeometry(0.110, 0.020, 0.134), detailMetal);
  pMagBase.position.set(0, -0.215, 0.072); pMagGroup.add(pMagBase);
 
- // --- 2. PX-9 CARBINE (追加武器モデル) ---
+ // --- 2. PX-9 CARBINE (3D立体サイト強化版SMG) ---
  const cSlideGroup = new THREE.Group(); carbineGroup.add(cSlideGroup);
  const cReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.152, 0.122, 0.42), darkMetal);
  cReceiver.position.set(0, 0.078, -0.06); cSlideGroup.add(cReceiver);
@@ -2848,12 +2847,29 @@ try {
 
  const cTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.68), grooveMat);
  cTopRail.position.set(0, 0.146, -0.24); carbineGroup.add(cTopRail);
- const cHoloFrame = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.082, 0.11), mat.polymer);
- cHoloFrame.position.set(0, 0.188, -0.10); carbineGroup.add(cHoloFrame);
- const cHoloReticle = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 8), new THREE.MeshBasicMaterial({color: 0xe45bcf}));
- cHoloReticle.position.set(0, 0.194, -0.10); carbineGroup.add(cHoloReticle);
- const cFrontSight = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.034, 0.026), sightMat);
- cFrontSight.position.set(0, 0.172, -0.54); carbineGroup.add(cFrontSight);
+
+ // 立体オープンホロ/リフレックスサイト（ベース + 左右ピラー + 上部フード + 照準点）
+ const cSightBase = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.022, 0.135), sightMat);
+ cSightBase.position.set(0, 0.162, -0.09); carbineGroup.add(cSightBase);
+ const cSightLeftWall = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.076, 0.125), sightMat);
+ cSightLeftWall.position.set(-0.048, 0.204, -0.09);
+ cSightLeftWall.rotation.z = -0.14; carbineGroup.add(cSightLeftWall);
+ const cSightRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.076, 0.125), sightMat);
+ cSightRightWall.position.set(0.048, 0.204, -0.09);
+ cSightRightWall.rotation.z = 0.14; carbineGroup.add(cSightRightWall);
+ const cSightTopHood = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.014, 0.105), detailMetal);
+ cSightTopHood.position.set(0, 0.243, -0.09); carbineGroup.add(cSightTopHood);
+
+ const cHoloReticle = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.012), reticleGlowMat);
+ cHoloReticle.position.set(0, 0.206, -0.09); carbineGroup.add(cHoloReticle);
+
+ // 立体フロントサイトポスト（高さを出して照準しやすく）
+ const cFrontBase = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.018, 0.055), sightMat);
+ cFrontBase.position.set(0, 0.162, -0.54); carbineGroup.add(cFrontBase);
+ const cFrontSight = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.042, 0.026), sightMat);
+ cFrontSight.position.set(0, 0.188, -0.54); carbineGroup.add(cFrontSight);
+ const cFrontDot = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.014), reticleGlowMat);
+ cFrontDot.position.set(0, 0.206, -0.54); carbineGroup.add(cFrontDot);
 
  const cGrip = new THREE.Mesh(new THREE.BoxGeometry(0.126, 0.26, 0.145), mat.polymer);
  cGrip.position.set(0, -0.14, 0.08); cGrip.rotation.x = 0.22; carbineGroup.add(cGrip);
@@ -2866,23 +2882,23 @@ try {
  const cMagBase = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.022, 0.138), detailMetal);
  cMagBase.position.set(0, -0.25, -0.145); cMagBase.rotation.x = -0.12; cMagGroup.add(cMagBase);
 
+ // グリップ手パーツ（丸い手メッシュが視界に出ないよう角型/カフ構成に整理）
  function buildGripHands(isCarbine){
   const hands = new THREE.Group();
-  const rForearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.26, 6, 12), mat.skin);
-  rForearm.position.set(0.055, -0.25, 0.42); rForearm.rotation.set(1.12, -0.16, -0.08); hands.add(rForearm);
-  const rCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.068, 0.06, 14), mat.black);
-  rCuff.position.set(0.042, -0.21, 0.31); rCuff.rotation.set(1.12, -0.16, -0.08); hands.add(rCuff);
-  const rPalm = new THREE.Mesh(new THREE.BoxGeometry(0.146, 0.115, 0.155), mat.glove);
+  const rCuff = new THREE.Mesh(new THREE.BoxGeometry(0.136, 0.075, 0.145), mat.black);
+  rCuff.position.set(0.022, -0.22, 0.23); rCuff.rotation.x = 0.24; hands.add(rCuff);
+  const rPalm = new THREE.Mesh(new THREE.BoxGeometry(0.142, 0.105, 0.145), mat.glove);
   rPalm.position.set(0.012, -0.145, 0.155); rPalm.rotation.x = 0.14; hands.add(rPalm);
 
-  const lZOffset = isCarbine ? -0.34 : 0.075;
-  const lYOffset = isCarbine ? -0.02 : -0.145;
-  const lForearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.054, 0.28, 6, 12), mat.skin);
-  lForearm.position.set(-0.20, lYOffset - 0.08, lZOffset + 0.26); lForearm.rotation.set(1.06, 0.38, 0.16); hands.add(lForearm);
-  const lCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.066, 0.06, 14), mat.black);
-  lCuff.position.set(-0.15, lYOffset - 0.05, lZOffset + 0.16); lCuff.rotation.set(1.06, 0.38, 0.16); hands.add(lCuff);
-  const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.118, 0.165), mat.glove);
-  lPalm.position.set(-0.082, lYOffset, lZOffset); lPalm.rotation.set(0.12, 0.14, 0); hands.add(lPalm);
+  if (!isCarbine) {
+   const lCuff = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.075, 0.125), mat.black);
+   lCuff.position.set(-0.115, -0.21, 0.20); lCuff.rotation.x = 0.24; hands.add(lCuff);
+   const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.118, 0.165), mat.glove);
+   lPalm.position.set(-0.082, -0.145, 0.075); lPalm.rotation.set(0.12, 0.14, 0); hands.add(lPalm);
+  } else {
+   const lPalm = new THREE.Mesh(new THREE.BoxGeometry(0.054, 0.096, 0.145), mat.glove);
+   lPalm.position.set(-0.084, -0.025, -0.34); lPalm.rotation.set(0.08, 0.12, 0); hands.add(lPalm);
+  }
   return hands;
  }
  pistolGroup.add(buildGripHands(false));
@@ -2895,7 +2911,7 @@ try {
 
  const normalPosition = new THREE.Vector3(0.33, -0.30, -0.68);
  const aimPositionPistol = new THREE.Vector3(0.013, -0.198, -0.46);
- const aimPositionCarbine = new THREE.Vector3(0.011, -0.228, -0.44);
+ const aimPositionCarbine = new THREE.Vector3(0.011, -0.264, -0.43);
  let currentAimPosition = aimPositionPistol.clone();
 
  function syncWeaponVisual(wKey, refillAmmo = true) {
@@ -3899,7 +3915,6 @@ try {
      slideSpeed = 0;
     }
    }else if(slideJumpBoostTimer > 0){
-    // スライディングジャンプ中の空中減速を抑制し慣性を維持
     slideJumpBoostTimer = Math.max(0, slideJumpBoostTimer - dt);
     slideJumpSpeed = Math.max(7.2, slideJumpSpeed - 1.45 * dt);
     let steerX = 0, steerZ = 0;
