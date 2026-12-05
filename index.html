@@ -1316,7 +1316,7 @@ canvas {
     <div class="title-description">ENTER THE BATTLEFIELD</div>
     <button class="primary-btn" onclick="startGame()">START GAME</button>
   </div>
-  <div class="title-footer">SYSTEM ONLINE // V. 2.1.2</div>
+  <div class="title-footer">SYSTEM ONLINE // V. 2.2.0</div>
 </section>
 
 <section id="homeScreen" class="screen hidden">
@@ -1381,7 +1381,7 @@ canvas {
         <span class="menu-text">LOADOUT</span>
       </button>
     </div>
-    <div class="version">RAZE // BUILD 007-FAST</div>
+    <div class="version">RAZE // BUILD 008-ULTRA</div>
   </footer>
 </section>
 
@@ -1583,7 +1583,7 @@ const WEAPON_DEFS = {
     reserveAmmo: 51,
     fireInterval: 0.18,
     pellets: 1,
-    spreadHip: 0.006,
+    spreadHip: 0.012,
     spreadAds: 0.0012,
     bodyDamage: 40,
     headDamage: 100,
@@ -1600,7 +1600,7 @@ const WEAPON_DEFS = {
     reserveAmmo: 84,
     fireInterval: 0.115,
     pellets: 1,
-    spreadHip: 0.014,
+    spreadHip: 0.024,
     spreadAds: 0.0025,
     bodyDamage: 34,
     headDamage: 95,
@@ -1617,7 +1617,7 @@ const WEAPON_DEFS = {
     reserveAmmo: 32,
     fireInterval: 0.62,
     pellets: 6,
-    spreadHip: 0.068,
+    spreadHip: 0.072,
     spreadAds: 0.036,
     bodyDamage: 24,
     headDamage: 42,
@@ -1858,10 +1858,14 @@ function closeSettings() {
 }
 
 function toggleAudioFlag(key) {
+  if (typeof window.__razeUnlockAudio === 'function') window.__razeUnlockAudio();
   const acc = window.__razeAccount;
   acc.settings[key] = !acc.settings[key];
   saveAccount(acc);
   refreshAccountUI();
+  if (key === 'music' && typeof window.__razeSyncMusic === 'function') {
+    window.__razeSyncMusic();
+  }
 }
 
 function toggleGraphics() {
@@ -1943,6 +1947,10 @@ refreshAccountUI();
 
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
+import { EffectComposer } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'https://esm.sh/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { RoomEnvironment } from 'https://esm.sh/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 
 try {
  const acc = window.__razeAccount;
@@ -1954,6 +1962,10 @@ try {
  let metallicBuffer = null;
  let impulseBuffer = null;
  let masterComp = null;
+ let bgmGain = null;
+ let bgmOsc1 = null;
+ let bgmOsc2 = null;
+ let bgmLfo = null;
  let lastAudioBurstTime = 0;
 
  function createArenaImpulse(ctx, duration = 0.45, decay = 3.8) {
@@ -1987,6 +1999,50 @@ try {
   return buf;
  }
 
+ function initAmbientMusic() {
+  if (!audioCtx || !masterComp || bgmGain) return;
+  bgmGain = audioCtx.createGain();
+  bgmGain.gain.value = 0.0;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 190;
+  filter.Q.value = 2.4;
+
+  bgmOsc1 = audioCtx.createOscillator();
+  bgmOsc1.type = 'sawtooth';
+  bgmOsc1.frequency.value = 55; // A1 dark synth drone
+
+  bgmOsc2 = audioCtx.createOscillator();
+  bgmOsc2.type = 'triangle';
+  bgmOsc2.frequency.value = 82.41; // E2 fifth
+
+  bgmLfo = audioCtx.createOscillator();
+  bgmLfo.type = 'sine';
+  bgmLfo.frequency.value = 0.14;
+  const lfoGain = audioCtx.createGain();
+  lfoGain.gain.value = 65;
+  bgmLfo.connect(lfoGain);
+  lfoGain.connect(filter.frequency);
+
+  bgmOsc1.connect(filter);
+  bgmOsc2.connect(filter);
+  filter.connect(bgmGain);
+  bgmGain.connect(masterComp);
+
+  bgmOsc1.start();
+  bgmOsc2.start();
+  bgmLfo.start();
+ }
+
+ function syncMusic() {
+  if (!audioCtx || !bgmGain) return;
+  const enabled = Boolean(window.__razeAccount && window.__razeAccount.settings.music);
+  const targetGain = enabled ? (window.__razeInBattle ? 0.035 : 0.075) : 0.0;
+  bgmGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.15);
+ }
+ window.__razeSyncMusic = syncMusic;
+
  function initAudio() {
   if (!audioCtx) {
    const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -2008,10 +2064,13 @@ try {
 
     metallicBuffer = createMetallicNoise(audioCtx, 0.25);
     impulseBuffer = createArenaImpulse(audioCtx, 0.45, 3.8);
+    initAmbientMusic();
    }
   }
   if (audioCtx && audioCtx.state === 'suspended') {
-   audioCtx.resume().catch(() => {});
+   audioCtx.resume().then(syncMusic).catch(() => {});
+  } else {
+   syncMusic();
   }
  }
  window.__razeUnlockAudio = initAudio;
@@ -2217,35 +2276,53 @@ try {
   }
  };
 
- scene.background = new THREE.Color(0x1b1726);
- scene.fog = new THREE.FogExp2(0x1b1726, 0.0075);
+ scene.background = new THREE.Color(0x161221);
+ scene.fog = new THREE.FogExp2(0x161221, 0.0082);
 
  const camera = new THREE.PerspectiveCamera(82, innerWidth / innerHeight, 0.14, 180);
  camera.rotation.order = 'YXZ';
  scene.add(camera);
 
+ const isHighGfxInit = acc.settings.graphics !== 'LOW';
  const renderer = new THREE.WebGLRenderer({antialias: false, powerPreference: 'high-performance'});
- renderer.setPixelRatio(acc.settings.graphics === 'LOW' ? 1.0 : Math.min(devicePixelRatio, 1.5));
+ renderer.setPixelRatio(isHighGfxInit ? Math.min(devicePixelRatio, 1.5) : 1.0);
  renderer.setSize(innerWidth, innerHeight);
  renderer.outputColorSpace = THREE.SRGBColorSpace;
  renderer.toneMapping = THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure = 1.32;
- renderer.shadowMap.enabled = acc.settings.graphics !== 'LOW';
+ renderer.toneMappingExposure = 1.24;
+ renderer.shadowMap.enabled = isHighGfxInit;
  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
  root.appendChild(renderer.domElement);
+
+ const pmremGenerator = new THREE.PMREMGenerator(renderer);
+ const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+ scene.environment = envTexture;
+ scene.environmentIntensity = 0.58;
+
+ const composer = new EffectComposer(renderer);
+ const renderPass = new RenderPass(scene, camera);
+ composer.addPass(renderPass);
+ const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(innerWidth, innerHeight),
+  0.38,
+  0.62,
+  0.86
+ );
+ composer.addPass(bloomPass);
 
  window.__razeApplyGraphics = function(mode) {
   const isHigh = mode !== 'LOW';
   renderer.setPixelRatio(isHigh ? Math.min(devicePixelRatio, 1.5) : 1.0);
   renderer.shadowMap.enabled = isHigh;
   sun.castShadow = isHigh;
+  scene.environment = isHigh ? envTexture : null;
  };
 
  scene.add(new THREE.HemisphereLight(0xb8a8dc, 0x352b42, 1.15));
 
- const sun = new THREE.DirectionalLight(0xfff0d6, 2.8);
+ const sun = new THREE.DirectionalLight(0xfff0d6, 2.7);
  sun.position.set(-22, 36, 16);
- sun.castShadow = acc.settings.graphics !== 'LOW';
+ sun.castShadow = isHighGfxInit;
  sun.shadow.mapSize.width = 2048;
  sun.shadow.mapSize.height = 2048;
  sun.shadow.camera.near = 4;
@@ -2275,6 +2352,21 @@ try {
   g.beginPath(); g.moveTo(tile / 2, 0); g.lineTo(tile / 2, tile); g.moveTo(0, tile / 2); g.lineTo(tile, tile / 2); g.stroke();
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+ }
+ function makeRoughnessTex(tile = 128, minV = 85, maxV = 235){
+  const c = document.createElement('canvas'); c.width = tile; c.height = tile;
+  const g = c.getContext('2d');
+  const mid = Math.floor((minV + maxV) * 0.5);
+  g.fillStyle = `rgb(${mid},${mid},${mid})`; g.fillRect(0, 0, tile, tile);
+  for(let i = 0; i < 450; i++){
+   const v = minV + Math.floor(Math.random() * (maxV - minV));
+   g.fillStyle = `rgb(${v},${v},${v})`;
+   const sz = 4 + Math.random() * 14;
+   g.fillRect(Math.random() * tile, Math.random() * tile, sz, sz);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
  }
  function makeBumpTex(tile = 128){
@@ -2318,6 +2410,8 @@ try {
  }
 
  const bumpTex = makeBumpTex(); bumpTex.repeat.set(32, 20);
+ const floorRoughTex = makeRoughnessTex(128, 75, 220); floorRoughTex.repeat.set(32, 20);
+ const metalRoughTex = makeRoughnessTex(128, 50, 155); metalRoughTex.repeat.set(4, 2);
  const floorTex = makeGridTex('#4e5361', 'rgba(14,16,24,0.62)', 'rgba(8,10,16,0.22)'); floorTex.repeat.set(32, 20);
  const ceilTex = makeGridTex('#2e2c40', 'rgba(10,10,18,0.65)', 'rgba(6,6,12,0.24)'); ceilTex.repeat.set(24, 14);
  const wallTex = makeGridTex('#65687b', 'rgba(14,14,24,0.58)', 'rgba(8,8,14,0.20)'); wallTex.repeat.set(16, 4);
@@ -2328,25 +2422,25 @@ try {
  const woodTex = makeWoodTex(); woodTex.repeat.set(4, 4);
 
  const mat = {
-  floor: new THREE.MeshStandardMaterial({map: floorTex, bumpMap: bumpTex, bumpScale: 0.055, roughness: 0.72, metalness: 0.24}),
+  floor: new THREE.MeshStandardMaterial({map: floorTex, bumpMap: bumpTex, bumpScale: 0.055, roughnessMap: floorRoughTex, roughness: 0.85, metalness: 0.28}),
   ceiling: new THREE.MeshStandardMaterial({map: ceilTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.82, metalness: 0.30}),
-  wall: new THREE.MeshStandardMaterial({map: wallTex, bumpMap: bumpTex, bumpScale: 0.048, roughness: 0.68, metalness: 0.32}),
-  highWall: new THREE.MeshStandardMaterial({map: highWallTex, bumpMap: bumpTex, bumpScale: 0.05, roughness: 0.68, metalness: 0.34}),
-  dark: new THREE.MeshStandardMaterial({color: 0x222730, bumpMap: bumpTex, bumpScale: 0.02, roughness: 0.44, metalness: 0.68}),
+  wall: new THREE.MeshStandardMaterial({map: wallTex, bumpMap: bumpTex, bumpScale: 0.048, roughness: 0.68, metalness: 0.34}),
+  highWall: new THREE.MeshStandardMaterial({map: highWallTex, bumpMap: bumpTex, bumpScale: 0.05, roughness: 0.68, metalness: 0.36}),
+  dark: new THREE.MeshStandardMaterial({color: 0x222730, bumpMap: bumpTex, bumpScale: 0.02, roughness: 0.42, metalness: 0.72}),
   hazard: new THREE.MeshStandardMaterial({map: hazardTex, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.58, metalness: 0.35}),
-  blue: new THREE.MeshStandardMaterial({map: blueTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.40, metalness: 0.58}),
-  rust: new THREE.MeshStandardMaterial({map: rustTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.44, metalness: 0.52}),
-  wood: new THREE.MeshStandardMaterial({map: woodTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.74, metalness: 0.10}),
+  blue: new THREE.MeshStandardMaterial({map: blueTex, bumpMap: bumpTex, bumpScale: 0.04, roughnessMap: metalRoughTex, roughness: 0.55, metalness: 0.64}),
+  rust: new THREE.MeshStandardMaterial({map: rustTex, bumpMap: bumpTex, bumpScale: 0.04, roughnessMap: metalRoughTex, roughness: 0.58, metalness: 0.58}),
+  wood: new THREE.MeshStandardMaterial({map: woodTex, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.74, metalness: 0.12}),
   sand: new THREE.MeshStandardMaterial({color: 0x9e8963, bumpMap: bumpTex, bumpScale: 0.04, roughness: 0.88, metalness: 0.05}),
-  metal: new THREE.MeshStandardMaterial({color: 0x566270, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.26, metalness: 0.82}),
+  metal: new THREE.MeshStandardMaterial({color: 0x627080, bumpMap: bumpTex, bumpScale: 0.03, roughness: 0.24, metalness: 0.86}),
   skin: new THREE.MeshStandardMaterial({color: 0xb8886a, roughness: 0.68, metalness: 0.04}),
-  glove: new THREE.MeshStandardMaterial({color: 0x1d2128, roughness: 0.78, metalness: 0.16}),
-  black: new THREE.MeshStandardMaterial({color: 0x1a1e24, metalness: 0.58, roughness: 0.34}),
-  polymer: new THREE.MeshStandardMaterial({color: 0x22272f, metalness: 0.22, roughness: 0.78}),
-  armorMat: new THREE.MeshStandardMaterial({color: 0x31363e, metalness: 0.46, roughness: 0.44}),
-  armorGray: new THREE.MeshStandardMaterial({color: 0x4c525b, metalness: 0.54, roughness: 0.36}),
-  goggleGlass: new THREE.MeshStandardMaterial({color: 0x2a1054, metalness: 0.85, roughness: 0.14, emissive: 0x551ca8}),
-  slide: new THREE.MeshStandardMaterial({color: 0x383f48, metalness: 0.82, roughness: 0.26})
+  glove: new THREE.MeshStandardMaterial({color: 0x1d2128, roughness: 0.76, metalness: 0.18}),
+  black: new THREE.MeshStandardMaterial({color: 0x1a1e24, metalness: 0.62, roughness: 0.32}),
+  polymer: new THREE.MeshStandardMaterial({color: 0x22272f, metalness: 0.24, roughness: 0.76}),
+  armorMat: new THREE.MeshStandardMaterial({color: 0x31363e, metalness: 0.50, roughness: 0.42}),
+  armorGray: new THREE.MeshStandardMaterial({color: 0x4c525b, metalness: 0.58, roughness: 0.34}),
+  goggleGlass: new THREE.MeshStandardMaterial({color: 0x3b1275, metalness: 0.85, roughness: 0.14, emissive: 0x8b3dff, emissiveIntensity: 1.6}),
+  slide: new THREE.MeshStandardMaterial({color: 0x3e4652, metalness: 0.86, roughness: 0.24})
  };
 
  const PLAYER_HEIGHT = 1.65, CEILING_BOTTOM = 10.6, radius = 0.34;
@@ -2361,6 +2455,7 @@ try {
  ceiling.position.set(0, CEILING_BOTTOM, 0);
  scene.add(ceiling);
 
+ const lampMat = new THREE.MeshBasicMaterial({color: 0xf6e6ff});
  for(let x = -36; x <= 36; x += 12){
   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 48.6), mat.dark);
   beam.position.set(x, CEILING_BOTTOM - 0.275, 0);
@@ -2369,11 +2464,16 @@ try {
    const housing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.5), mat.dark);
    housing.position.set(x, CEILING_BOTTOM - 0.56, z);
    scene.add(housing);
-   const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 0.34), new THREE.MeshBasicMaterial({color: 0xfcf2ff}));
+   const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 0.34), lampMat);
    lamp.position.set(x, CEILING_BOTTOM - 0.63, z);
    scene.add(lamp);
-   const pt = new THREE.PointLight(0xf2e4ff, 44, 30, 1.8);
-   pt.position.set(x, CEILING_BOTTOM - 0.9, z);
+  }
+ }
+ // 負荷を抑えつつ戦場に立体感を作るポイントライト（4灯）
+ for(const lx of [-24, 24]){
+  for(const lz of [-12, 12]){
+   const pt = new THREE.PointLight(0xf0deff, 58, 42, 1.7);
+   pt.position.set(lx, CEILING_BOTTOM - 1.0, lz);
    scene.add(pt);
   }
  }
@@ -2558,7 +2658,7 @@ try {
 
  const SPAWN_WEST = {x: -34.0, z: 0.0, yaw: -Math.PI / 2};
  const SPAWN_EAST = {x: 34.0, z: 0.0, yaw: Math.PI / 2};
- const player = {x: SPAWN_WEST.x, z: SPAWN_WEST.z, yaw: SPAWN_WEST.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0};
+ const player = {x: SPAWN_WEST.x, z: SPAWN_WEST.z, yaw: SPAWN_WEST.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0, invulnTimer: 0};
 
  const BASE_MOVE_SPEED = 7.4;
 
@@ -2696,11 +2796,44 @@ try {
 
  const effects = [], casings = [], sparks = [], dustParticles = [];
  const impactGeo = new THREE.SphereGeometry(0.042, 8, 8);
- const impactMat = new THREE.MeshBasicMaterial({color: 0xe45bcf});
+ const impactMat = new THREE.MeshBasicMaterial({color: 0xff70eb});
  const sparkGeo = new THREE.BoxGeometry(0.025, 0.025, 0.025);
- const sparkMat = new THREE.MeshBasicMaterial({color: 0xffb8f2});
+ const sparkMat = new THREE.MeshBasicMaterial({color: 0xffc4f5});
  const casingGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.055, 8);
- const casingMat = new THREE.MeshStandardMaterial({color: 0xb18a43, metalness: 0.7});
+ const casingMat = new THREE.MeshStandardMaterial({color: 0xc99a47, metalness: 0.85, roughness: 0.28});
+
+ // エフェクトプール（着弾・火花・薬莢のGC負荷を削減）
+ const impactPool = [];
+ for (let i = 0; i < 24; i++) {
+  const m = new THREE.Mesh(impactGeo, impactMat);
+  m.visible = false;
+  scene.add(m);
+  impactPool.push(m);
+ }
+ const sparkPool = [];
+ for (let i = 0; i < 64; i++) {
+  const m = new THREE.Mesh(sparkGeo, sparkMat);
+  m.visible = false;
+  scene.add(m);
+  sparkPool.push(m);
+ }
+ const casingPool = [];
+ for (let i = 0; i < 36; i++) {
+  const m = new THREE.Mesh(casingGeo, casingMat);
+  m.visible = false;
+  scene.add(m);
+  casingPool.push(m);
+ }
+
+ function allocFromPool(pool) {
+  for (let i = 0; i < pool.length; i++) {
+   if (!pool[i].visible) {
+    pool[i].visible = true;
+    return pool[i];
+   }
+  }
+  return null;
+ }
 
  const dustGeo = new THREE.BoxGeometry(0.052, 0.052, 0.052);
  const dustMaterials = [0xe45bcf, 0xd147c3, 0xb832b0, 0xf27ee2, 0x9b2699].map(
@@ -2768,13 +2901,13 @@ try {
  const carbineGroup = new THREE.Group(); weapon.add(carbineGroup);
  const shotgunGroup = new THREE.Group(); weapon.add(shotgunGroup);
 
- const detailMetal = new THREE.MeshStandardMaterial({color: 0x67707a, metalness: 0.88, roughness: 0.26});
- const darkMetal = new THREE.MeshStandardMaterial({color: 0x1c2026, metalness: 0.82, roughness: 0.32});
+ const detailMetal = new THREE.MeshStandardMaterial({color: 0x727c87, metalness: 0.9, roughness: 0.24});
+ const darkMetal = new THREE.MeshStandardMaterial({color: 0x1c2026, metalness: 0.85, roughness: 0.30});
  const grooveMat = new THREE.MeshStandardMaterial({color: 0x0d1013, metalness: 0.72, roughness: 0.50});
  const sightMat = new THREE.MeshStandardMaterial({color: 0x0e1116, metalness: 0.62, roughness: 0.28});
- const reticleGlowMat = new THREE.MeshBasicMaterial({color: 0xff5ce6});
+ const reticleGlowMat = new THREE.MeshBasicMaterial({color: 0xff66eb});
 
- // RAZE-9 PISTOL（ハンドガン本体）
+ // RAZE-9 PISTOL
  const pSlideGroup = new THREE.Group(); pistolGroup.add(pSlideGroup);
  const pSlideMesh = new THREE.Mesh(new THREE.BoxGeometry(0.150, 0.104, 0.50), mat.slide);
  pSlideMesh.position.set(0, 0.082, -0.09); pSlideGroup.add(pSlideMesh);
@@ -2804,7 +2937,7 @@ try {
  const pMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.18, 0.118), darkMetal);
  pMagBody.position.set(0, -0.115, 0.072); pMagGroup.add(pMagBody);
 
- // PX-9 CARBINE（SMG本体：アイアンサイト・サイト・ドットなし）
+ // PX-9 CARBINE
  const cSlideGroup = new THREE.Group(); carbineGroup.add(cSlideGroup);
  const cReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.148, 0.116, 0.42), darkMetal);
  cReceiver.position.set(0, 0.076, -0.06); cSlideGroup.add(cReceiver);
@@ -2825,7 +2958,7 @@ try {
  const cMagBody = new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.23, 0.12), darkMetal);
  cMagBody.position.set(0, -0.13, -0.16); cMagBody.rotation.x = -0.12; cMagGroup.add(cMagBody);
 
- // VORTEX-12 SG（ショットガン本体：アイアンサイト・サイト・ドットなし）
+ // VORTEX-12 SG
  const sSlideGroup = new THREE.Group(); shotgunGroup.add(sSlideGroup);
  const sReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.132, 0.48), darkMetal);
  sReceiver.position.set(0, 0.072, -0.08); sSlideGroup.add(sReceiver);
@@ -2859,7 +2992,7 @@ try {
  carbineGroup.add(buildGripHands(true));
  shotgunGroup.add(buildGripHands(true));
 
- const flash = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), new THREE.MeshBasicMaterial({color: 0xf4a8ea}));
+ const flash = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), new THREE.MeshBasicMaterial({color: 0xffb3f5}));
  weapon.add(flash); flash.visible = false;
  const muzzleLight = new THREE.PointLight(0xe45bcf, 0, 5, 2);
  weapon.add(muzzleLight);
@@ -2917,20 +3050,22 @@ try {
   updateHUD();
  }
 
- function addTracer(a, b, color = 0xe45bcf, life = 0.07){
+ function addTracer(a, b, color = 0xff70eb, life = 0.07){
   const g = new THREE.BufferGeometry().setFromPoints([a, b]);
   const m = new THREE.LineBasicMaterial({color, transparent: true, opacity: 0.85});
   const l = new THREE.Line(g, m); scene.add(l);
-  effects.push({object: l, life, max: life, material: m});
+  effects.push({object: l, life, max: life, material: m, disposeGeo: true});
  }
  function addImpact(p){
-  const m = new THREE.Mesh(impactGeo, impactMat);
-  m.position.copy(p); scene.add(m);
-  effects.push({object: m, life: 0.20, max: 0.20});
+  const m = allocFromPool(impactPool);
+  if (m) {
+   m.position.copy(p);
+   effects.push({object: m, life: 0.20, max: 0.20, pooled: true});
+  }
   for(let i = 0; i < 4; i++){
-   const sp = new THREE.Mesh(sparkGeo, sparkMat);
+   const sp = allocFromPool(sparkPool);
+   if (!sp) break;
    sp.position.copy(p);
-   scene.add(sp);
    sparks.push({
     object: sp,
     vel: new THREE.Vector3((Math.random() - 0.5) * 4.5, 1.5 + Math.random() * 3.2, (Math.random() - 0.5) * 4.5),
@@ -2939,15 +3074,16 @@ try {
   }
  }
  function ejectCasing(){
-  const c = new THREE.Mesh(casingGeo, casingMat);
-  c.rotation.z = Math.PI / 2;
-  const p = new THREE.Vector3(); flash.getWorldPosition(p); c.position.copy(p); c.position.x += 0.14;
-  scene.add(c); casings.push({object: c, velocity: new THREE.Vector3(1.8, 2, 0.5), life: 2.5});
+  const c = allocFromPool(casingPool);
+  if (!c) return;
+  c.rotation.set(0, 0, Math.PI / 2);
+  const p = new THREE.Vector3(); flash.getWorldPosition(p);
+  c.position.copy(p); c.position.x += 0.14;
+  casings.push({object: c, velocity: new THREE.Vector3(1.8, 2, 0.5), life: 2.5});
  }
 
  function tryFireWeapon(){
-  if(!fireHeld || !aiming || reloading || ammo <= 0 || dead || !isGameStarted()) return;
-  if(camera.fov > currentWeaponDef.adsFov + 2) return;
+  if(!fireHeld || reloading || ammo <= 0 || dead || !isGameStarted()) return;
   const now = performance.now() / 1000;
   if(now - lastShotTime < currentWeaponDef.fireInterval) return;
 
@@ -2955,6 +3091,17 @@ try {
   ammo--;
   updateHUD();
   sfx.shoot(activeWeaponId);
+
+  const adsProgress = THREE.MathUtils.clamp(
+   (82 - camera.fov) / Math.max(1, 82 - currentWeaponDef.adsFov),
+   0,
+   1
+  );
+  const spread = THREE.MathUtils.lerp(
+   currentWeaponDef.spreadHip || 0.015,
+   currentWeaponDef.spreadAds || 0.002,
+   adsProgress
+  );
 
   recoil = Math.min(0.32, recoil + currentWeaponDef.recoilKick);
   aimKick = Math.min(0.09, aimKick + currentWeaponDef.aimKickAdd);
@@ -2972,7 +3119,6 @@ try {
   flash.getWorldPosition(muzzle);
 
   const pellets = currentWeaponDef.pellets || 1;
-  const spread = currentWeaponDef.spreadAds || 0.002;
   const botMeshes = bots.filter(b => b.alive).flatMap(b => b.hitMeshes);
   const remoteMeshes = RazeNet.getHitMeshes();
 
@@ -3227,7 +3373,7 @@ try {
   const helmet = part(new THREE.SphereGeometry(0.165, 12, 10), mat.armorMat, 0, 0.08, 0, headGroup, true, true);
   helmet.scale.set(1.02, 0.78, 1.06);
   part(new THREE.BoxGeometry(0.21, 0.065, 0.05), mat.black, 0, 0.015, -0.135, headGroup, true, true);
-  part(new THREE.BoxGeometry(0.17, 0.036, 0.016), mat.goggleGlass, 0, 0.015, -0.158, headGroup, true, true);
+  part(new THREE.BoxGeometry(0.17, 0.036, 0.016), mat.goggleGlass, 0, 0.015, -0.158, headGroup, false, true);
   part(new THREE.BoxGeometry(0.15, 0.12, 0.09), mat.black, 0, -0.075, -0.10, headGroup, true, true);
 
   const torsoGroup = new THREE.Group(); torsoGroup.position.set(0, 1.12, 0); group.add(torsoGroup);
@@ -3350,9 +3496,8 @@ try {
    return side === 'EAST' ? SPAWN_EAST : SPAWN_WEST;
   },
 
-  applyMySpawn(side) {
-   let nextSide = 'WEST';
-   if (side === 'EAST') nextSide = 'EAST';
+  applyMySpawn(side, withInvuln = false) {
+   const nextSide = side === 'EAST' ? 'EAST' : 'WEST';
    this.mySide = nextSide;
    const sp = this.getSpawnBySide(this.mySide);
    player.x = sp.x;
@@ -3366,6 +3511,7 @@ try {
    player.posture = 0;
    playerHP = 100;
    dead = false;
+   if (withInvuln) player.invulnTimer = 2.0;
    updateCamera();
    updateHUD();
   },
@@ -3412,7 +3558,8 @@ try {
    opponentKills = 0;
    playerHP = 100;
    dead = false;
-   this.applyMySpawn(this.mySide);
+   player.invulnTimer = 1.5;
+   this.applyMySpawn(this.mySide, true);
    for (const rp of this.remotePlayers.values()) {
     const oppSp = this.getSpawnBySide(rp.side);
     rp.targetPos.set(oppSp.x, 0, oppSp.z);
@@ -3425,6 +3572,7 @@ try {
    this.sendState(performance.now() / 1000, true);
    updateHUD();
    drawMinimap();
+   syncMusic();
   },
 
   connect(wsUrl, roomCode, action) {
@@ -3682,6 +3830,7 @@ try {
    aiming = false;
    firePointer = null;
    resetReloadButtonUI();
+   syncMusic();
 
    const account = window.__razeAccount;
    account.totalKills += kills;
@@ -3816,6 +3965,7 @@ try {
  function showResultScreen(){
   dead = true; fireHeld = false; aiming = false; firePointer = null;
   resetReloadButtonUI();
+  syncMusic();
 
   const account = window.__razeAccount;
   if (window.__razeGameMode !== 'TRAINING') {
@@ -3843,6 +3993,7 @@ try {
  let damageFlashTimer = null;
  function hurtPlayer(amount, attackerId = null){
   if(dead || !isGameStarted() || isSettingsOpen() || window.__razeGameMode === 'TRAINING') return;
+  if(player.invulnTimer > 0) return;
   playerHP = Math.max(0, playerHP - amount);
   sfx.hurt();
   cameraShake = Math.max(cameraShake, 0.035);
@@ -3854,7 +4005,8 @@ try {
   if (playerHP <= 0) {
    if (window.__razeGameMode === 'ONLINE') {
     playerHP = 100;
-    RazeNet.applyMySpawn(RazeNet.mySide);
+    RazeNet.applyMySpawn(RazeNet.mySide, true);
+    RazeNet.sendState(performance.now() / 1000, true);
    } else {
     showResultScreen();
    }
@@ -4327,12 +4479,14 @@ try {
   streakCount = 0;
   lastKillTimestamp = 0;
   playerHP = 100;
+  player.invulnTimer = 0;
   dead = false;
   syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
   resetActiveInputs();
+  syncMusic();
 
   if (mode === 'ONLINE') {
-   RazeNet.applyMySpawn('WEST');
+   RazeNet.applyMySpawn('WEST', false);
    const code = (roomInfo && roomInfo.roomCode) || 'RAZE01';
    const action = (roomInfo && roomInfo.action) || 'join';
    const wsUrl = (roomInfo && roomInfo.wsUrl) || window.__razeAccount.wsUrl;
@@ -4361,13 +4515,23 @@ try {
   RazeNet.disconnect();
   resetActiveInputs();
   resetReloadButtonUI();
+  syncMusic();
  };
 
  addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
  });
+
+ function renderSceneFrame() {
+  if (window.__razeAccount.settings.graphics === 'LOW') {
+   renderer.render(scene, camera);
+  } else {
+   composer.render();
+  }
+ }
 
  let last = performance.now();
  function loop(now){
@@ -4376,18 +4540,19 @@ try {
 
   if (!isGameStarted() && !window.__razeOnlineWaiting) {
    updateCamera();
-   renderer.render(scene, camera);
+   renderSceneFrame();
    return;
   }
 
   if (isSettingsOpen() || window.__razeOnlineWaiting) {
    updateCamera();
    drawMinimap();
-   renderer.render(scene, camera);
+   renderSceneFrame();
    return;
   }
 
   if(!dead){
+   if(player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
    if(slideCooldown > 0) slideCooldown -= dt;
    if(slideJumpBoostTimer > 0) slideJumpBoostTimer -= dt;
 
@@ -4569,12 +4734,12 @@ try {
    c.velocity.y -= 9.8 * dt; c.object.position.addScaledVector(c.velocity, dt);
    c.object.rotation.x += 12 * dt; c.object.rotation.z += 9 * dt;
    if(c.object.position.y < 0.05){ c.object.position.y = 0.05; c.velocity.set(0, 0, 0); }
-   if(c.life <= 0){ scene.remove(c.object); casings.splice(i, 1); }
+   if(c.life <= 0){ c.object.visible = false; casings.splice(i, 1); }
   }
   for(let i = sparks.length - 1; i >= 0; i--){
    const sp = sparks[i]; sp.life -= dt;
    sp.vel.y -= 14 * dt; sp.object.position.addScaledVector(sp.vel, dt);
-   if(sp.life <= 0){ scene.remove(sp.object); sparks.splice(i, 1); }
+   if(sp.life <= 0){ sp.object.visible = false; sparks.splice(i, 1); }
   }
   for(let i = dustParticles.length - 1; i >= 0; i--){
    const dp = dustParticles[i];
@@ -4596,10 +4761,18 @@ try {
   for(let i = effects.length - 1; i >= 0; i--){
    const e = effects[i]; e.life -= dt;
    if(e.material) e.material.opacity = Math.max(0, e.life / e.max);
-   if(e.life <= 0){ scene.remove(e.object); if(e.object.geometry) e.object.geometry.dispose(); effects.splice(i, 1); }
+   if(e.life <= 0){
+    if(e.pooled) {
+     e.object.visible = false;
+    } else {
+     scene.remove(e.object);
+     if(e.disposeGeo && e.object.geometry) e.object.geometry.dispose();
+    }
+    effects.splice(i, 1);
+   }
   }
   drawMinimap();
-  renderer.render(scene, camera);
+  renderSceneFrame();
  }
  requestAnimationFrame(loop);
 } catch (err) {
