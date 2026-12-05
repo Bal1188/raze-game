@@ -263,7 +263,7 @@ canvas {
   font-weight: 700;
 }
 
-.hpBack {
+.hpBack { position: relative;
   height: 8px;
   background: #140d1a;
   border: 1px solid rgba(228, 91, 207, 0.5);
@@ -272,6 +272,135 @@ canvas {
   margin-top: 3px;
 }
 
+#hpValue {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: Orbitron, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 6px #000;
+  z-index: 2;
+  pointer-events: none;
+}
+#weaponPanel {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(228,91,207,0.35);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+#weaponIcon {
+  width: 52px;
+  height: 28px;
+  border: 1px solid rgba(228,91,207,0.45);
+  border-radius: 4px;
+  background: rgba(8,6,12,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+#weaponIcon svg { width: 46px; height: 22px; }
+#weaponMeta { min-width: 0; }
+#weaponNameHud {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #c4a8c5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#weaponAmmoHud {
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+#scopeOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  display: none;
+  background: #000;
+  /* hard circular aperture */
+  -webkit-mask-image: radial-gradient(circle at center, transparent 0, transparent 34vmin, #000 34.1vmin);
+  mask-image: radial-gradient(circle at center, transparent 0, transparent 34vmin, #000 34.1vmin);
+}
+#scopeOverlay.show { display: block; }
+#deathLoadout {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: rgba(8, 4, 12, 0.72);
+  pointer-events: auto;
+}
+#deathLoadout.show { display: flex; }
+#deathLoadout h2 {
+  font-family: Orbitron, sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: #ff6aa8;
+  margin-bottom: 8px;
+  text-shadow: 0 0 18px rgba(228,91,207,0.5);
+}
+#deathLoadout p {
+  font-size: 11px;
+  color: #c4a8c5;
+  margin-bottom: 18px;
+}
+#deathLoadout .death-btn {
+  width: min(280px, 80vw);
+  margin: 6px 0;
+  padding: 14px 16px;
+  border: 1px solid #e45bcf;
+  background: rgba(30, 12, 28, 0.95);
+  color: #fff;
+  font-family: Orbitron, sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  border-radius: 6px;
+}
+#deathLoadout .death-btn.primary {
+  background: linear-gradient(90deg, #7a2a72, #c44aaa);
+  border-color: #ff9ad8;
+}
+#scopeRing {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 68vmin; height: 68vmin;
+  margin: -34vmin 0 0 -34vmin;
+  border: 2px solid rgba(210,210,210,0.9);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.85);
+  pointer-events: none;
+}
+#scopeOverlay:before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 2px; height: 22px;
+  margin: -11px 0 0 -1px;
+  background: rgba(255,60,60,0.9);
+}
+#scopeOverlay:after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 22px; height: 2px;
+  margin: -1px 0 0 -11px;
+  background: rgba(255,60,60,0.9);
+}
 #hpBar {
   height: 100%;
   width: 100%;
@@ -1270,8 +1399,9 @@ canvas {
   <div id="damageVignette"></div>
   <div id="speedVignette"></div>
   <div id="title">RAZE <span id="netBadge">AI MODE</span></div>
-  <div id="status">HP: 100 | KILLS: 0<br>AMMO: 17 / 51 | ENEMIES: 4</div>
-  <div class="hpWrap">VITAL INTEGRITY<div class="hpBack"><div id="hpBar"></div></div></div>
+  <div id="status">MY KILLS: 0</div>
+  <div class="hpWrap">VITAL INTEGRITY<div class="hpBack"><div id="hpBar"></div><span id="hpValue">100</span></div></div>
+  <div id="scopeOverlay"><div id="scopeRing"></div></div>
   <div id="minimap"><canvas id="minimapCanvas" width="256" height="256"></canvas></div>
   <div id="crosshair"></div>
   <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
@@ -1292,10 +1422,17 @@ canvas {
   <div class="btn movable" id="fire">FIRE</div>
   <div id="layoutHint">ボタンをドラッグして配置。完了したらSETTINGで保存</div>
   <button id="settingsBtn" type="button" onclick="openSettings()">⚙ SETTING</button>
-  <div id="scoreBoard" style="display:none;position:fixed;right:14px;top:calc(max(14px, env(safe-area-inset-top)) + 46px);z-index:30;min-width:120px;padding:8px 10px;background:rgba(16,10,20,0.92);border:1px solid rgba(228,91,207,0.55);border-radius:6px;font-family:Orbitron,sans-serif;text-align:center;pointer-events:none;">
+  <div id="scoreBoard" style="display:none;position:fixed;right:14px;top:calc(max(14px, env(safe-area-inset-top)) + 46px);z-index:30;min-width:132px;padding:8px 10px;background:rgba(16,10,20,0.92);border:1px solid rgba(228,91,207,0.55);border-radius:6px;font-family:Orbitron,sans-serif;text-align:center;pointer-events:none;">
     <div id="scoreBoardMode" style="font-size:8px;letter-spacing:2px;color:#c4a8c5;margin-bottom:4px;">TDM</div>
     <div id="scoreBoardValues" style="font-size:16px;font-weight:900;letter-spacing:1px;color:#fff;"><span style="color:#6cf">0</span> - <span style="color:#f66">0</span></div>
     <div id="scoreBoardSub" style="font-size:8px;letter-spacing:1px;color:#e45bcf;margin-top:3px;">FIRST TO 50</div>
+    <div id="weaponPanel">
+      <div id="weaponIcon"></div>
+      <div id="weaponMeta">
+        <div id="weaponNameHud">RAZE-9</div>
+        <div id="weaponAmmoHud">15 / 45</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1326,6 +1463,12 @@ canvas {
 <div id="killcamOverlay" class="hidden" style="position:fixed;inset:0;z-index:18;pointer-events:none;">
   <div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:3px;color:#ff69a5;text-shadow:0 0 12px #000;background:rgba(20,8,16,0.75);padding:6px 14px;border:1px solid #e45bcf;">ELIMINATED // KILLCAM</div>
 </div>
+<div id="deathLoadout">
+  <h2>ELIMINATED</h2>
+  <p>武器を変えてからリスポーンできます</p>
+  <button type="button" class="death-btn" id="deathLoadoutBtn">LOADOUT // WEAPON</button>
+  <button type="button" class="death-btn primary" id="deathRespawnBtn">RESPAWN</button>
+</div>
 
 <div id="waitingOverlay" class="hidden">
   <div class="waiting-box">
@@ -1350,7 +1493,7 @@ canvas {
     <div class="title-description">ENTER THE BATTLEFIELD</div>
     <button class="primary-btn" onclick="startGame()">START GAME</button>
   </div>
-  <div class="title-footer">SYSTEM ONLINE // V. 4.6.0 — OPS MAP</div>
+  <div class="title-footer">SYSTEM ONLINE // V. 4.10.0 — SNIPER & HUD</div>
 </section>
 
 <section id="homeScreen" class="screen hidden">
@@ -1377,21 +1520,6 @@ canvas {
       <p id="homeEquippedText">WEAPON // RAZE-9 PISTOL</p>
     </div>
   </main>
-
-  <div class="home-weapon-bar">
-    <button type="button" class="home-weapon-chip active" id="homeChipPistol" onclick="selectWeapon('pistol')">
-      <small>SIDEARM // 15</small>
-      <strong>RAZE-9</strong>
-    </button>
-    <button type="button" class="home-weapon-chip" id="homeChipCarbine" onclick="selectWeapon('carbine')">
-      <small>SMG // 30</small>
-      <strong>PX-9</strong>
-    </button>
-    <button type="button" class="home-weapon-chip" id="homeChipShotgun" onclick="selectWeapon('shotgun')">
-      <small>SHOTGUN // 7</small>
-      <strong>VORTEX-12</strong>
-    </button>
-  </div>
 
   <div id="modeNotice"></div>
 
@@ -1425,7 +1553,7 @@ canvas {
         <span class="menu-text">SURVIVAL</span>
       </button>
     </div>
-    <div class="version">RAZE // BUILD 021b-SPAWN-FIX</div>
+    <div class="version">RAZE // BUILD 032-DEATH-LOADOUT</div>
   </footer>
 </section>
 
@@ -1466,6 +1594,17 @@ canvas {
       <div class="weapon-spec">
         MAG: 7 / 28 ｜ DMG: 18×8 (PELLET)<br>
         至近距離特化。8m以内で壊滅的。それ以降は急激に減衰。
+      </div>
+    </button>
+
+    <button type="button" class="weapon-card" id="loadoutCardSniper" onclick="selectWeapon('sniper')">
+      <div class="weapon-card-top">
+        <span>LONGSHOT-50</span>
+        <span class="weapon-badge" id="badgeSniper">SELECT</span>
+      </div>
+      <div class="weapon-spec">
+        MAG: 5 / 20 ｜ DMG: 88 (HS 200)<br>
+        長距離特化。ADSでスコープ。ヘッドショット即死級。連射不可。
       </div>
     </button>
 
@@ -1615,13 +1754,13 @@ const SURVIVAL_LIVES = 3;
 const TEAM_SIZE = 4; // 4v4
 
 const HARDPOINT_ZONES = [
-  { x: 0, z: 0, r: 5.2, name: 'CENTER TOWER' },
-  { x: -24, z: 0, r: 4.6, name: 'WEST PLAZA' },
-  { x: 24, z: 0, r: 4.6, name: 'EAST PLAZA' },
-  { x: -10, z: 22, r: 4.2, name: 'NORTH RIDGE' },
-  { x: 10, z: -22, r: 4.2, name: 'SOUTH RIDGE' },
-  { x: -28, z: -14, r: 4.0, name: 'SW ALLEY' },
-  { x: 28, z: 14, r: 4.0, name: 'NE ALLEY' }
+  { x: 0, z: 0, r: 5.5, name: 'CENTER TOWER' },
+  { x: -30, z: 0, r: 4.8, name: 'WEST DECK' },
+  { x: 30, z: 0, r: 4.8, name: 'EAST DECK' },
+  { x: 0, z: 28, r: 4.5, name: 'NORTH DECK' },
+  { x: 0, z: -28, r: 4.5, name: 'SOUTH DECK' },
+  { x: -66, z: 30, r: 4.2, name: 'NW YARD' },
+  { x: 66, z: -30, r: 4.2, name: 'SE YARD' }
 ];
 
 
@@ -1707,6 +1846,29 @@ const WEAPON_DEFS = {
     rangeFall: 14,
     fallMult: 0.22,
     moveSpeedMult: 0.94
+  },
+  // LONGSHOT-50: High risk/reward marksman. One-shot head, strong body at range.
+  sniper: {
+    id: 'sniper',
+    name: 'LONGSHOT-50',
+    category: 'SNIPER',
+    magSize: 5,
+    reserveAmmo: 20,
+    fireInterval: 1.15,
+    pellets: 1,
+    spreadHip: 0.055,
+    spreadAds: 0.0004,
+    bodyDamage: 88,
+    headDamage: 200,
+    reloadTime: 2.85,
+    adsFov: 28,
+    recoilKick: 0.32,
+    aimKickAdd: 0.05,
+    rangeFull: 55,
+    rangeFall: 120,
+    fallMult: 0.75,
+    moveSpeedMult: 0.88,
+    chargeFire: true
   }
 };
 
@@ -1720,7 +1882,7 @@ function createDefaultAccount() {
     bestKills: 0,
     rankPoints: 0,
     rankTier: 'C',
-    weaponMastery: { pistol: 0, carbine: 0, shotgun: 0 },
+    weaponMastery: { pistol: 0, carbine: 0, shotgun: 0, sniper: 0 },
     daily: { date: '', challenges: [], claimed: [] },
     selectedWeapon: 'pistol',
     wsUrl: toWebSocketUrl(FIXED_SERVER_URL),
@@ -1824,7 +1986,7 @@ function refreshWeaponUI() {
   const eqText = document.getElementById('homeEquippedText');
   if (eqText) eqText.textContent = 'WEAPON // ' + def.name;
 
-  ['pistol', 'carbine', 'shotgun'].forEach(key => {
+  ['pistol', 'carbine', 'shotgun', 'sniper'].forEach(key => {
     const cap = key.charAt(0).toUpperCase() + key.slice(1);
     const chip = document.getElementById('homeChip' + cap);
     const card = document.getElementById('loadoutCard' + cap);
@@ -1854,6 +2016,15 @@ function openLoadoutModal() {
 
 function closeLoadoutModal() {
   document.getElementById('loadoutModal').classList.add('hidden');
+  // If opened from death screen, keep death panel and apply weapon preview
+  if (typeof deathLoadoutOpen !== 'undefined' && deathLoadoutOpen) {
+    try {
+      if (typeof syncWeaponVisual === 'function') {
+        syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
+      }
+      if (typeof updateHUD === 'function') updateHUD();
+    } catch (e) {}
+  }
 }
 
 function openOnlineModal() {
@@ -2837,12 +3008,12 @@ try {
 
  const PLAYER_HEIGHT = 1.65, CEILING_BOTTOM = 10.6, radius = 0.34;
 
- const floor = new THREE.Mesh(new THREE.PlaneGeometry(128, 76), mat.floor);
+ const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 120), mat.floor);
  floor.rotation.x = -Math.PI / 2;
  floor.receiveShadow = true;
  scene.add(floor);
 
- const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(126, 74), mat.ceiling);
+ const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(198, 118), mat.ceiling);
  ceiling.rotation.x = Math.PI / 2;
  ceiling.position.set(0, CEILING_BOTTOM, 0);
  scene.add(ceiling);
@@ -2876,6 +3047,11 @@ try {
   m.position.set(x, y, z);
   m.castShadow = castShadow;
   m.receiveShadow = receiveShadow;
+  if (m.material && m.material.isMaterial) {
+    m.material.polygonOffset = true;
+    m.material.polygonOffsetFactor = 1;
+    m.material.polygonOffsetUnits = 1;
+  }
   scene.add(m);
   if(solid){
    const bottom = y - sy / 2, top = y + sy / 2;
@@ -2897,6 +3073,20 @@ try {
  function highWall(x, z, sx, sz, h = 4.2){
   wall(x, z, sx, sz, mat.highWall, h);
  }
+ function hut(x, z, w = 5.5, d = 4.5, h = 3.2, rotY = 0){
+  const g = new THREE.Group();
+  g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+  // walls as colliders via world-aligned approx
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat.dark);
+  body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
+  worldTargets.push(body);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.25, d + 0.6), mat.rust);
+  roof.position.y = h + 0.05; roof.castShadow = true; g.add(roof);
+  // doorway gap: use full solid for simplicity but leave open face by thinner depth collision
+  const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
+  const hx = (w * cos + d * sin) / 2, hz = (w * sin + d * cos) / 2;
+  colliders.push({x, z, hx, hz, rotY, localHx: w/2, localHz: d/2, bottom: 0, top: h, type: 'wall'});
+ }
  function container(x, z, sx, sz, material, rotY = 0){
   const g = new THREE.Group();
   g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
@@ -2904,7 +3094,7 @@ try {
   body.position.y = 1.25; body.castShadow = true; body.receiveShadow = true; g.add(body);
   worldTargets.push(body);
   const topTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.04, 0.08, sz + 0.04), mat.dark);
-  topTrim.position.y = 2.52; topTrim.castShadow = true; g.add(topTrim);
+  topTrim.position.y = 2.56; topTrim.castShadow = true; g.add(topTrim);
   const botTrim = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.04, 0.12, sz + 0.04), mat.dark);
   botTrim.position.y = 0.06; g.add(botTrim);
   const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
@@ -2951,19 +3141,7 @@ try {
   return {d: Math.hypot(x - nx, z - nz), nx, nz};
  }
 
- wall(0, -24, 84.6, 0.6, mat.wall, CEILING_BOTTOM);
- wall(0, 24, 84.6, 0.6, mat.wall, CEILING_BOTTOM);
- wall(-42, 0, 0.6, 48.6, mat.wall, CEILING_BOTTOM);
- wall(42, 0, 0.6, 48.6, mat.wall, CEILING_BOTTOM);
-
- for(let px = -36; px <= 36; px += 12){
-  box(px, CEILING_BOTTOM / 2, -23.62, 0.45, CEILING_BOTTOM, 0.26, mat.dark, false, true, 'wall', true, true);
-  box(px, CEILING_BOTTOM / 2, 23.62, 0.45, CEILING_BOTTOM, 0.26, mat.dark, false, true, 'wall', true, true);
- }
- for(let pz = -18; pz <= 18; pz += 12){
-  box(-41.62, CEILING_BOTTOM / 2, pz, 0.26, CEILING_BOTTOM, 0.45, mat.dark, false, true, 'wall', true, true);
-  box(41.62, CEILING_BOTTOM / 2, pz, 0.26, CEILING_BOTTOM, 0.45, mat.dark, false, true, 'wall', true, true);
- }
+  // (removed legacy inner boundary walls that blocked center access)
 
  function buildHighGroundWithStairs(platX, platZ, platW, platD, topY, stairSide){
   box(platX, topY / 2, platZ, platW, topY, platD, mat.wood, true, true, 'platform', true, true);
@@ -2974,173 +3152,237 @@ try {
    const sx = edgeX + stairSide * (stepDepth * (steps - i) - stepDepth / 2);
    box(sx, h / 2, platZ, stepDepth, h, platD * 0.74, mat.wood, true, true, 'step', true, true);
   }
-  const hwH = 2.4, hwX = platX - stairSide * 0.8, hwZ = platZ + (stairSide < 0 ? -2.2 : 2.2);
-  box(hwX, topY + hwH / 2, hwZ, 0.45, hwH, 3.4, mat.highWall, true, true, 'wall', true, true);
-  box(hwX, topY + hwH + 0.04, hwZ, 0.52, 0.08, 3.48, mat.dark, false, true, 'wall', true, true);
+  // short cover on platform edge (not a sealing wall)
+  const hwH = 1.2, hwX = platX - stairSide * 0.8, hwZ = platZ;
+  box(hwX, topY + hwH / 2, hwZ, 0.4, hwH, 2.4, mat.dark, true, true, 'wall', true, true);
  }
- buildHighGroundWithStairs(-24.4, 0, 8.4, 10.2, 1.8, -1);
- buildHighGroundWithStairs(24.2, 0.5, 9.2, 11.2, 1.8, 1);
 
+ // Side elevated platforms (mid-height control points)
+ buildHighGroundWithStairs(-30, 0, 9.0, 11.0, 2.2, -1);
+ buildHighGroundWithStairs(30, 0, 9.0, 11.0, 2.2, 1);
+ // North / South mid-height platforms
+ buildHighGroundWithStairs(0, 28, 10.0, 8.0, 1.9, 1);
+ buildHighGroundWithStairs(0, -28, 10.0, 8.0, 1.9, -1);
 
- // ========== RAZE FACILITY MAP v2 — Tactical 3-lane layout ==========
- // Design goals: clear West/Mid/East lanes, elevated mid control, flank routes,
- // hardpoint-friendly zones, cover density without maze chaos.
+ // ========== RAZE FACILITY — COMPETITIVE LAYOUT ==========
+ // Outer ring / spawn / mid tower / 3 lanes / outer flanks / nested cover
 
- // --- OUTER BOUNDARY (expanded operations site) ---
- highWall(-60, 0, 0.6, 68, 5.0);
- highWall(60, 0, 0.6, 68, 5.0);
- highWall(0, -34, 120, 0.6, 5.0);
- highWall(0, 34, 120, 0.6, 5.0);
+ // --- OUTER BOUNDARY ---
+ highWall(-90, 0, 0.7, 100, 5.4);
+ highWall(90, 0, 0.7, 100, 5.4);
+ highWall(0, -50, 180, 0.7, 5.4);
+ highWall(0, 50, 180, 0.7, 5.4);
 
- // --- WEST SPAWN FORT (defensible, low cover) ---
- highWall(-32, -8, 0.4, 10, 3.6);
- highWall(-32, 8, 0.4, 10, 3.6);
- sandbags(-28, -6, 3, 0);
- sandbags(-28, 6, 3, 0);
- crateStack(-36, -3, 1.5, 1.2, 1.5, mat.wood);
- crateStack(-36, 3, 1.5, 1.2, 1.5, mat.wood);
+ // --- WEST SPAWN FORT ---
+ highWall(-58, -12, 0.45, 10, 3.4);
+ highWall(-58, 12, 0.45, 10, 3.4);
+ highWall(-64, -6, 6, 0.4, 2.6);
+ highWall(-64, 6, 6, 0.4, 2.6);
+ sandbags(-54, -8, 4, 0);
+ sandbags(-54, 8, 4, 0);
+ sandbags(-50, 0, 3, Math.PI / 2);
+ crateStack(-60, -4, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(-60, 4, 1.5, 1.2, 1.5, mat.wood);
+ container(-70, -16, 5.0, 2.3, mat.blue, 0.15);
+ container(-70, 16, 5.0, 2.3, mat.rust, -0.15);
 
  // --- EAST SPAWN FORT ---
- highWall(32, -8, 0.4, 10, 3.6);
- highWall(32, 8, 0.4, 10, 3.6);
- sandbags(28, -6, 3, 0);
- sandbags(28, 6, 3, 0);
- crateStack(36, -3, 1.5, 1.2, 1.5, mat.wood);
- crateStack(36, 3, 1.5, 1.2, 1.5, mat.wood);
+ highWall(58, -12, 0.45, 10, 3.4);
+ highWall(58, 12, 0.45, 10, 3.4);
+ highWall(64, -6, 6, 0.4, 2.6);
+ highWall(64, 6, 6, 0.4, 2.6);
+ sandbags(54, -8, 4, 0);
+ sandbags(54, 8, 4, 0);
+ sandbags(50, 0, 3, Math.PI / 2);
+ crateStack(60, -4, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(60, 4, 1.5, 1.2, 1.5, mat.wood);
+ container(70, -16, 5.0, 2.3, mat.rust, -0.12);
+ container(70, 16, 5.0, 2.3, mat.blue, 0.12);
 
- // --- MID CONTROL TOWER (elevated hardpoint heart) ---
- const midX = 0, midZ = 0, midH = 3.4, midW = 9.5, midD = 9.5;
- // Pillars
- for (const [px, pz] of [[-3.8,-3.8],[3.8,-3.8],[-3.8,3.8],[3.8,3.8]]) {
-   box(midX + px, midH / 2, midZ + pz, 0.55, midH, 0.55, mat.dark, true, true, 'wall', true, true);
+ // --- CENTER COMMAND TOWER (TALL — ladder only) ---
+ const midX = 0, midZ = 0, midH = 6.2, midW = 10.0, midD = 10.0;
+ // Corner pillars
+ for (const [px, pz] of [[-4.2,-4.2],[4.2,-4.2],[-4.2,4.2],[4.2,4.2]]) {
+   box(midX + px, midH / 2, midZ + pz, 0.6, midH, 0.6, mat.dark, true, true, 'wall', true, true);
  }
- // Deck
- box(midX, midH - 0.1, midZ, midW, 0.22, midD, mat.wood, true, true, 'deck', true, true);
- // Railings
- box(midX, midH + 0.35, midZ - midD/2 + 0.1, midW * 0.9, 0.5, 0.12, mat.dark, true, true, 'deck');
- box(midX, midH + 0.35, midZ + midD/2 - 0.1, midW * 0.9, 0.5, 0.12, mat.dark, true, true, 'deck');
- // Ladder (south side)
- const ladX = midX, ladZ = midZ + midD/2 + 0.35;
- // visual only posts/rungs (climb handled by ladder volume)
- for (const rx of [-0.45, 0.45]) {
-   box(ladX + rx, (midH + 0.2) / 2, ladZ, 0.1, midH + 0.2, 0.1, mat.hazard, false, true);
+ // Cross braces (visual structure)
+ box(midX, midH * 0.45, midZ - 4.2, midW * 0.85, 0.25, 0.35, mat.metal, false, true);
+ box(midX, midH * 0.45, midZ + 4.2, midW * 0.85, 0.25, 0.35, mat.metal, false, true);
+ box(midX - 4.2, midH * 0.45, midZ, 0.35, 0.25, midD * 0.85, mat.metal, false, true);
+ box(midX + 4.2, midH * 0.45, midZ, 0.35, 0.25, midD * 0.85, mat.metal, false, true);
+ // Main deck
+ box(midX, midH - 0.12, midZ, midW, 0.24, midD, mat.wood, true, true, 'deck', true, true);
+ // Visual rails only
+ box(midX, midH + 0.4, midZ - midD/2 + 0.12, midW * 0.92, 0.55, 0.12, mat.dark, false, true);
+ box(midX, midH + 0.4, midZ + midD/2 - 0.12, midW * 0.92, 0.55, 0.12, mat.dark, false, true);
+ box(midX - midW/2 + 0.12, midH + 0.4, midZ, 0.12, 0.55, midD * 0.88, mat.dark, false, true);
+ box(midX + midW/2 - 0.12, midH + 0.4, midZ, 0.12, 0.55, midD * 0.88, mat.dark, false, true);
+ // Ladder SOUTH only
+ const ladX = midX, ladZ = midZ + midD/2 + 0.4;
+ for (const rx of [-0.5, 0.5]) {
+   box(ladX + rx, (midH + 0.25) / 2, ladZ, 0.1, midH + 0.25, 0.1, mat.hazard, false, true);
  }
- for (let ry = 0.35; ry <= midH; ry += 0.35) {
-   box(ladX, ry, ladZ, 0.85, 0.06, 0.08, mat.wood, false, true);
+ for (let ry = 0.4; ry <= midH; ry += 0.4) {
+   box(ladX, ry, ladZ, 0.95, 0.07, 0.08, mat.wood, false, true);
  }
- // top landing step onto deck
- const landZ = midZ + midD/2 - 1.1;
- const landY = midH + 0.02;
  ladders.push({
-   x: ladX, z: ladZ, radius: 2.1, maxY: midH,
-   landX: ladX, landZ: landZ, landY: landY
+   x: ladX, z: ladZ, radius: 1.1, maxY: midH,
+   landX: ladX, landZ: midZ + midD/2 - 1.2, landY: midH + 0.02
  });
 
+ // --- OUTER FLANK CORNERS (dense cover for fights) ---
+ // NW
+ container(-72, 32, 6.5, 2.4, mat.blue, 0.2);
+ container(-62, 38, 5.0, 2.2, mat.rust, -0.15);
+ highWall(-75, 22, 0.4, 8, 2.8);
+ sandbags(-66, 28, 4, 0.25);
+ crateStack(-68, 36, 1.6, 1.3, 1.5, mat.wood);
+ // NE
+ container(72, 32, 6.5, 2.4, mat.rust, -0.18);
+ container(62, 38, 5.0, 2.2, mat.blue, 0.12);
+ highWall(75, 22, 0.4, 8, 2.8);
+ sandbags(66, 28, 4, -0.25);
+ crateStack(68, 36, 1.6, 1.3, 1.5, mat.wood);
+ // SW
+ container(-72, -32, 6.5, 2.4, mat.rust, 0.15);
+ container(-62, -38, 5.0, 2.2, mat.blue, -0.12);
+ highWall(-75, -22, 0.4, 8, 2.8);
+ sandbags(-66, -28, 4, -0.2);
+ crateStack(-68, -36, 1.6, 1.3, 1.5, mat.wood);
+ // SE
+ container(72, -32, 6.5, 2.4, mat.blue, -0.1);
+ container(62, -38, 5.0, 2.2, mat.rust, 0.18);
+ highWall(75, -22, 0.4, 8, 2.8);
+ sandbags(66, -28, 4, 0.2);
+ crateStack(68, -36, 1.6, 1.3, 1.5, mat.wood);
 
- // ===== EXTRA COVER GRID (wide battlefield) =====
- // North ridge
- container(-8, 22, 6.0, 2.3, mat.blue, 0.1);
- container(8, 24, 5.2, 2.3, mat.rust, -0.15);
- sandbags(-4, 18, 4, 0.2);
- sandbags(6, 19, 3.5, -0.3);
- crateStack(-14, 20, 1.4, 1.1, 1.4, mat.wood);
- crateStack(14, 21, 1.6, 1.2, 1.5, mat.wood);
- // South ridge
- container(-10, -22, 5.5, 2.2, mat.rust, 0.2);
- container(12, -24, 6.2, 2.3, mat.blue, -0.1);
- sandbags(-2, -18, 4, 0);
- sandbags(8, -19, 3.2, 0.25);
- crateStack(-16, -20, 1.5, 1.2, 1.5, mat.wood);
- crateStack(16, -21, 1.4, 1.1, 1.4, mat.wood);
- // Mid-west plaza cover
- highWall(-24, 0, 0.35, 6, 2.4);
- sandbags(-22, -4, 3, 0);
- sandbags(-22, 4, 3, 0);
- crateStack(-26, -8, 1.6, 1.3, 1.5, mat.wood);
- crateStack(-26, 8, 1.6, 1.3, 1.5, mat.wood);
- container(-28, -14, 4.5, 2.1, mat.blue, 0.3);
- container(-28, 14, 4.5, 2.1, mat.rust, -0.25);
- // Mid-east plaza cover
- highWall(24, 0, 0.35, 6, 2.4);
- sandbags(22, -4, 3, 0);
- sandbags(22, 4, 3, 0);
- crateStack(26, -8, 1.6, 1.3, 1.5, mat.wood);
- crateStack(26, 8, 1.6, 1.3, 1.5, mat.wood);
- container(28, -14, 4.5, 2.1, mat.rust, -0.2);
- container(28, 14, 4.5, 2.1, mat.blue, 0.15);
- // Diagonal mid cover
- sandbags(-6, -6, 2.8, 0.7);
- sandbags(6, 6, 2.8, -0.7);
- sandbags(-6, 6, 2.8, -0.7);
- sandbags(6, -6, 2.8, 0.7);
- crateStack(0, -16, 1.8, 1.4, 1.6, mat.wood);
- crateStack(0, 16, 1.8, 1.4, 1.6, mat.wood);
- // Side alleys
- highWall(-42, -20, 6, 0.35, 2.8);
- highWall(-42, 20, 6, 0.35, 2.8);
- highWall(42, -20, 6, 0.35, 2.8);
- highWall(42, 20, 6, 0.35, 2.8);
- sandbags(-36, -14, 3, 0.4);
- sandbags(-36, 14, 3, -0.4);
- sandbags(36, -14, 3, -0.4);
- sandbags(36, 14, 3, 0.4);
+ // --- MID-WEST LANE COVER (not a sealing wall) ---
+ container(-42, -10, 4.8, 2.2, mat.blue, 0.25);
+ container(-42, 10, 4.8, 2.2, mat.rust, -0.25);
+ sandbags(-38, -4, 3, 0.2);
+ sandbags(-38, 4, 3, -0.2);
+ highWall(-46, -18, 5.5, 0.35, 2.0);
+ highWall(-46, 18, 5.5, 0.35, 2.0);
+ crateStack(-48, 0, 1.7, 1.4, 1.6, mat.wood);
 
- // --- WEST LANE COVER (containers + sandbags) ---
- container(-18, -12, 5.5, 2.2, mat.blue, 0.15);
- container(-20, 10, 4.8, 2.2, mat.rust, -0.2);
- sandbags(-14, -4, 4, Math.PI / 2);
- sandbags(-14, 4, 4, Math.PI / 2);
- highWall(-22, 0, 0.4, 6, 3.2);
- crateStack(-26, -14, 1.6, 1.1, 1.6, mat.wood);
+ // --- MID-EAST LANE COVER ---
+ container(42, -10, 4.8, 2.2, mat.rust, -0.2);
+ container(42, 10, 4.8, 2.2, mat.blue, 0.2);
+ sandbags(38, -4, 3, -0.2);
+ sandbags(38, 4, 3, 0.2);
+ highWall(46, -18, 5.5, 0.35, 2.0);
+ highWall(46, 18, 5.5, 0.35, 2.0);
+ crateStack(48, 0, 1.7, 1.4, 1.6, mat.wood);
 
- // --- EAST LANE COVER ---
- container(18, 12, 5.5, 2.2, mat.blue, -0.18);
- container(20, -10, 4.8, 2.2, mat.rust, 0.25);
- sandbags(14, -4, 4, Math.PI / 2);
- sandbags(14, 4, 4, Math.PI / 2);
- highWall(22, 0, 0.4, 6, 3.2);
- crateStack(26, 14, 1.6, 1.1, 1.6, mat.wood);
+ // --- NORTH LANE ---
+ container(-12, 40, 5.5, 2.3, mat.blue, 0.1);
+ container(12, 40, 5.5, 2.3, mat.rust, -0.1);
+ sandbags(-6, 34, 4, 0);
+ sandbags(6, 34, 4, 0);
+ highWall(-20, 42, 8, 0.4, 2.4);
+ highWall(20, 42, 8, 0.4, 2.4);
+ crateStack(0, 36, 1.8, 1.4, 1.6, mat.wood);
+ sandbags(-16, 24, 3, 0.4);
+ sandbags(16, 24, 3, -0.4);
 
- // --- NORTH BRIDGE / elevated flank ---
- highWall(-8, 16, 12, 0.4, 2.8);
- highWall(8, 16, 12, 0.4, 2.8);
- box(0, 1.4, 16, 8, 0.25, 3.5, mat.wood, true, true, 'deck', true, true); // bridge deck
- box(-6, 0.7, 16, 0.5, 1.4, 0.5, mat.dark, true, true, 'wall');
- box(6, 0.7, 16, 0.5, 1.4, 0.5, mat.dark, true, true, 'wall');
- sandbags(-10, 18, 3, 0);
- sandbags(10, 18, 3, 0);
+ // --- SOUTH LANE ---
+ container(-12, -40, 5.5, 2.3, mat.rust, 0.12);
+ container(12, -40, 5.5, 2.3, mat.blue, -0.12);
+ sandbags(-6, -34, 4, 0);
+ sandbags(6, -34, 4, 0);
+ highWall(-20, -42, 8, 0.4, 2.4);
+ highWall(20, -42, 8, 0.4, 2.4);
+ crateStack(0, -36, 1.8, 1.4, 1.6, mat.wood);
+ sandbags(-16, -24, 3, -0.4);
+ sandbags(16, -24, 3, 0.4);
 
- // --- SOUTH DOCK / low cover flank ---
- container(-6, -17, 3.2, 6, mat.blue, 0);
- container(6, -17, 3.2, 6, mat.rust, 0);
- sandbags(0, -14, 5, 0);
- highWall(-12, -18, 0.4, 8, 3.0);
- highWall(12, -18, 0.4, 8, 3.0);
+ // --- INNER RING (diagonal only — center cross OPEN) ---
+ sandbags(-16, -16, 3.5, 0.75);
+ sandbags(16, 16, 3.5, -0.75);
+ sandbags(-16, 16, 3.5, -0.75);
+ sandbags(16, -16, 3.5, 0.75);
+ container(-20, 0, 2.0, 4.5, mat.blue, 0);   // offset N/S of pure center-x lane slightly by length along z
+ container(20, 0, 2.0, 4.5, mat.rust, 0);
+ // Keep |z|<5 near x=0 clearer: shift containers off z=0 slightly? length 4.5 along z from -2.25 to 2.25 - ok for cover near center approaches from E/W
+ crateStack(-10, 18, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(10, -18, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(-10, -18, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(10, 18, 1.5, 1.2, 1.5, mat.wood);
 
- // --- MID LANE CHOKE (breaks pure long sightlines) ---
- container(-4, -6, 2.2, 3.5, mat.rust, 0.4);
- container(5, 6, 2.2, 3.5, mat.blue, -0.35);
- sandbags(0, -8, 3, 0);
- sandbags(0, 8, 3, 0);
+ // --- MID SNIPER / HOLD pockets near platforms ---
+ sandbags(-30, -12, 3, 0.3);
+ sandbags(-30, 12, 3, -0.3);
+ sandbags(30, -12, 3, -0.3);
+ sandbags(30, 12, 3, 0.3);
+ crateStack(-24, -16, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(24, 16, 1.5, 1.2, 1.5, mat.wood);
 
- // --- EXTRA TACTICAL PROPS ---
- crateStack(-30, 18, 1.8, 1.2, 1.6, mat.wood);
- crateStack(30, -18, 1.8, 1.2, 1.6, mat.wood);
- sandbags(-8, 0, 2, Math.PI / 2);
- sandbags(8, 0, 2, Math.PI / 2);
 
- // Decorative hazard strips near mid
- box(0, 0.08, -11, 6, 0.12, 0.6, mat.hazard, false, true);
- box(0, 0.08, 11, 6, 0.12, 0.6, mat.hazard, false, true);
+ // ===== EXTRA STRUCTURES: high walls / huts / container stacks =====
+ // Tall perimeter screens (not full box — open lanes remain)
+ highWall(-80, 0, 0.5, 14, 4.6);
+ highWall(80, 0, 0.5, 14, 4.6);
+ highWall(0, -44, 14, 0.5, 4.6);
+ highWall(0, 44, 14, 0.5, 4.6);
 
+ // Huts (outer + mid)
+ hut(-55, 22, 5.2, 4.2, 3.0, 0.2);
+ hut(-55, -22, 5.2, 4.2, 3.0, -0.15);
+ hut(55, 22, 5.2, 4.2, 3.0, -0.2);
+ hut(55, -22, 5.2, 4.2, 3.0, 0.15);
+ hut(-25, 36, 4.8, 4.0, 2.9, 0.1);
+ hut(25, -36, 4.8, 4.0, 2.9, -0.1);
+ hut(0, 18, 4.5, 3.8, 2.8, 0);  // north of tower, leave south ladder clear
+
+ // Container yards (stacked feel via multiple)
+ container(-78, 8, 6.2, 2.4, mat.blue, 0.05);
+ container(-78, -8, 6.2, 2.4, mat.rust, -0.05);
+ container(78, 8, 6.2, 2.4, mat.rust, -0.08);
+ container(78, -8, 6.2, 2.4, mat.blue, 0.08);
+ container(-50, 32, 5.5, 2.3, mat.blue, 0.3);
+ container(-50, -32, 5.5, 2.3, mat.rust, -0.25);
+ container(50, 32, 5.5, 2.3, mat.rust, -0.2);
+ container(50, -32, 5.5, 2.3, mat.blue, 0.22);
+ container(-18, 30, 4.5, 2.1, mat.rust, 0.15);
+ container(18, 30, 4.5, 2.1, mat.blue, -0.15);
+ container(-18, -30, 4.5, 2.1, mat.blue, -0.12);
+ container(18, -30, 4.5, 2.1, mat.rust, 0.12);
+ container(-35, -24, 5.0, 2.2, mat.blue, 0.4);
+ container(35, 24, 5.0, 2.2, mat.rust, -0.35);
+ container(-35, 24, 5.0, 2.2, mat.rust, -0.3);
+ container(35, -24, 5.0, 2.2, mat.blue, 0.28);
+
+ // More high walls as soft cover screens
+ highWall(-40, 28, 7, 0.4, 3.5);
+ highWall(40, -28, 7, 0.4, 3.5);
+ highWall(-40, -28, 7, 0.4, 3.5);
+ highWall(40, 28, 7, 0.4, 3.5);
+ highWall(-22, 8, 0.4, 5, 3.2);
+ highWall(22, -8, 0.4, 5, 3.2);
+ highWall(-15, -22, 6, 0.4, 3.0);
+ highWall(15, 22, 6, 0.4, 3.0);
+
+ // Crate clusters near new structures
+ crateStack(-72, 0, 1.7, 1.4, 1.6, mat.wood);
+ crateStack(72, 0, 1.7, 1.4, 1.6, mat.wood);
+ crateStack(-48, 20, 1.5, 1.2, 1.5, mat.wood);
+ crateStack(48, -20, 1.5, 1.2, 1.5, mat.wood);
+ sandbags(-60, 18, 3, 0.3);
+ sandbags(60, -18, 3, -0.3);
+ sandbags(-30, 32, 3, 0);
+ sandbags(30, -32, 3, 0);
+
+ // Decorative hazard near tower base (no collision)
+ box(0, 0.08, -12, 5, 0.1, 0.5, mat.hazard, false, true);
+ box(0, 0.08, 12, 5, 0.1, 0.5, mat.hazard, false, true);
 
  // ===== HARDPOINT ZONE VISUAL (glowing field) =====
  const hpZoneGroup = new THREE.Group();
  scene.add(hpZoneGroup);
- const hpRingMat = new THREE.MeshBasicMaterial({ color: 0xe45bcf, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
- const hpFillMat = new THREE.MeshBasicMaterial({ color: 0xb832b0, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
- const hpGlowMat = new THREE.MeshBasicMaterial({ color: 0xff79eb, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
- const hpHoldMat = new THREE.MeshBasicMaterial({ color: 0x5ec8ff, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
+ const hpRingMat = new THREE.MeshBasicMaterial({ color: 0xff79eb, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false });
+ const hpFillMat = new THREE.MeshBasicMaterial({ color: 0xe45bcf, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+ const hpGlowMat = new THREE.MeshBasicMaterial({ color: 0xff79eb, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
+ const hpHoldMat = new THREE.MeshBasicMaterial({ color: 0x5ec8ff, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false });
  let hpRing = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.2, 48), hpRingMat);
  hpRing.rotation.x = -Math.PI / 2; hpRing.position.y = 0.06; hpZoneGroup.add(hpRing);
  let hpFill = new THREE.Mesh(new THREE.CircleGeometry(3.9, 48), hpFillMat);
@@ -3158,6 +3400,24 @@ try {
  }
  hpZoneGroup.visible = false;
 
+ function getHardpointSurfaceY(zone) {
+   if (!zone) return 0.05;
+   // Center tower deck
+   if (zone.name === 'CENTER TOWER' || (Math.abs(zone.x) < 2 && Math.abs(zone.z) < 2)) {
+     return 6.22; // tall command tower deck
+   }
+   // Other elevated decks (bridge etc.)
+   let best = 0.05;
+   for (const c of colliders) {
+     if (c.type !== 'deck' && c.type !== 'platform') continue;
+     if ((c.top - c.bottom) > 1.0) continue; // skip tall volumes
+     const dx = Math.abs(zone.x - c.x), dz = Math.abs(zone.z - c.z);
+     if (dx < (c.hx || 1) + zone.r * 0.3 && dz < (c.hz || 1) + zone.r * 0.3) {
+       if (c.top > best) best = c.top + 0.04;
+     }
+   }
+   return best;
+ }
  function syncHardpointVisual() {
    const mode = window.__razeGameMode;
    if (mode !== 'HARDPOINT' || !window.__razeInBattle) {
@@ -3166,27 +3426,36 @@ try {
    }
    const zone = HARDPOINT_ZONES[hardpointZoneIndex] || HARDPOINT_ZONES[0];
    hpZoneGroup.visible = true;
-   hpZoneGroup.position.set(zone.x, 0, zone.z);
+   const surfaceY = getHardpointSurfaceY(zone);
+   hpZoneGroup.position.set(zone.x, surfaceY, zone.z);
    const r = zone.r || 4;
-   // rescale ring/fill approximately
    hpRing.scale.set(r / 4.0, r / 4.0, 1);
    hpFill.scale.set(r / 3.9, r / 3.9, 1);
    hpGlow.scale.set(r / 4.5, r / 4.5, 1);
+   // Brighter on elevated decks so glow is readable
+   const elevBoost = surfaceY > 1.0 ? 1.45 : 1.0;
    if (hardpointControlling) {
      hpFill.material = hpHoldMat;
+     hpFill.material.opacity = Math.min(0.55, 0.32 * elevBoost);
      hpRing.material.color.setHex(0x5ec8ff);
+     hpRing.material.opacity = 0.85;
      hpLight.color.setHex(0x5ec8ff);
-     hpLight.intensity = 2.1;
+     hpLight.intensity = 2.4 * elevBoost;
+     hpLight.distance = 22;
    } else {
      hpFill.material = hpFillMat;
-     hpRing.material.color.setHex(0xe45bcf);
+     hpFill.material.opacity = Math.min(0.45, 0.22 * elevBoost);
+     hpRing.material.color.setHex(0xff79eb);
+     hpRing.material.opacity = 0.8;
      hpLight.color.setHex(0xe45bcf);
-     hpLight.intensity = 1.35 + Math.sin(performance.now() * 0.004) * 0.35;
+     hpLight.intensity = (1.6 + Math.sin(performance.now() * 0.004) * 0.45) * elevBoost;
+     hpLight.distance = 20;
    }
+   hpLight.position.y = 1.2;
  }
 
- const SPAWN_WEST = {x: -40.0, z: 0.0, yaw: -Math.PI / 2};
- const SPAWN_EAST = {x: 40.0, z: 0.0, yaw: Math.PI / 2};
+ const SPAWN_WEST = {x: -62.0, z: 0.0, yaw: -Math.PI / 2};
+ const SPAWN_EAST = {x: 62.0, z: 0.0, yaw: Math.PI / 2};
  const player = {x: SPAWN_WEST.x, z: SPAWN_WEST.z, yaw: SPAWN_WEST.yaw, pitch: 0, jump: 0, vy: 0, grounded: true, posture: 0, floorY: 0, invulnTimer: 0};
 
  const BASE_MOVE_SPEED = 7.4;
@@ -3318,26 +3587,31 @@ try {
  function isGameStarted() {
   return Boolean(window.__razeInBattle) && !window.__razeOnlineWaiting;
  }
- function updateHUD(){
-  const mode = window.__razeGameMode || 'AI';
-  const ammoLine = `AMMO: ${ammo} / ${reserveAmmo}${reloading ? ' | RELOADING' : ''}`;
-  if (mode === 'ONLINE') {
-   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | ${kills} - ${opponentKills} (TO ${WIN_KILL_TARGET})<br>${ammoLine}`;
-  } else if (mode === 'TDM') {
-   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | TEAM ${teamKills} - ${enemyTeamKills} (TO ${TDM_SCORE_TARGET})<br>${ammoLine} | MY KILLS: ${kills}`;
-  } else if (mode === 'HARDPOINT') {
-   const zone = HARDPOINT_ZONES[hardpointZoneIndex] || HARDPOINT_ZONES[0];
-   const hold = hardpointControlling ? 'HOLDING' : 'OPEN';
-   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | ${Math.floor(hardpointScore)} - ${Math.floor(enemyHardpointScore)} (TO ${HARDPOINT_SCORE_TARGET})<br>${ammoLine} | ${zone.name} // ${hold}`;
-  } else if (mode === 'SURVIVAL') {
-   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | LIVES: ${survivalLives} | KILLS: ${kills}<br>${ammoLine}`;
-  } else {
-   const activeCount = bots.filter(b => b.alive).length;
-   const targetLabel = mode === 'TRAINING' ? 'TARGETS' : 'ENEMIES';
-   status.innerHTML = `${currentWeaponDef.name} | HP: ${playerHP} | KILLS: ${kills}<br>${ammoLine} | ${targetLabel}: ${activeCount}`;
+ function weaponIconSvg(id){
+  const stroke = '#e45bcf';
+  if (id === 'sniper') {
+    return `<svg viewBox="0 0 64 28" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="12" width="40" height="5" fill="#2a2030" stroke="${stroke}" stroke-width="1"/><rect x="44" y="10" width="14" height="4" fill="#3a3040" stroke="${stroke}" stroke-width="1"/><circle cx="22" cy="10" r="4" fill="none" stroke="${stroke}" stroke-width="1.5"/><rect x="12" y="17" width="4" height="7" fill="#333"/></svg>`;
   }
-  hpBar.style.width = playerHP + '%';
+  if (id === 'shotgun') {
+    return `<svg viewBox="0 0 64 28" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="12" width="36" height="6" rx="1" fill="#2a2030" stroke="${stroke}" stroke-width="1"/><rect x="42" y="13" width="14" height="4" fill="#3a3040"/><rect x="14" y="18" width="5" height="6" fill="#333"/></svg>`;
+  }
+  if (id === 'carbine') {
+    return `<svg viewBox="0 0 64 28" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="11" width="30" height="5" fill="#2a2030" stroke="${stroke}" stroke-width="1"/><rect x="38" y="12" width="16" height="3" fill="#3a3040"/><rect x="16" y="16" width="8" height="4" fill="#333"/><rect x="12" y="17" width="3" height="6" fill="#333"/></svg>`;
+  }
+  return `<svg viewBox="0 0 64 28" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="10" width="18" height="7" fill="#2a2030" stroke="${stroke}" stroke-width="1"/><rect x="36" y="12" width="12" height="3" fill="#3a3040"/><rect x="22" y="17" width="4" height="7" fill="#333"/></svg>`;
+ }
+ function updateHUD(){
+  status.innerHTML = `MY KILLS: ${kills}`;
+  hpBar.style.width = Math.max(0, Math.min(100, playerHP)) + '%';
   hpBar.style.background = playerHP <= 30 ? '#ff4768' : 'linear-gradient(90deg,#a52b9e,#e45bcf)';
+  const hpVal = document.getElementById('hpValue');
+  if (hpVal) hpVal.textContent = String(Math.max(0, Math.ceil(playerHP)));
+  const wName = document.getElementById('weaponNameHud');
+  const wAmmo = document.getElementById('weaponAmmoHud');
+  const wIcon = document.getElementById('weaponIcon');
+  if (wName) wName.textContent = (currentWeaponDef && currentWeaponDef.name) || activeWeaponId;
+  if (wAmmo) wAmmo.textContent = reloading ? 'REL...' : `${ammo} / ${reserveAmmo}`;
+  if (wIcon) wIcon.innerHTML = weaponIconSvg(activeWeaponId);
   if (typeof updateScoreBoard === 'function') updateScoreBoard();
  }
 
@@ -3465,6 +3739,7 @@ try {
  const pistolGroup = new THREE.Group(); weapon.add(pistolGroup);
  const carbineGroup = new THREE.Group(); weapon.add(carbineGroup);
  const shotgunGroup = new THREE.Group(); weapon.add(shotgunGroup);
+ const sniperGroup = new THREE.Group(); weapon.add(sniperGroup);
 
  const detailMetal = new THREE.MeshStandardMaterial({color: 0x727c87, metalness: 0.9, roughness: 0.24});
  const darkMetal = new THREE.MeshStandardMaterial({color: 0x1c2026, metalness: 0.85, roughness: 0.30});
@@ -3535,6 +3810,24 @@ try {
  const sGrip = new THREE.Mesh(new THREE.BoxGeometry(0.130, 0.25, 0.15), mat.polymer);
  sGrip.position.set(0, -0.14, 0.10); sGrip.rotation.x = 0.25; shotgunGroup.add(sGrip);
 
+ // LONGSHOT-50 sniper viewmodel
+ const nReceiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.095, 0.52), mat.black);
+ nReceiver.position.set(0, 0.07, -0.22); sniperGroup.add(nReceiver);
+ const nBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.72, 8), mat.metal);
+ nBarrel.rotation.x = Math.PI / 2; nBarrel.position.set(0, 0.08, -0.72); sniperGroup.add(nBarrel);
+ const nScope = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 10), mat.metal);
+ nScope.rotation.x = Math.PI / 2; nScope.position.set(0, 0.155, -0.18); sniperGroup.add(nScope);
+ const nScopeFront = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.038, 0.06, 10), mat.black);
+ nScopeFront.rotation.x = Math.PI / 2; nScopeFront.position.set(0, 0.155, -0.30); sniperGroup.add(nScopeFront);
+ const nStock = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.28), mat.polymer);
+ nStock.position.set(0, 0.02, 0.22); sniperGroup.add(nStock);
+ const nGrip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.13), mat.polymer);
+ nGrip.position.set(0, -0.12, 0.06); nGrip.rotation.x = 0.2; sniperGroup.add(nGrip);
+ const nMag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.1), mat.black);
+ nMag.position.set(0, -0.08, -0.08); sniperGroup.add(nMag);
+ const nBipod = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.08), mat.metal);
+ nBipod.position.set(0, 0.02, -0.55); sniperGroup.add(nBipod);
+
  function buildGripHands(longGun){
   const hands = new THREE.Group();
   const rPalm = new THREE.Mesh(new THREE.BoxGeometry(0.142, 0.105, 0.145), mat.glove);
@@ -3553,6 +3846,8 @@ try {
  pistolGroup.add(buildGripHands(false));
  carbineGroup.add(buildGripHands(true));
  shotgunGroup.add(buildGripHands(true));
+ sniperGroup.add(buildGripHands(true));
+ sniperGroup.visible = false;
 
  const flash = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), new THREE.MeshBasicMaterial({color: 0xffb3f5}));
  weapon.add(flash); flash.visible = false;
@@ -3563,7 +3858,8 @@ try {
  const aimPositions = {
   pistol: new THREE.Vector3(0.008, -0.194, -0.45),
   carbine: new THREE.Vector3(0.006, -0.176, -0.42),
-  shotgun: new THREE.Vector3(0.004, -0.168, -0.44)
+  shotgun: new THREE.Vector3(0.004, -0.168, -0.44),
+  sniper: new THREE.Vector3(0.0, -0.16, -0.40)
  };
  let currentAimPosition = aimPositions.pistol.clone();
 
@@ -3573,11 +3869,14 @@ try {
   pistolGroup.visible = activeWeaponId === 'pistol';
   carbineGroup.visible = activeWeaponId === 'carbine';
   shotgunGroup.visible = activeWeaponId === 'shotgun';
+  sniperGroup.visible = activeWeaponId === 'sniper';
   currentAimPosition.copy(aimPositions[activeWeaponId] || aimPositions.pistol);
-  const muzzleZ = activeWeaponId === 'pistol' ? -0.48 : -0.84;
+  const muzzleZ = activeWeaponId === 'pistol' ? -0.48 : (activeWeaponId === 'sniper' ? -1.05 : -0.84);
   flash.position.set(0, 0.082, muzzleZ);
   muzzleLight.position.set(0, 0.082, muzzleZ - 0.05);
   crosshairEl.classList.toggle('spread-wide', activeWeaponId === 'shotgun');
+  const scopeEl = document.getElementById('scopeOverlay');
+  if (scopeEl && activeWeaponId !== 'sniper') scopeEl.classList.remove('show');
 
   if (refillAmmo) {
    ammo = currentWeaponDef.magSize;
@@ -3730,6 +4029,7 @@ try {
   aimKick = Math.min(0.09, aimKick + currentWeaponDef.aimKickAdd);
   let nextShake = 0.014;
   if (activeWeaponId === 'shotgun') nextShake = 0.026;
+  if (activeWeaponId === 'sniper') nextShake = 0.04;
   cameraShake = Math.max(cameraShake, nextShake);
   slideTimer = 0.10;
   flash.visible = true;
@@ -3834,21 +4134,23 @@ try {
   return h;
  }
  function blocked(x, z, feet, height = getPlayerBodyHeight()){
+  const bodyTop = feet + height;
   for(const c of colliders){
    if(c.type === 'step') continue;
+   // Height overlap required for ALL colliders (elevated rails no longer block ground)
+   if(feet >= c.top - 0.06 || bodyTop <= c.bottom + 0.05) continue;
    const {d} = distToCollider(x, z, c);
    if(d >= radius) continue;
-   if(c.type === 'wall') return true;
-   if(feet >= c.top - 0.06 || feet + height <= c.bottom + 0.02) continue;
    return true;
   }
   return false;
  }
  function pushOutOfColliders(feet, height){
   const minClearance = radius + 0.10;
+  const bodyTop = feet + height;
   for(const c of colliders){
    if(c.type === 'step') continue;
-   if(c.type !== 'wall' && (feet >= c.top - 0.06 || feet + height <= c.bottom + 0.02)) continue;
+   if(feet >= c.top - 0.06 || bodyTop <= c.bottom + 0.05) continue;
    const {d, nx, nz} = distToCollider(player.x, player.z, c);
    const vx = player.x - nx, vz = player.z - nz;
    if(d < minClearance){
@@ -3986,10 +4288,10 @@ try {
   camera.rotation.set(player.pitch + aimKick, player.yaw, 0);
  }
 
- const ENEMY_SPAWNS = [[40.0, 0.0], [38.0, -12.0], [38.0, 12.0], [34.0, -5.0]];
- const ALLY_SPAWNS = [[-38.0, -10.0], [-38.0, 10.0], [-34.0, 0.0]];
+ const ENEMY_SPAWNS = [[60.0, 0.0], [58.0, -16.0], [58.0, 16.0], [52.0, -6.0]];
+ const ALLY_SPAWNS = [[-58.0, -12.0], [-58.0, 12.0], [-52.0, 0.0]];
  const TRAINING_SPAWNS = [[-20.0, -4.0], [-14.0, 3.0], [-8.0, -2.5], [-4.0, 4.0], [4.0, -3.0]];
- const botWaypoints = [[40, 0], [30, -16], [30, 16], [18, -10], [18, 10], [0, -20], [0, 20], [-18, -10], [-18, 10], [-30, -16], [-30, 16], [-40, 0], [12, 0], [-12, 0], [0, 0]];
+ const botWaypoints = [[55, 0], [42, -18], [42, 18], [30, 0], [0, -28], [0, 28], [-30, 0], [-42, -18], [-42, 18], [-55, 0], [-66, 30], [66, -30], [66, 30], [-66, -30], [18, 12], [-18, -12], [12, -20], [-12, 20], [0, 12], [0, -12]];
  const flankSides = [-1, 1, 0, -1];
  const invisibleHitMaterial = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, colorWrite: false, depthWrite: false, side: THREE.DoubleSide});
 
@@ -4068,12 +4370,24 @@ try {
   hitProxy(new THREE.BoxGeometry(1, 1, 1), 0, 1.12, 0, 0.56, 0.78, 0.42, false);
   hitProxy(new THREE.SphereGeometry(1, 10, 8), 0, 1.58, 0, 0.22, 0.24, 0.22, true);
 
-  const hpBack = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.075), new THREE.MeshBasicMaterial({color: 0x1e0914, side: THREE.DoubleSide}));
-  hpBack.position.set(0, 1.98, 0); group.add(hpBack);
-  const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.045), new THREE.MeshBasicMaterial({color: 0xe45bcf, side: THREE.DoubleSide}));
-  hpFill.position.set(0, 1.98, -0.006); group.add(hpFill);
+  const hpRoot = new THREE.Group();
+  hpRoot.position.set(0, 2.05, 0);
+  group.add(hpRoot);
+  const hpBack = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.7, 0.09),
+    new THREE.MeshBasicMaterial({ color: 0x12080e, side: THREE.DoubleSide, depthTest: true, depthWrite: false, transparent: true, opacity: 0.92 })
+  );
+  hpRoot.add(hpBack);
+  const hpFill = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.64, 0.055),
+    new THREE.MeshBasicMaterial({ color: 0xe45bcf, side: THREE.DoubleSide, depthTest: true, depthWrite: false, transparent: true, opacity: 1 })
+  );
+  hpFill.position.z = 0.01;
+  hpRoot.add(hpFill);
+  hpRoot.visible = false; // only when crosshair aims at this bot
 
-  return { group, hitMeshes, hpFill, torso: torsoGroup, head: headGroup, armL, armR, enemyGun, legPivotL, legPivotR, legL, legR };
+
+  return { group, hitMeshes, hpRoot, hpFill, torso: torsoGroup, head: headGroup, armL, armR, enemyGun, legPivotL, legPivotR, legL, legR };
  }
 
  function botBlocked(x, z, feetY = 0){
@@ -4096,7 +4410,8 @@ try {
     }
     continue;
    }
-   // walls and other solids
+   // walls and other solids — only if body overlaps height
+   if(feetY >= c.top - 0.06 || bodyTop <= c.bottom + 0.05) continue;
    const {d} = distToCollider(x, z, c);
    if(d < r) return true;
   }
@@ -4107,8 +4422,8 @@ try {
   for(let radiusStep = 0.5; radiusStep <= 7.0; radiusStep += 0.5){
    for(let i = 0; i < 16; i++){
     const a = (i / 16) * Math.PI * 2;
-    const sx = THREE.MathUtils.clamp(preferredX + Math.cos(a) * radiusStep, -54.0, 54.0);
-    const sz = THREE.MathUtils.clamp(preferredZ + Math.sin(a) * radiusStep, -30.0, 30.0);
+    const sx = THREE.MathUtils.clamp(preferredX + Math.cos(a) * radiusStep, -82.0, 82.0);
+    const sz = THREE.MathUtils.clamp(preferredZ + Math.sin(a) * radiusStep, -46.0, 46.0);
     if(!botBlocked(sx, sz, 0)) return {x: sx, z: sz};
    }
   }
@@ -4135,7 +4450,7 @@ try {
       }
     } catch(e) {}
   }
-  const weaponKeys = ['pistol', 'carbine', 'shotgun'];
+  const weaponKeys = ['pistol', 'carbine', 'shotgun', 'sniper'];
   const wKey = weaponKeys[Math.floor(Math.random() * weaponKeys.length)];
   const wdef = (typeof WEAPON_DEFS !== 'undefined' && WEAPON_DEFS[wKey]) ? WEAPON_DEFS[wKey] : { damage: 18, range: 20 };
   // visual weapon length by type
@@ -4487,7 +4802,7 @@ try {
      updateHUD();
     }
     rp.rig.hpFill.scale.x = Math.max(0, rp.hp / 100);
-    rp.rig.hpFill.position.x = -(1 - rp.hp / 100) * 0.29;
+    rp.rig.hpFill.position.x = -(1 - rp.hp / 100) * 0.32;
    } else if (msg.type === 'shoot') {
     if (typeof msg.mx === 'number' && typeof msg.dx === 'number') {
      const start = new THREE.Vector3(msg.mx, msg.my, msg.mz);
@@ -4616,12 +4931,18 @@ try {
   const hits = sightRaycaster.intersectObjects(worldTargets, false);
   return hits.length === 0;
  }
- function getBotFloorY(x, z){
+ function getBotFloorY(x, z, currentY = 0){
   let best = 0;
   for(const c of colliders){
    if(c.type !== 'platform' && c.type !== 'deck' && c.type !== 'step') continue;
+   // Rail-thin vertical slabs are not floors
+   if ((c.top - c.bottom) > 1.2 && c.type === 'deck') continue;
    const {d} = distToCollider(x, z, c);
-   if(d <= 0.55 && c.top > best) best = c.top;
+   if(d > 0.5) continue;
+   // Only surfaces within step reach of current height (prevents teleport onto tower)
+   if(c.top <= currentY + 0.85 && c.top >= currentY - 0.25){
+     if(c.top > best) best = c.top;
+   }
   }
   return best;
  }
@@ -4629,38 +4950,38 @@ try {
   const g = b.group;
   for(const lad of ladders){
    const d = Math.hypot(g.position.x - lad.x, g.position.z - lad.z);
-   if(d < lad.radius){
+   // Must be close to ladder (not whole tower footprint)
+   if(d < Math.min(lad.radius, 1.15)){
     b.sprint = false;
     b.slideT = 0;
     b.vy = 0;
     // near top → step onto landing
-    if(g.position.y >= lad.maxY - 0.35){
+    if(g.position.y >= lad.maxY - 0.4){
       const lx = lad.landX != null ? lad.landX : lad.x;
       const lz = lad.landZ != null ? lad.landZ : lad.z - 1.0;
       const ly = lad.landY != null ? lad.landY : lad.maxY;
-      g.position.x += (lx - g.position.x) * Math.min(1, 5 * dt);
-      g.position.z += (lz - g.position.z) * Math.min(1, 5 * dt);
-      g.position.y = Math.max(g.position.y, ly);
-      if (Math.hypot(g.position.x - lx, g.position.z - lz) < 0.45) {
-        g.position.y = ly;
+      g.position.x += (lx - g.position.x) * Math.min(1, 4 * dt);
+      g.position.z += (lz - g.position.z) * Math.min(1, 4 * dt);
+      g.position.y = ly;
+      if (Math.hypot(g.position.x - lx, g.position.z - lz) < 0.5) {
         b.grounded = true;
-        return false; // finished climb
+        return false;
       }
       b.grounded = true;
       return true;
     }
-    // climb up
+    // climb only while on ladder column (gradual)
     if(g.position.y < lad.maxY){
-      g.position.y = Math.min(lad.maxY, g.position.y + 3.4 * dt);
-      g.position.x += (lad.x - g.position.x) * Math.min(1, 5 * dt);
-      g.position.z += (lad.z - g.position.z) * Math.min(1, 5 * dt);
+      g.position.y = Math.min(lad.maxY, g.position.y + 2.6 * dt);
+      g.position.x += (lad.x - g.position.x) * Math.min(1, 6 * dt);
+      g.position.z += (lad.z - g.position.z) * Math.min(1, 6 * dt);
       b.grounded = false;
       return true;
     }
    }
   }
-  const floorNow = getBotFloorY(g.position.x, g.position.z);
-  if(b.grounded && floorNow > g.position.y + 0.05){
+  const floorNow = getBotFloorY(g.position.x, g.position.z, g.position.y);
+  if(b.grounded && floorNow > g.position.y + 0.05 && floorNow <= g.position.y + 0.85){
    g.position.y = floorNow;
   }
   return false;
@@ -4691,6 +5012,38 @@ try {
   return best;
  }
  let killcamOnEnd = null;
+
+ let pendingDeathRespawn = null;
+ let deathLoadoutOpen = false;
+ function openDeathLoadout(respawnFn) {
+  pendingDeathRespawn = respawnFn || null;
+  deathLoadoutOpen = true;
+  matchFrozen = true;
+  dead = true;
+  fireHeld = false; aiming = false; firePointer = null;
+  const el = document.getElementById('deathLoadout');
+  if (el) el.classList.add('show');
+  const scopeEl = document.getElementById('scopeOverlay');
+  if (scopeEl) scopeEl.classList.remove('show');
+ }
+ function closeDeathLoadout() {
+  deathLoadoutOpen = false;
+  const el = document.getElementById('deathLoadout');
+  if (el) el.classList.remove('show');
+ }
+ function confirmDeathRespawn() {
+  closeDeathLoadout();
+  const fn = pendingDeathRespawn;
+  pendingDeathRespawn = null;
+  if (fn) fn();
+ }
+ function openDeathWeaponLoadout() {
+  // reuse loadout modal during death screen
+  if (typeof refreshLoadoutUI === 'function') refreshLoadoutUI();
+  const modal = document.getElementById('loadoutModal');
+  if (modal) modal.classList.remove('hidden');
+  // keep death panel under modal
+ }
  function startDeathKillcam(attackerBot, onEnd) {
   if (killcamActive || prematchActive) {
     if (onEnd) onEnd();
@@ -4743,7 +5096,7 @@ try {
  function damageBot(bot, amount, isHeadshot = false){
   if(!bot.alive || bot.team === 'ally') return; // no team damage
   bot.hp -= amount; bot.hpFill.scale.x = Math.max(0, bot.hp / 100);
-  bot.hpFill.position.x = -(1 - bot.hp / 100) * 0.29;
+  bot.hpFill.position.x = -(1 - bot.hp / 100) * 0.32;
   if(bot.hp <= 0){
    bot.alive = false;
    spawnEnemyDustDissolve(bot.group.position);
@@ -4872,21 +5225,27 @@ try {
     if (survivalLives <= 0) {
       showResultScreen();
     } else {
-      // Respawn with remaining lives
-      playerHP = 100;
-      player.x = SPAWN_WEST.x;
-      player.z = SPAWN_WEST.z;
-      player.yaw = SPAWN_WEST.yaw;
-      player.pitch = 0;
-      player.jump = 0;
-      player.vy = 0;
-      player.floorY = 0;
-      player.grounded = true;
-      player.posture = 0;
-      player.invulnTimer = 2.5;
-      dead = false;
-      updateCamera();
-      updateHUD();
+      dead = true;
+      openDeathLoadout(() => {
+        playerHP = 100;
+        player.x = SPAWN_WEST.x;
+        player.z = SPAWN_WEST.z;
+        player.yaw = SPAWN_WEST.yaw;
+        player.pitch = 0;
+        player.jump = 0;
+        player.vy = 0;
+        player.floorY = 0;
+        player.grounded = true;
+        player.posture = 0;
+        player.invulnTimer = 2.5;
+        dead = false;
+        matchFrozen = false;
+        if (typeof syncWeaponVisual === 'function') {
+          syncWeaponVisual(window.__razeAccount.selectedWeapon || activeWeaponId, true);
+        }
+        updateCamera();
+        updateHUD();
+      });
     }
   } else if (window.__razeGameMode === 'TDM' || window.__razeGameMode === 'HARDPOINT') {
     enemyTeamKills++;
@@ -4903,17 +5262,24 @@ try {
       if (d < nd) { nd = d; nearest = b; }
     }
     startDeathKillcam(nearest, () => {
-      playerHP = 100;
-      player.x = SPAWN_WEST.x + (Math.random() - 0.5) * 5;
-      player.z = SPAWN_WEST.z + (Math.random() - 0.5) * 5;
-      player.yaw = SPAWN_WEST.yaw;
-      player.pitch = 0;
-      player.jump = 0; player.vy = 0; player.floorY = 0;
-      player.grounded = true; player.posture = 0;
-      player.invulnTimer = 2.2;
-      dead = false;
-      updateCamera();
-      updateHUD();
+      openDeathLoadout(() => {
+        playerHP = 100;
+        player.x = SPAWN_WEST.x + (Math.random() - 0.5) * 5;
+        player.z = SPAWN_WEST.z + (Math.random() - 0.5) * 5;
+        player.yaw = SPAWN_WEST.yaw;
+        player.pitch = 0;
+        player.jump = 0; player.vy = 0; player.floorY = 0;
+        player.grounded = true; player.posture = 0;
+        player.invulnTimer = 2.2;
+        dead = false;
+        matchFrozen = false;
+        // apply chosen loadout weapon + full mag
+        if (typeof syncWeaponVisual === 'function') {
+          syncWeaponVisual(window.__razeAccount.selectedWeapon || activeWeaponId, true);
+        }
+        updateCamera();
+        updateHUD();
+      });
     });
   } else {
     showResultScreen();
@@ -5060,7 +5426,7 @@ try {
 
   if (climbing) return;
 
-  const floorY = getBotFloorY(g.position.x, g.position.z);
+  const floorY = getBotFloorY(g.position.x, g.position.z, g.position.y);
   // Jump / gravity relative to floor under feet
   if (!b.grounded) {
     b.vy -= 20 * dt;
@@ -5230,7 +5596,7 @@ try {
             if (tgt && tgt.alive) {
               tgt.hp -= (b.weaponDmg || 10) + Math.floor(Math.random() * 5);
               tgt.hpFill.scale.x = Math.max(0, tgt.hp / 100);
-              tgt.hpFill.position.x = -(1 - Math.max(0, tgt.hp) / 100) * 0.29;
+              tgt.hpFill.position.x = -(1 - Math.max(0, tgt.hp) / 100) * 0.32;
               if (tgt.hp <= 0) {
                 tgt.alive = false; tgt.group.visible = false; tgt.respawn = 5.0;
                 spawnEnemyDustDissolve(tgt.group.position);
@@ -5256,6 +5622,36 @@ try {
  }
 
 
+ const hpAimRaycaster = new THREE.Raycaster();
+ function orientBotHpBars(list){
+  if (!camera) return;
+  const camPos = camera.position;
+  // Default: hide all
+  for (const b of list) {
+    if (!b || !b.hpRoot) continue;
+    b.hpRoot.visible = false;
+  }
+  // Center-crosshair ray: only show HP when aimed directly at a bot (blocked by walls)
+  hpAimRaycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const botMeshes = [];
+  for (const b of list) {
+    if (!b || !b.alive || !b.hitMeshes) continue;
+    for (const m of b.hitMeshes) botMeshes.push(m);
+  }
+  if (!botMeshes.length) return;
+  const hits = hpAimRaycaster.intersectObjects([...botMeshes, ...worldTargets], false);
+  if (!hits.length) return;
+  const hit = hits[0];
+  // Must hit bot first (not a wall in front)
+  if (!hit.object.userData || !hit.object.userData.bot) return;
+  const target = hit.object.userData.bot;
+  if (!target.alive || !target.hpRoot) return;
+  target.hpRoot.visible = true;
+  target.hpRoot.lookAt(camPos.x, target.group.position.y + 2.05, camPos.z);
+  const dist = camPos.distanceTo(target.group.position);
+  const s = THREE.MathUtils.clamp(dist / 16, 0.9, 2.6);
+  target.hpRoot.scale.setScalar(s);
+ }
  function updateBots(dt){
   const mode = window.__razeGameMode;
   if (mode === 'ONLINE') return;
@@ -5287,6 +5683,8 @@ try {
     const playerAlive = !dead && playerHP > 0;
     thinkCombatBot(b, { x: player.x, y: getPlayerTargetY(), z: player.z }, playerAlive, true, dt, mode);
   }
+  orientBotHpBars(bots);
+  orientBotHpBars(allyBots);
   updateHUD();
  }
 
@@ -5313,13 +5711,19 @@ try {
   fire.setPointerCapture(e.pointerId); firePointer = e.pointerId;
   fireLastX = e.clientX; fireLastY = e.clientY;
   aiming = true;
-  if (activeWeaponId === 'shotgun') {
+  if (activeWeaponId === 'shotgun' || activeWeaponId === 'sniper') {
    fireHeld = false;
    shotgunChargeReady = true;
   } else {
    fireHeld = true;
    shotgunChargeReady = false;
   }
+  const scopeEl = document.getElementById('scopeOverlay');
+  if (scopeEl) {
+    if (activeWeaponId === 'sniper') scopeEl.classList.add('show');
+    else scopeEl.classList.remove('show');
+  }
+  if (crosshairEl) crosshairEl.style.opacity = (activeWeaponId === 'sniper') ? '0' : '';
  });
  fire.addEventListener('pointermove', e => {
   if(e.pointerId !== firePointer || fireMode !== 'B') return;
@@ -5330,8 +5734,8 @@ try {
  });
  function endFire(e){
   if(e.pointerId !== firePointer) return;
-  // Shotgun: fire on release (mode A and B)
-  if (shotgunChargeReady && activeWeaponId === 'shotgun' && !reloading && !dead && ammo > 0 && !matchFrozen) {
+  // Shotgun / Sniper: fire on release (ADS while held)
+  if (shotgunChargeReady && (activeWeaponId === 'shotgun' || activeWeaponId === 'sniper') && !reloading && !dead && ammo > 0 && !matchFrozen) {
    fireHeld = true;
    tryFireWeapon();
    fireHeld = false;
@@ -5340,6 +5744,9 @@ try {
   fireHeld = false;
   aiming = false;
   shotgunChargeReady = false;
+  const scopeEl = document.getElementById('scopeOverlay');
+  if (scopeEl) scopeEl.classList.remove('show');
+  if (crosshairEl) crosshairEl.style.opacity = '';
  }
  fire.addEventListener('pointerup', endFire); fire.addEventListener('pointercancel', endFire);
 
@@ -5568,7 +5975,7 @@ try {
 
  function drawMinimap(){
   const W = mini.width, H = mini.height, cx = W / 2, cy = H / 2;
-  const scale = 1.85, c = Math.cos(player.yaw), s = Math.sin(player.yaw);
+  const scale = 1.15, c = Math.cos(player.yaw), s = Math.sin(player.yaw);
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#080510'; ctx.fillRect(0, 0, W, H);
   for(const o of colliders){
@@ -5790,7 +6197,15 @@ try {
 
  let last = performance.now();
  function loop(now){
-  requestAnimationFrame(loop);
+  
+ (function setupDeathLoadoutButtons(){
+  const lb = document.getElementById('deathLoadoutBtn');
+  const rb = document.getElementById('deathRespawnBtn');
+  if (lb) lb.addEventListener('click', function(e){ e.preventDefault(); openDeathWeaponLoadout(); });
+  if (rb) rb.addEventListener('click', function(e){ e.preventDefault(); confirmDeathRespawn(); });
+ })();
+
+ requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
 
   if (!isGameStarted() && !window.__razeOnlineWaiting) {
@@ -6021,6 +6436,17 @@ try {
 
   let targetFov = 82;
   if (aiming && !reloading) targetFov = currentWeaponDef.adsFov || 58;
+  // Sniper scope: hide gun mesh, show scope vignette
+  if (typeof sniperGroup !== 'undefined') {
+    const scoped = aiming && activeWeaponId === 'sniper' && !reloading;
+    weapon.visible = !scoped;
+    const scopeEl2 = document.getElementById('scopeOverlay');
+    if (scopeEl2) {
+      if (scoped) scopeEl2.classList.add('show');
+      else if (!aiming) scopeEl2.classList.remove('show');
+    }
+    if (crosshairEl) crosshairEl.style.opacity = scoped ? '0' : '';
+  }
   else if (sprinting) targetFov = 87;
   camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov + killFovKick, Math.min(1, dt * 16));
   camera.updateProjectionMatrix();
