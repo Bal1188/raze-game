@@ -5604,6 +5604,12 @@ try {
   ammo = currentWeaponDef.magSize; reserveAmmo = currentWeaponDef.reserveAmmo;
   resetReloadButtonUI();
   if (damageVignette) damageVignette.style.opacity = '0';
+  const dl = document.getElementById('deathLoadout');
+  if (dl) dl.classList.remove('show');
+  deathLoadoutOpen = false;
+  killcamActive = false;
+  const kcEl = document.getElementById('killcamOverlay');
+  if (kcEl) kcEl.classList.add('hidden');
   updateHUD();
  }
 
@@ -6758,31 +6764,80 @@ try {
  function startKillcam(attackerId){
   const dl = document.getElementById('deathLoadout');
   if (dl) dl.classList.add('show');
-  if (attackerId && attackerId.startsWith('bot_')) {
-    const idx = parseInt(attackerId.split('_')[1], 10);
+  deathLoadoutOpen = false;
+
+  killcamActive = false;
+  killcamTarget = null;
+  killcamTimer = 0;
+
+  // Bot killer
+  if (attackerId && String(attackerId).startsWith('bot_')) {
+    const idx = parseInt(String(attackerId).split('_')[1], 10);
     const b = bots.find(x => x.index === idx);
-    if (b && b.alive) {
+    if (b && b.group) {
       killcamActive = true;
-      killcamTimer = 1.6;
+      killcamTimer = 2.2;
       killcamTarget = b.group.position.clone();
-      const kcEl = document.getElementById('killcamOverlay');
-      if (kcEl) kcEl.classList.remove('hidden');
-      return;
+      killcamTarget.y = (b.group.position.y || 0) + 1.2;
     }
   }
-  respawner();
+
+  window.__razeLastKillerId = attackerId || null;
+  // Online remote killer
+  if (!killcamActive && window.__razeGameMode === 'ONLINE' && attackerId && typeof RazeNet !== 'undefined') {
+    const rp = RazeNet.remotePlayers && RazeNet.remotePlayers.get(attackerId);
+    if (rp && rp.rig && rp.rig.group) {
+      killcamActive = true;
+      killcamTimer = 2.8;
+      const g = rp.rig.group;
+      killcamTarget = new THREE.Vector3(g.position.x, (g.position.y || 0) + 1.25, g.position.z);
+    } else if (typeof attackerId === 'string') {
+      killcamActive = true;
+      killcamTimer = 2.4;
+      killcamTarget = new THREE.Vector3(player.x, (player.floorY || 0) + 1.4, player.z);
+    }
+  }
+
+  // Offline non-bot: short hold so loadout is usable, then respawn
+  if (!killcamActive) {
+    killcamActive = true;
+    killcamTimer = 2.2;
+    killcamTarget = new THREE.Vector3(player.x, (player.floorY || 0) + 1.4, player.z);
+  }
+
+  const kcEl = document.getElementById('killcamOverlay');
+  if (kcEl) kcEl.classList.remove('hidden');
  }
  function updateKillcam(dt){
   if (!killcamActive) return;
   killcamTimer -= dt;
   if (killcamTarget) {
-    camera.position.set(killcamTarget.x + 2.2, killcamTarget.y + 1.8, killcamTarget.z + 2.2);
-    camera.lookAt(killcamTarget.x, killcamTarget.y + 1.2, killcamTarget.z);
+    if (window.__razeGameMode === 'ONLINE' && window.__razeLastKillerId && typeof RazeNet !== 'undefined') {
+      const rp = RazeNet.remotePlayers.get(window.__razeLastKillerId);
+      if (rp && rp.rig && rp.rig.group) {
+        killcamTarget.set(rp.rig.group.position.x, (rp.rig.group.position.y || 0) + 1.25, rp.rig.group.position.z);
+      }
+    }
+    const t = killcamTarget;
+    const ang = performance.now() * 0.0007;
+    camera.position.set(
+      t.x + Math.cos(ang) * 2.4,
+      t.y + 1.1,
+      t.z + Math.sin(ang) * 2.4
+    );
+    camera.lookAt(t.x, t.y, t.z);
   }
   if (killcamTimer <= 0) {
     killcamActive = false;
     const kcEl = document.getElementById('killcamOverlay');
     if (kcEl) kcEl.classList.add('hidden');
+    // If user still has death loadout open choosing weapon, wait for RESPAWN button
+    if (deathLoadoutOpen) return;
+    const dl = document.getElementById('deathLoadout');
+    if (dl) dl.classList.remove('show');
+    if (typeof syncWeaponVisual === 'function') {
+      syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
+    }
     respawner();
   }
  }
@@ -7101,6 +7156,9 @@ try {
  if (drBtn) {
   drBtn.addEventListener('click', () => {
     deathLoadoutOpen = false;
+    killcamActive = false;
+    const kcEl = document.getElementById('killcamOverlay');
+    if (kcEl) kcEl.classList.add('hidden');
     const dl = document.getElementById('deathLoadout');
     if (dl) dl.classList.remove('show');
     syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
