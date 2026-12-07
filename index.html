@@ -687,6 +687,45 @@ canvas {
   box-shadow: 0 0 16px rgba(228, 91, 207, 0.55);
 }
 
+/* Default control placement for landscape (overridden by saved layoutLandscape) */
+@media (orientation: landscape) {
+  #moveZone {
+    width: 38%;
+  }
+  #look {
+    width: 62%;
+  }
+  #fire {
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 78px;
+    height: 78px;
+    font-size: 13px;
+  }
+  #jump {
+    right: calc(max(18px, env(safe-area-inset-right)) + 92px);
+    bottom: max(22px, env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+  }
+  #crouch {
+    right: calc(max(18px, env(safe-area-inset-right)) + 152px);
+    bottom: max(22px, env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+  }
+  #reload {
+    right: max(18px, env(safe-area-inset-right));
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 90px);
+    width: 64px;
+    height: 44px;
+  }
+  #moveIndicator {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
 #settingsBtn {
   position: fixed;
   right: 14px;
@@ -1657,7 +1696,12 @@ canvas {
     <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:#c4a8c5;">ROOM LOBBY</div>
     <div id="lobbyRoomCode" style="font-family:Orbitron,sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;color:#e45bcf;margin:8px 0 4px;">ROOM // ----</div>
     <div id="lobbyModeLabel" style="font-size:11px;color:#c4a8c5;margin-bottom:12px;">MODE // TEAM DEATHMATCH</div>
-    <div id="lobbyPlayerList" style="background:rgba(0,0,0,0.35);border:1px solid #483045;padding:10px;min-height:120px;margin-bottom:12px;font-size:12px;line-height:1.7;color:#f5eff8;"></div>
+    <div id="lobbyPlayerList" style="background:rgba(0,0,0,0.35);border:1px solid #483045;padding:10px;min-height:120px;margin-bottom:10px;font-size:12px;line-height:1.7;color:#f5eff8;"></div>
+    <div style="font-size:10px;color:#c4a8c5;letter-spacing:1px;margin-bottom:6px;">自分のチームを選択</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <button type="button" class="panelBtn" id="lobbyTeamWestBtn" onclick="requestLobbyTeam('WEST')" style="border-color:#3a8ecf;color:#8fd0ff;">BLUE // WEST</button>
+      <button type="button" class="panelBtn" id="lobbyTeamEastBtn" onclick="requestLobbyTeam('EAST')" style="border-color:#cf3a5a;color:#ff9aad;">RED // EAST</button>
+    </div>
     <div id="lobbyStatus" style="font-size:11px;color:#c4a8c5;margin-bottom:12px;min-height:18px;">メンバーを待っています…</div>
     <button class="panelBtn" type="button" style="margin-bottom:8px;" onclick="openLoadoutModal()">LOADOUT を変更</button>
     <button class="close-btn" type="button" id="lobbyStartBtn" style="display:none;" onclick="hostStartOnlineMatch()">START MATCH</button>
@@ -1694,9 +1738,11 @@ canvas {
     <input id="sensitivity" type="range" min="10" max="100" step="5" value="50">
 
     <div id="inGameLayoutControls" style="display:none;margin-top:10px;">
-      <button class="panelBtn" id="editLayout" type="button">配置を変更する</button>
-      <button class="panelBtn" id="saveLayout" type="button">配置を保存</button>
-      <button class="panelBtn" id="resetLayout" type="button">配置を初期状態に戻す</button>
+      <div style="font-size:10px;color:#c4a8c5;letter-spacing:1px;margin-bottom:6px;">ボタン配置（縦 / 横で別保存）</div>
+      <div id="layoutOrientLabel" style="font-size:11px;color:#e45bcf;margin-bottom:8px;font-family:Orbitron,sans-serif;letter-spacing:1px;">現在: 縦画面</div>
+      <button class="panelBtn" id="editLayout" type="button">この向きの配置を変更</button>
+      <button class="panelBtn" id="saveLayout" type="button">この向きの配置を保存</button>
+      <button class="panelBtn" id="resetLayout" type="button">この向きを初期配置に戻す</button>
       <button class="panelBtn" id="abortMatchBtn" type="button" style="border-color:#9e3a91;color:#f5eff8;">ホーム画面へ戻る</button>
     </div>
 
@@ -1909,7 +1955,9 @@ function createDefaultAccount() {
       graphics: 'HIGH',
       fireMode: 'B',
       sensitivity: 50,
-      layout: {}
+      layout: {},
+      layoutPortrait: {},
+      layoutLandscape: {}
     }
   };
 }
@@ -2133,15 +2181,31 @@ function updateLobbyUI(players, isHost, mode, roomCode, scoreTarget) {
   }
   if (!list) return;
   const arr = players || [];
+  const myId = window.__razeAccount && window.__razeAccount.playerId;
+  let mySide = null;
   if (!arr.length) {
     list.innerHTML = '<span style="color:#85808e;">接続中…</span>';
   } else {
-    list.innerHTML = arr.map((p, i) => {
-      const sideColor = p.side === 'WEST' ? '#6cf' : '#f66';
+    const west = arr.filter(p => p.side === 'WEST');
+    const east = arr.filter(p => p.side === 'EAST');
+    const row = (p) => {
       const hostTag = p.isHost ? ' <span style="color:#e45bcf;">[HOST]</span>' : '';
-      const you = (p.id === (window.__razeAccount && window.__razeAccount.playerId)) ? ' (YOU)' : '';
-      return `<div><span style="color:${sideColor};">●</span> ${p.name || 'OPERATOR'}${you}${hostTag} <span style="color:#85808e;font-size:10px;">${p.side}</span></div>`;
-    }).join('');
+      const you = (p.id === myId) ? ' <span style="color:#fff;">(YOU)</span>' : '';
+      if (p.id === myId) mySide = p.side;
+      return `<div style="padding:2px 0;">${p.name || 'OPERATOR'}${you}${hostTag}</div>`;
+    };
+    list.innerHTML =
+      `<div style="margin-bottom:8px;"><div style="color:#6cf;font-size:10px;letter-spacing:1px;margin-bottom:2px;">BLUE // WEST（${west.length}）</div>${west.map(row).join('') || '<div style="color:#555;font-size:11px;">—</div>'}</div>` +
+      `<div><div style="color:#f66;font-size:10px;letter-spacing:1px;margin-bottom:2px;">RED // EAST（${east.length}）</div>${east.map(row).join('') || '<div style="color:#555;font-size:11px;">—</div>'}</div>`;
+  }
+  const westBtn = document.getElementById('lobbyTeamWestBtn');
+  const eastBtn = document.getElementById('lobbyTeamEastBtn');
+  if (westBtn && eastBtn) {
+    const side = mySide || (typeof RazeNet !== 'undefined' ? RazeNet.mySide : 'WEST');
+    westBtn.classList.toggle('selected', side === 'WEST');
+    eastBtn.classList.toggle('selected', side === 'EAST');
+    westBtn.style.boxShadow = side === 'WEST' ? '0 0 12px rgba(80,160,255,0.35)' : 'none';
+    eastBtn.style.boxShadow = side === 'EAST' ? '0 0 12px rgba(255,80,120,0.35)' : 'none';
   }
   if (status) {
     status.textContent = isHost
@@ -2225,6 +2289,20 @@ function hostStartOnlineMatch() {
   }
 }
 
+function requestLobbyTeam(side) {
+  const s = side === 'EAST' ? 'EAST' : 'WEST';
+  if (typeof RazeNet === 'undefined' || !RazeNet.roomCode) return;
+  if (RazeNet.isHost) {
+    RazeNet.setPlayerSide(window.__razeAccount.playerId, s);
+  } else {
+    RazeNet.send({
+      type: 'request_team',
+      id: window.__razeAccount.playerId,
+      side: s
+    });
+  }
+}
+
 function leaveOnlineLobby() {
   if (typeof RazeNet !== 'undefined') RazeNet.disconnect();
   hideRoomLobby();
@@ -2287,6 +2365,7 @@ function openSettings() {
   if (layoutCtrl) {
     layoutCtrl.style.display = (window.__razeInBattle || window.__razeOnlineWaiting) ? 'block' : 'none';
   }
+  if (typeof updateLayoutOrientLabel === 'function') updateLayoutOrientLabel();
   document.getElementById('settingsModal').classList.remove('hidden');
 }
 
@@ -4589,7 +4668,12 @@ try {
    attack: 0.5 + Math.random(), walk: Math.random() * 6, respawn: 0,
    state: 'search', lastSeen: null, searchTimer: 0, coverTarget: null, coverHold: 0,
    flankTarget: null, flankTimer: 0, patrolWait: 0, stuckTimer: 0,
-   aiState: 'search', aiTimer: Math.random()
+   aiState: 'search', aiTimer: Math.random(),
+   // movement style
+   grounded: true, vy: 0, sprinting: false,
+   slideTime: 0, slideCooldown: 0, slideDX: 0, slideDZ: 0,
+   jumpCooldown: 0.4 + Math.random() * 1.2,
+   stepAccum: 0, lastMoveSpeed: 0
   };
   for(const m of bot.hitMeshes) m.userData.bot = bot;
   if (team === 'ally') allyBots.push(bot);
@@ -4749,6 +4833,10 @@ try {
       this.handleJoinLobby(msg, c);
       return;
      }
+     if (msg && msg.type === 'request_team') {
+      this.setPlayerSide(msg.id, msg.side === 'EAST' ? 'EAST' : 'WEST');
+      return;
+     }
      if (msg && (msg.type === 'state' || msg.type === 'shoot' || msg.type === 'hit' ||
                  msg.type === 'kill_update' || msg.type === 'player_killed' || msg.type === 'footstep')) {
       this.relayFromGuest(msg, c);
@@ -4780,15 +4868,18 @@ try {
 
   handleJoinLobby(msg, fromConn) {
    if (!msg || !msg.id) return;
-   // Assign side balancing teams
+   this.rebuildLobbyFromKnown();
+   // Prefer requested side, else balance
    const westCount = this.lobbyPlayers.filter(p => p.side === 'WEST').length;
    const eastCount = this.lobbyPlayers.filter(p => p.side === 'EAST').length;
-   let side = westCount <= eastCount ? 'WEST' : 'EAST';
-   // Host is always WEST slot 0 conceptually
+   let side = (msg.side === 'EAST' || msg.side === 'WEST')
+     ? msg.side
+     : (westCount <= eastCount ? 'WEST' : 'EAST');
    const existing = this.lobbyPlayers.find(p => p.id === msg.id);
    if (existing) {
      existing.name = msg.name || existing.name;
      existing.conn = fromConn;
+     if (msg.side === 'EAST' || msg.side === 'WEST') existing.side = msg.side;
    } else {
      if (this.lobbyPlayers.length >= this.MAX_PLAYERS) {
       this.sendToConn(fromConn, { type: 'room_full' });
@@ -4806,17 +4897,48 @@ try {
    this.broadcastLobby();
   },
 
+  setPlayerSide(playerId, side) {
+   if (!this.isHost) return;
+   const s = side === 'EAST' ? 'EAST' : 'WEST';
+   this.rebuildLobbyFromKnown();
+   let p = this.lobbyPlayers.find(x => x.id === playerId);
+   if (!p) {
+     // Host self may already exist
+     if (playerId === window.__razeAccount.playerId) {
+       this.lobbyPlayers.unshift({
+         id: playerId,
+         name: window.__razeAccount.name || 'OPERATOR',
+         side: s,
+         isHost: true,
+         conn: null
+       });
+       p = this.lobbyPlayers[0];
+     } else {
+       return;
+     }
+   }
+   p.side = s;
+   if (playerId === window.__razeAccount.playerId) {
+     this.mySide = s;
+   }
+   this.broadcastLobby();
+  },
+
   rebuildLobbyFromKnown() {
    // Ensure host is in list
    const hid = window.__razeAccount.playerId;
-   if (!this.lobbyPlayers.find(p => p.id === hid)) {
+   const existing = this.lobbyPlayers.find(p => p.id === hid);
+   if (!existing) {
     this.lobbyPlayers.unshift({
      id: hid,
      name: window.__razeAccount.name || 'OPERATOR',
-     side: 'WEST',
+     side: this.mySide || 'WEST',
      isHost: true,
      conn: null
     });
+   } else {
+    existing.isHost = true;
+    existing.name = window.__razeAccount.name || existing.name;
    }
   },
 
@@ -5204,16 +5326,16 @@ try {
 
    if (msg.type === 'footstep') {
     if (this.isSelfId(msg.id)) return;
-    // Only useful as intel for enemies; allies optional
     const rp = this.remotePlayers.get(msg.id);
     if (!rp) return;
-    const dx = (msg.x || rp.targetPos.x) - player.x;
-    const dz = (msg.z || rp.targetPos.z) - player.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist > 42) return; // too far to hear
-    if (typeof sfx !== 'undefined' && sfx.step) {
-      // volume cue via rate of calls; play step for awareness
-      sfx.step(!!msg.heavy);
+    const fx = (typeof msg.x === 'number') ? msg.x : rp.targetPos.x;
+    const fz = (typeof msg.z === 'number') ? msg.z : rp.targetPos.z;
+    const dist = Math.hypot(fx - player.x, fz - player.z);
+    if (dist > 42) return;
+    if (typeof sfx !== 'undefined' && sfx.step) sfx.step(!!msg.heavy);
+    // Enemies only appear on minimap when heard
+    if (rp.side !== this.mySide) {
+      hearContact(msg.id, fx, fz, 'enemy', msg.heavy ? 1.7 : 1.2);
     }
     return;
    }
@@ -5574,7 +5696,7 @@ try {
  }
  function moveBotToward(bot, tx, tz, speed, dt){
   const dx = tx - bot.group.position.x, dz = tz - bot.group.position.z, dist = Math.hypot(dx, dz);
-  if(dist < 0.05) return;
+  if(dist < 0.05) { bot.lastMoveSpeed = 0; return false; }
   const step = Math.min(dist, speed * dt);
   const ux = dx / dist, uz = dz / dist;
   const curFeet = bot.group.position.y || 0;
@@ -5609,24 +5731,105 @@ try {
    }
   }
   if(moved){
-   bot.group.position.y = THREE.MathUtils.lerp(curFeet, nextFeet, Math.min(1, dt * 14));
+   if (bot.grounded) {
+     bot.group.position.y = THREE.MathUtils.lerp(curFeet, nextFeet, Math.min(1, dt * 14));
+   }
    bot.stuckTimer = 0;
+   bot.lastMoveSpeed = speed;
   }else{
+   bot.lastMoveSpeed = 0;
    bot.stuckTimer += dt;
    if(bot.stuckTimer > 0.8){
     bot.stuckTimer = 0; bot.coverTarget = null; bot.flankTarget = null;
     bot.waypoint = (bot.waypoint + 1) % botWaypoints.length;
    }
   }
+  return moved;
+ }
+
+ function updateBotLocomotion(bot, dt, wantMove){
+  if (bot.slideCooldown > 0) bot.slideCooldown = Math.max(0, bot.slideCooldown - dt);
+  if (bot.jumpCooldown > 0) bot.jumpCooldown = Math.max(0, bot.jumpCooldown - dt);
+
+  // Vertical physics
+  if (!bot.grounded) {
+    bot.vy -= 17.5 * dt;
+    bot.group.position.y += bot.vy * dt;
+    if (bot.group.position.y <= 0) {
+      bot.group.position.y = 0;
+      bot.vy = 0;
+      bot.grounded = true;
+    }
+  }
+
+  // Slide motion
+  if (bot.slideTime > 0) {
+    bot.slideTime -= dt;
+    const damp = Math.max(0.25, bot.slideTime / 0.56);
+    const spd = 11.2 * damp;
+    moveBotToward(bot, bot.group.position.x + bot.slideDX * 2, bot.group.position.z + bot.slideDZ * 2, spd, dt);
+    bot.sprinting = false;
+    if (bot.slideTime <= 0) bot.slideTime = 0;
+    return true;
+  }
+
+  // Opportunistic sprint / jump / slide while chasing or flanking
+  const aggressive = (bot.state === 'engage' || bot.state === 'flank' || bot.state === 'search');
+  bot.sprinting = !!(wantMove && aggressive && bot.grounded && bot.hp > 30 && Math.random() < 0.012 + (aggressive ? 0.01 : 0));
+  // keep sprint for a short window
+  if (bot._sprintHold > 0) {
+    bot._sprintHold -= dt;
+    bot.sprinting = wantMove && bot.grounded && bot.slideTime <= 0;
+  } else if (bot.sprinting) {
+    bot._sprintHold = 0.7 + Math.random() * 1.1;
+  }
+
+  if (wantMove && bot.grounded && bot.slideTime <= 0 && bot.slideCooldown <= 0 && aggressive && Math.random() < 0.004) {
+    // start slide toward current facing
+    const yaw = bot.group.rotation.y;
+    bot.slideDX = -Math.sin(yaw);
+    bot.slideDZ = -Math.cos(yaw);
+    bot.slideTime = 0.52;
+    bot.slideCooldown = 1.1;
+    bot.sprinting = false;
+    return true;
+  }
+
+  if (wantMove && bot.grounded && bot.jumpCooldown <= 0 && aggressive && Math.random() < 0.0035) {
+    bot.grounded = false;
+    bot.vy = 5.6 + Math.random() * 0.8;
+    bot.jumpCooldown = 1.4 + Math.random() * 1.6;
+  }
+
+  return bot.slideTime > 0;
  }
  function animateBotBody(bot, moving, dt){
-  if(moving){ bot.walk += dt * 9.5; }
-  const swing = moving ? Math.sin(bot.walk) * 0.62 : 0;
-  bot.legPivotL.rotation.x = swing; bot.legPivotR.rotation.x = -swing;
-  bot.legL.knee.rotation.x = moving ? Math.max(0, -Math.cos(bot.walk)) * 0.35 : 0;
-  bot.legR.knee.rotation.x = moving ? Math.max(0, Math.cos(bot.walk)) * 0.35 : 0;
-  bot.torso.position.y = 1.12 + (moving ? Math.abs(Math.sin(bot.walk)) * 0.035 : 0);
-  bot.head.position.y = 1.56 + (moving ? Math.abs(Math.sin(bot.walk)) * 0.035 : 0);
+  const sliding = bot.slideTime > 0;
+  const airborne = !bot.grounded;
+  const rate = bot.sprinting ? 13.5 : 9.5;
+  if(moving && !sliding){ bot.walk += dt * rate; }
+  if (sliding) {
+    bot.legPivotL.rotation.x = THREE.MathUtils.lerp(bot.legPivotL.rotation.x, 0.9, Math.min(1, dt * 12));
+    bot.legPivotR.rotation.x = THREE.MathUtils.lerp(bot.legPivotR.rotation.x, 0.55, Math.min(1, dt * 12));
+    bot.torso.rotation.x = THREE.MathUtils.lerp(bot.torso.rotation.x || 0, 0.55, Math.min(1, dt * 10));
+    bot.torso.position.y = THREE.MathUtils.lerp(bot.torso.position.y, 0.78, Math.min(1, dt * 10));
+    bot.head.position.y = THREE.MathUtils.lerp(bot.head.position.y, 1.22, Math.min(1, dt * 10));
+  } else if (airborne) {
+    bot.legPivotL.rotation.x = THREE.MathUtils.lerp(bot.legPivotL.rotation.x, 0.35, Math.min(1, dt * 8));
+    bot.legPivotR.rotation.x = THREE.MathUtils.lerp(bot.legPivotR.rotation.x, -0.25, Math.min(1, dt * 8));
+    bot.torso.rotation.x = THREE.MathUtils.lerp(bot.torso.rotation.x || 0, -0.08, Math.min(1, dt * 8));
+    bot.torso.position.y = 1.12;
+    bot.head.position.y = 1.56;
+  } else {
+    const swing = moving ? Math.sin(bot.walk) * (bot.sprinting ? 0.78 : 0.62) : 0;
+    bot.legPivotL.rotation.x = swing;
+    bot.legPivotR.rotation.x = -swing;
+    bot.legL.knee.rotation.x = moving ? Math.max(0, -Math.cos(bot.walk)) * 0.35 : 0;
+    bot.legR.knee.rotation.x = moving ? Math.max(0, Math.cos(bot.walk)) * 0.35 : 0;
+    bot.torso.rotation.x = THREE.MathUtils.lerp(bot.torso.rotation.x || 0, 0, Math.min(1, dt * 10));
+    bot.torso.position.y = 1.12 + (moving ? Math.abs(Math.sin(bot.walk)) * (bot.sprinting ? 0.05 : 0.035) : 0);
+    bot.head.position.y = 1.56 + (moving ? Math.abs(Math.sin(bot.walk)) * (bot.sprinting ? 0.05 : 0.035) : 0);
+  }
  }
  function updateBotHealthBar(bot){
   if(!bot.hpRoot || !bot.hpFill) return;
@@ -5704,6 +5907,9 @@ try {
 
   bot.attack -= dt;
   let moving = false;
+  // Pre-roll locomotion so sprint/slide/jump can apply this frame
+  const wantLoco = (bot.state === 'engage' || bot.state === 'flank' || bot.state === 'search' || bot.state === 'patrol');
+  updateBotLocomotion(bot, dt, wantLoco);
 
   if(bot.state === 'engage' && canSeePlayer && targetPos){
    const aimYaw = Math.atan2(-(targetPos.x - bx), -(targetPos.z - bz));
@@ -5713,15 +5919,15 @@ try {
    bot.group.rotation.y += diff * Math.min(1, dt * 11);
 
    if(distToPlayer > 14){
-    moveBotToward(bot, targetPos.x, targetPos.z, 3.3, dt); moving = true;
+    moveBotToward(bot, targetPos.x, targetPos.z, bot.sprinting ? 5.0 : 3.3, dt); moving = true;
    }else if(distToPlayer < 4.5){
-    moveBotToward(bot, bx - (targetPos.x - bx) * 0.4, bz - (targetPos.z - bz) * 0.4, 2.4, dt); moving = true;
+    moveBotToward(bot, bx - (targetPos.x - bx) * 0.4, bz - (targetPos.z - bz) * 0.4, bot.sprinting ? 3.6 : 2.4, dt); moving = true;
    }else{
     const strafeDir = ((bot.index + Math.floor(performance.now() / 1600)) % 2 === 0) ? 1 : -1;
     const len = distToPlayer || 1;
     const sx = bx + (-(targetPos.z - bz) / len) * strafeDir * 2.2;
     const sz = bz + ((targetPos.x - bx) / len) * strafeDir * 2.2;
-    moveBotToward(bot, sx, sz, 2.3, dt); moving = true;
+    moveBotToward(bot, sx, sz, bot.sprinting ? 3.5 : 2.3, dt); moving = true;
    }
 
    if(bot.hp <= 45 && !bot.coverTarget){
@@ -5755,7 +5961,7 @@ try {
    }else{
     const dCov = Math.hypot(bot.coverTarget.x - bx, bot.coverTarget.z - bz);
     if(dCov > 0.45){
-     moveBotToward(bot, bot.coverTarget.x, bot.coverTarget.z, 3.8, dt); moving = true;
+     moveBotToward(bot, bot.coverTarget.x, bot.coverTarget.z, bot.sprinting ? 5.2 : 3.8, dt); moving = true;
      bot.group.rotation.y = Math.atan2(-(bot.coverTarget.x - bx), -(bot.coverTarget.z - bz));
     }else{
      bot.coverHold -= dt;
@@ -5773,14 +5979,14 @@ try {
     bot.flankTimer -= dt;
     const dFlk = Math.hypot(bot.flankTarget.x - bx, bot.flankTarget.z - bz);
     if(dFlk > 0.5 && bot.flankTimer > 0){
-     moveBotToward(bot, bot.flankTarget.x, bot.flankTarget.z, 3.7, dt); moving = true;
+     moveBotToward(bot, bot.flankTarget.x, bot.flankTarget.z, bot.sprinting ? 5.4 : 3.7, dt); moving = true;
      bot.group.rotation.y = Math.atan2(-(bot.flankTarget.x - bx), -(bot.flankTarget.z - bz));
     }else{ bot.flankTarget = null; bot.state = canSeePlayer ? 'engage' : 'search'; }
    }
   }else if(bot.state === 'search' && bot.lastSeen){
    const dSearch = Math.hypot(bot.lastSeen.x - bx, bot.lastSeen.z - bz);
    if(dSearch > 0.7){
-    moveBotToward(bot, bot.lastSeen.x, bot.lastSeen.z, 3.2, dt); moving = true;
+    moveBotToward(bot, bot.lastSeen.x, bot.lastSeen.z, bot.sprinting ? 4.8 : 3.2, dt); moving = true;
     bot.group.rotation.y = Math.atan2(-(bot.lastSeen.x - bx), -(bot.lastSeen.z - bz));
    }else{ bot.group.rotation.y += dt * 2.2; }
   }else{
@@ -5794,16 +6000,42 @@ try {
     bot.patrolWait += dt;
     if(bot.patrolWait >= 0.7){ bot.patrolWait = 0; bot.waypoint = (bot.waypoint + 1) % botWaypoints.length; }
    }else{
-    moveBotToward(bot, wp[0], wp[1], 2.9, dt); moving = true;
+    moveBotToward(bot, wp[0], wp[1], bot.sprinting ? 4.4 : 2.9, dt); moving = true;
     bot.group.rotation.y = Math.atan2(-(wp[0] - bx), -(wp[1] - bz));
    }
   }
   if(bot.flankTimer > 0) bot.flankTimer -= dt;
-  animateBotBody(bot, moving, dt);
+
+  // Footstep audio + minimap reveal when enemy runs nearby
+  if (moving && bot.grounded && bot.slideTime <= 0) {
+    const spd = bot.sprinting ? 1.0 : 0.55;
+    bot.stepAccum = (bot.stepAccum || 0) + dt * spd;
+    const interval = bot.sprinting ? 0.28 : 0.42;
+    if (bot.stepAccum >= interval) {
+      bot.stepAccum = 0;
+      const dist = Math.hypot(bot.group.position.x - player.x, bot.group.position.z - player.z);
+      if (dist < (bot.sprinting ? 28 : 16)) {
+        if (typeof sfx !== 'undefined' && sfx.step) sfx.step(bot.group.position.y > 0.1);
+        if (bot.team !== 'ally') {
+          hearContact('bot_' + bot.index, bot.group.position.x, bot.group.position.z, 'enemy', bot.sprinting ? 1.6 : 1.1);
+        }
+      }
+    }
+  }
+
+  animateBotBody(bot, moving || bot.slideTime > 0, dt);
  }
 
  const minimapCanvas = document.getElementById('minimapCanvas');
  const minimapCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
+ // Sound-based enemy reveals on minimap: id -> {x,z,until,team}
+ const heardContacts = new Map();
+ function hearContact(id, x, z, team, durationSec){
+  const until = performance.now() / 1000 + (durationSec || 1.3);
+  heardContacts.set(String(id), { x, z, until, team: team || 'enemy' });
+ }
+ window.__razeHearContact = hearContact;
+
  function drawMinimap(){
   if (!minimapCtx || !minimapCanvas) return;
   const w = minimapCanvas.width, h = minimapCanvas.height;
@@ -5830,27 +6062,40 @@ try {
     minimapCtx.restore();
   }
 
-  // Offline / bots: show allies & enemies. Online: fog of war — no enemy dots (use footsteps).
+  const nowSec = performance.now() / 1000;
+  // prune expired contacts
+  for (const [id, c] of heardContacts) {
+    if (c.until <= nowSec) heardContacts.delete(id);
+  }
+
   const isOnline = window.__razeGameMode === 'ONLINE';
+  // Allies always visible
   if (!isOnline) {
     minimapCtx.fillStyle = '#55b8ff';
     for(const ab of allyBots){
      if(!ab.alive) continue;
      minimapCtx.beginPath(); minimapCtx.arc(toX(ab.group.position.x), toY(ab.group.position.z), 4.2, 0, Math.PI * 2); minimapCtx.fill();
     }
-    minimapCtx.fillStyle = '#ff4d6d';
-    for(const b of bots){
-     if(!b.alive) continue;
-     minimapCtx.beginPath(); minimapCtx.arc(toX(b.group.position.x), toY(b.group.position.z), 4.8, 0, Math.PI * 2); minimapCtx.fill();
-    }
   } else {
-    // Online: only show allied remote players (same side), never enemies
     for(const rp of RazeNet.remotePlayers.values()){
      if(!rp.rig.group.visible) continue;
-     if(rp.side !== RazeNet.mySide) continue; // fog of war for enemies
+     if(rp.side !== RazeNet.mySide) continue;
      minimapCtx.fillStyle = '#55b8ff';
      minimapCtx.beginPath(); minimapCtx.arc(toX(rp.rig.group.position.x), toY(rp.rig.group.position.z), 4.8, 0, Math.PI * 2); minimapCtx.fill();
     }
+  }
+
+  // Enemies only when recently heard (footsteps / sprint nearby)
+  minimapCtx.fillStyle = '#ff4d6d';
+  for (const [id, c] of heardContacts) {
+    if (c.team === 'ally') continue;
+    // fade size slightly by remaining time
+    const life = Math.max(0.2, Math.min(1, (c.until - nowSec) / 1.2));
+    minimapCtx.globalAlpha = 0.35 + 0.65 * life;
+    minimapCtx.beginPath();
+    minimapCtx.arc(toX(c.x), toY(c.z), 4.2 + 1.2 * life, 0, Math.PI * 2);
+    minimapCtx.fill();
+    minimapCtx.globalAlpha = 1;
   }
 
   const px = toX(player.x), py = toY(player.z);
@@ -5886,36 +6131,111 @@ try {
   saveAccount(window.__razeAccount);
  });
 
+ function isLandscapeLayout(){
+  return window.innerWidth > window.innerHeight;
+ }
+ function layoutStorageKey(){
+  return isLandscapeLayout() ? 'layoutLandscape' : 'layoutPortrait';
+ }
+ function updateLayoutOrientLabel(){
+  const el = document.getElementById('layoutOrientLabel');
+  if (!el) return;
+  el.textContent = isLandscapeLayout()
+    ? '現在: 横画面用レイアウト'
+    : '現在: 縦画面用レイアウト';
+ }
+ function clearInlineLayoutStyles(){
+  movableButtons.forEach(btn => {
+   btn.style.left = '';
+   btn.style.top = '';
+   btn.style.right = '';
+   btn.style.bottom = '';
+  });
+ }
+ function migrateLegacyLayout(){
+  const s = window.__razeAccount.settings;
+  if (!s.layoutPortrait) s.layoutPortrait = {};
+  if (!s.layoutLandscape) s.layoutLandscape = {};
+  // One-time: old single layout → portrait
+  if (s.layout && Object.keys(s.layout).length && (!s.layoutPortrait || !Object.keys(s.layoutPortrait).length)) {
+   s.layoutPortrait = Object.assign({}, s.layout);
+  }
+ }
  function saveLayoutToAccount(){
+  migrateLegacyLayout();
   const layout = {};
   movableButtons.forEach(btn => {
-   layout[btn.id] = {left: btn.style.left || '', top: btn.style.top || '', right: btn.style.right || '', bottom: btn.style.bottom || ''};
+   layout[btn.id] = {
+     left: btn.style.left || '',
+     top: btn.style.top || '',
+     right: btn.style.right || '',
+     bottom: btn.style.bottom || ''
+   };
   });
-  window.__razeAccount.settings.layout = layout;
+  const key = layoutStorageKey();
+  window.__razeAccount.settings[key] = layout;
+  // keep legacy field in sync for portrait only
+  if (key === 'layoutPortrait') {
+   window.__razeAccount.settings.layout = layout;
+  }
   saveAccount(window.__razeAccount);
+  updateLayoutOrientLabel();
  }
  function loadLayoutFromAccount(){
-  const layout = window.__razeAccount.settings.layout;
-  if(!layout) return;
+  migrateLegacyLayout();
+  clearInlineLayoutStyles();
+  const key = layoutStorageKey();
+  const layout = window.__razeAccount.settings[key]
+    || (key === 'layoutPortrait' ? window.__razeAccount.settings.layout : null);
+  if (!layout) {
+   updateLayoutOrientLabel();
+   return;
+  }
   movableButtons.forEach(btn => {
    const p = layout[btn.id];
-   if(!p) return;
-   btn.style.left = p.left; btn.style.top = p.top; btn.style.right = p.right; btn.style.bottom = p.bottom;
+   if (!p) return;
+   btn.style.left = p.left || '';
+   btn.style.top = p.top || '';
+   btn.style.right = p.right || '';
+   btn.style.bottom = p.bottom || '';
   });
+  updateLayoutOrientLabel();
  }
  function resetLayoutPositions(){
-  movableButtons.forEach(btn => {
-   btn.style.left = ''; btn.style.top = ''; btn.style.right = ''; btn.style.bottom = '';
-  });
-  window.__razeAccount.settings.layout = {};
+  migrateLegacyLayout();
+  clearInlineLayoutStyles();
+  const key = layoutStorageKey();
+  window.__razeAccount.settings[key] = {};
+  if (key === 'layoutPortrait') {
+   window.__razeAccount.settings.layout = {};
+  }
   saveAccount(window.__razeAccount);
+  updateLayoutOrientLabel();
  }
  loadLayoutFromAccount();
+
+ let lastLayoutOrient = isLandscapeLayout();
+ function onOrientationOrResizeLayout(){
+  const nowLand = isLandscapeLayout();
+  if (nowLand !== lastLayoutOrient) {
+   lastLayoutOrient = nowLand;
+   if (!layoutEdit) loadLayoutFromAccount();
+   else updateLayoutOrientLabel();
+  } else {
+   updateLayoutOrientLabel();
+  }
+ }
+ window.addEventListener('resize', onOrientationOrResizeLayout);
+ window.addEventListener('orientationchange', () => {
+  setTimeout(onOrientationOrResizeLayout, 80);
+ });
 
  function exitLayoutEdit(){
   layoutEdit = false; dragEl = null;
   document.body.classList.remove('layout-edit');
   layoutHint.style.display = 'none';
+  // Reload to ensure saved orientation slot is applied
+  loadLayoutFromAccount();
  }
  window.__razeExitLayoutEdit = exitLayoutEdit;
 
@@ -5923,6 +6243,10 @@ try {
   layoutEdit = true;
   document.body.classList.add('layout-edit');
   layoutHint.style.display = 'block';
+  layoutHint.textContent = isLandscapeLayout()
+    ? '横画面用: ボタンをドラッグして配置。SETTINGで保存'
+    : '縦画面用: ボタンをドラッグして配置。SETTINGで保存';
+  updateLayoutOrientLabel();
   document.getElementById('settingsModal').classList.add('hidden');
  });
  saveLayoutBtn.addEventListener('click', () => {
