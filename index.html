@@ -1654,10 +1654,8 @@ canvas {
     </div>
 
     <div style="margin-top:16px;font-size:11px;color:#c4a8c5;letter-spacing:1px;">
-      射撃操作モード
+      射撃操作：AIMホールド方式（固定）
     </div>
-    <button class="panelBtn" id="modeA" type="button">A：ボタン型</button>
-    <button class="panelBtn" id="modeB" type="button">B：スティック型</button>
 
     <div style="margin-top:12px;font-size:11px;color:#c4a8c5;letter-spacing:1px;">
       視点感度：<b id="sensitivityValue" style="color:#e45bcf">50</b>
@@ -1878,7 +1876,7 @@ function createDefaultAccount() {
       music: true,
       sfx: true,
       graphics: 'HIGH',
-      fireMode: 'A',
+      fireMode: 'B',
       sensitivity: 50,
       layout: {}
     }
@@ -3128,11 +3126,13 @@ try {
  function buildHighGroundWithStairs(platX, platZ, platW, platD, topY, stairSide){
   box(platX, topY / 2, platZ, platW, topY, platD, mat.wood, true, true, 'platform', true, true);
   box(platX, topY + 0.03, platZ, platW + 0.06, 0.06, platD + 0.06, mat.wood, false, true, 'platform', true, true);
-  const steps = 6, stepDepth = 0.68, stepH = topY / steps, edgeX = platX + stairSide * (platW / 2);
+  // Overlapping steps so you cannot slip between them; slightly wider for reliable footing
+  const steps = 7, stepDepth = 0.72, stepOverlap = 0.14, stepH = topY / steps;
+  const edgeX = platX + stairSide * (platW / 2);
   for(let i = 0; i < steps; i++){
    const h = stepH * (i + 1);
-   const sx = edgeX + stairSide * (stepDepth * (steps - i) - stepDepth / 2);
-   box(sx, h / 2, platZ, stepDepth, h, platD * 0.74, mat.wood, true, true, 'step', true, true);
+   const sx = edgeX + stairSide * ((stepDepth - stepOverlap) * (steps - i) - stepDepth / 2 + stepOverlap);
+   box(sx, h / 2, platZ, stepDepth + stepOverlap, h, platD * 0.88, mat.wood, true, true, 'step', true, true);
   }
   const hwH = 1.2, hwX = platX - stairSide * 0.8, hwZ = platZ;
   box(hwX, topY + hwH / 2, hwZ, 0.4, hwH, 2.4, mat.dark, true, true, 'wall', true, true);
@@ -3409,7 +3409,8 @@ try {
  let cameraShake = 0, landingDip = 0, killFovKick = 0;
  let sprinting = false, slideTime = 0, slideCooldown = 0, slideDX = 0, slideDZ = 0, slideSpeed = 0;
  let stepDistanceAccum = 0;
- let fireMode = acc.settings.fireMode || 'A';
+ let fireMode = 'B';
+ window.__razeAccount.settings.fireMode = 'B';
 
  let currentWeaponDef = WEAPON_DEFS[activeWeaponId] || WEAPON_DEFS.pistol;
  let ammo = currentWeaponDef.magSize, reserveAmmo = currentWeaponDef.reserveAmmo;
@@ -4074,7 +4075,14 @@ try {
  function blocked(x, z, feet, height = getPlayerBodyHeight()){
   const bodyTop = feet + height;
   for(const c of colliders){
-   if(c.type === 'step') continue;
+   if(c.type === 'step'){
+    // Allow walking up small step rises, but block walking through tall step faces
+    if(feet >= c.top - 0.08) continue;
+    if(c.top - feet <= 0.58) continue; // climbable in one step-up
+    const {d} = distToCollider(x, z, c);
+    if(d < radius) return true;
+    continue;
+   }
    if(feet >= c.top - 0.06 || bodyTop <= c.bottom + 0.05) continue;
    const {d} = distToCollider(x, z, c);
    if(d >= radius) continue;
@@ -4086,8 +4094,10 @@ try {
   const minClearance = radius + 0.10;
   const bodyTop = feet + height;
   for(const c of colliders){
-   if(c.type === 'step') continue;
-   if(feet >= c.top - 0.06 || bodyTop <= c.bottom + 0.05) continue;
+   if(c.type === 'step'){
+    if(feet >= c.top - 0.08) continue;
+    if(c.top - feet <= 0.58) continue;
+   } else if(feet >= c.top - 0.06 || bodyTop <= c.bottom + 0.05) continue;
    const {d, nx, nz} = distToCollider(player.x, player.z, c);
    const vx = player.x - nx, vz = player.z - nz;
    if(d < minClearance){
@@ -5337,7 +5347,7 @@ try {
   if (!minimapCtx || !minimapCanvas) return;
   const w = minimapCanvas.width, h = minimapCanvas.height;
   minimapCtx.clearRect(0, 0, w, h);
-  minimapCtx.fillStyle = '#090612'; minimimapCtx.fillRect(0, 0, w, h);
+  minimapCtx.fillStyle = '#090612'; minimapCtx.fillRect(0, 0, w, h);
   const scaleX = w / 184, scaleY = h / 104;
   const toX = wx => (wx + 92) * scaleX, toY = wz => (wz + 52) * scaleY;
 
@@ -5362,31 +5372,31 @@ try {
   minimapCtx.fillStyle = '#55b8ff';
   for(const ab of allyBots){
    if(!ab.alive) continue;
-   minimapCtx.beginPath(); minimimapCtx.arc(toX(ab.group.position.x), toY(ab.group.position.z), 4.2, 0, Math.PI * 2); minimimapCtx.fill();
+   minimapCtx.beginPath(); minimapCtx.arc(toX(ab.group.position.x), toY(ab.group.position.z), 4.2, 0, Math.PI * 2); minimapCtx.fill();
   }
 
   minimapCtx.fillStyle = '#ff4d6d';
   for(const b of bots){
    if(!b.alive) continue;
-   minimapCtx.beginPath(); minimimapCtx.arc(toX(b.group.position.x), toY(b.group.position.z), 4.8, 0, Math.PI * 2); minimimapCtx.fill();
+   minimapCtx.beginPath(); minimapCtx.arc(toX(b.group.position.x), toY(b.group.position.z), 4.8, 0, Math.PI * 2); minimapCtx.fill();
   }
 
   for(const rp of RazeNet.remotePlayers.values()){
    if(!rp.rig.group.visible) continue;
    minimapCtx.fillStyle = '#ff3b7f';
-   minimapCtx.beginPath(); minimimapCtx.arc(toX(rp.rig.group.position.x), toY(rp.rig.group.position.z), 5.6, 0, Math.PI * 2); minimimapCtx.fill();
+   minimapCtx.beginPath(); minimapCtx.arc(toX(rp.rig.group.position.x), toY(rp.rig.group.position.z), 5.6, 0, Math.PI * 2); minimapCtx.fill();
   }
 
   const px = toX(player.x), py = toY(player.z);
-  minimapCtx.save(); minimimapCtx.translate(px, py); minimimapCtx.rotate(-player.yaw);
+  minimapCtx.save(); minimapCtx.translate(px, py); minimapCtx.rotate(-player.yaw);
   minimapCtx.fillStyle = '#00f5d4';
-  minimapCtx.beginPath(); minimimapCtx.moveTo(0, -8); minimimapCtx.lineTo(5.5, 6); minimimapCtx.lineTo(0, 3); minimimapCtx.lineTo(-5.5, 6); minimimapCtx.closePath(); minimimapCtx.fill();
+  minimapCtx.beginPath(); minimapCtx.moveTo(0, -8); minimapCtx.lineTo(5.5, 6); minimapCtx.lineTo(0, 3); minimapCtx.lineTo(-5.5, 6); minimapCtx.closePath(); minimapCtx.fill();
   minimapCtx.restore();
  }
 
  const moveZone = document.getElementById('moveZone'), lookZone = document.getElementById('look');
  const jumpBtn = document.getElementById('jump'), crouchBtn = document.getElementById('crouch'), fireBtn = document.getElementById('fire');
- const modeABtn = document.getElementById('modeA'), modeBBtn = document.getElementById('modeB');
+ // mode A removed — unified to B (AIM hold)
  const sensitivityInput = document.getElementById('sensitivity'), sensitivityValue = document.getElementById('sensitivityValue');
  const editLayoutBtn = document.getElementById('editLayout'), saveLayoutBtn = document.getElementById('saveLayout'), resetLayoutBtn = document.getElementById('resetLayout');
  const layoutHint = document.getElementById('layoutHint'), movableButtons = document.querySelectorAll('.movable');
@@ -5394,30 +5404,9 @@ try {
  let layoutEdit = false, dragEl = null, dragOffsetX = 0, dragOffsetY = 0;
 
  function applyFireModeUI(){
-  modeABtn.classList.toggle('selected', fireMode === 'A');
-  modeBBtn.classList.toggle('selected', fireMode === 'B');
-  fireBtn.textContent = fireMode === 'A' ? 'FIRE' : 'AIM';
+  fireBtn.textContent = 'AIM';
  }
  applyFireModeUI();
-
- modeABtn.addEventListener('click', () => {
-  fireMode = 'A';
-  window.__razeAccount.settings.fireMode = 'A';
-  saveAccount(window.__razeAccount);
-  fireHeld = false; aiming = false; firePointer = null;
-  const scopeEl = document.getElementById('scopeOverlay');
-  if (scopeEl) scopeEl.classList.remove('show');
-  applyFireModeUI();
- });
- modeBBtn.addEventListener('click', () => {
-  fireMode = 'B';
-  window.__razeAccount.settings.fireMode = 'B';
-  saveAccount(window.__razeAccount);
-  fireHeld = false; aiming = false; firePointer = null;
-  const scopeEl = document.getElementById('scopeOverlay');
-  if (scopeEl) scopeEl.classList.remove('show');
-  applyFireModeUI();
- });
 
  const savedSens = Number(acc.settings.sensitivity) || 50;
  sensitivityInput.value = String(savedSens);
@@ -5615,15 +5604,11 @@ try {
   e.preventDefault(); e.stopPropagation();
   initAudio();
   firePointer = e.pointerId; fireLastX = e.clientX; fireLastY = e.clientY;
-  if(fireMode === 'A'){
-   fireHeld = true;
-   tryFireWeapon();
-  }else{
-   aiming = true;
-   fireHeld = true;
-   const scopeEl = document.getElementById('scopeOverlay');
-   if (scopeEl && activeWeaponId === 'sniper') scopeEl.classList.add('show');
-  }
+  // Unified to Mode B: hold to aim + fire
+  aiming = true;
+  fireHeld = true;
+  const scopeEl = document.getElementById('scopeOverlay');
+  if (scopeEl && activeWeaponId === 'sniper') scopeEl.classList.add('show');
  });
  fireBtn.addEventListener('pointermove', e => {
   if(layoutEdit || isSettingsOpen() || !isGameStarted() || dead) return;
