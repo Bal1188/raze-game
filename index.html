@@ -210,6 +210,29 @@ canvas {
   background: radial-gradient(circle at center, transparent 48%, rgba(255, 38, 88, 0.62) 100%);
   transition: opacity 0.14s ease-out;
 }
+.dmgDir {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+#dmgDirLeft {
+  left: 0; top: 0; bottom: 0; width: 18%;
+  background: linear-gradient(to right, rgba(255,40,70,0.72), transparent);
+}
+#dmgDirRight {
+  right: 0; top: 0; bottom: 0; width: 18%;
+  background: linear-gradient(to left, rgba(255,40,70,0.72), transparent);
+}
+#dmgDirTop {
+  left: 0; right: 0; top: 0; height: 16%;
+  background: linear-gradient(to bottom, rgba(255,40,70,0.72), transparent);
+}
+#dmgDirBottom {
+  left: 0; right: 0; bottom: 0; height: 16%;
+  background: linear-gradient(to top, rgba(255,40,70,0.72), transparent);
+}
 
 #speedVignette {
   position: fixed;
@@ -1482,6 +1505,10 @@ body.fire-split #fire {
 
 <div id="hud">
   <div id="damageVignette"></div>
+  <div class="dmgDir" id="dmgDirLeft"></div>
+  <div class="dmgDir" id="dmgDirRight"></div>
+  <div class="dmgDir" id="dmgDirTop"></div>
+  <div class="dmgDir" id="dmgDirBottom"></div>
   <div id="speedVignette"></div>
   <div id="title">RAZE <span id="netBadge">AI MODE</span></div>
   <div id="status">MY KILLS: 0</div>
@@ -4757,11 +4784,94 @@ try {
  }
 
 
+
+ function setEnemyOutlineGlow(root, isEnemy){
+  if (!root || !isEnemy) return;
+  try {
+   // Prefer a real outline mesh (thin expanded shell) — rim only, not full-body fill
+   if (!root.userData.enemyOutlineBuilt) {
+     root.userData.enemyOutlineBuilt = true;
+     const outlineMat = new THREE.MeshBasicMaterial({
+       color: 0xff3355,
+       transparent: true,
+       opacity: 0.22,
+       side: THREE.BackSide,
+       depthWrite: false
+     });
+     const shells = [];
+     root.traverse(obj => {
+       if (!obj.isMesh || obj.material === invisibleHitMaterial) return;
+       if (obj.userData && obj.userData.isOutlineShell) return;
+       // skip tiny parts
+       if (!obj.geometry) return;
+       try {
+         const shell = new THREE.Mesh(obj.geometry, outlineMat);
+         shell.scale.copy(obj.scale).multiplyScalar(1.06);
+         shell.position.copy(obj.position);
+         shell.rotation.copy(obj.rotation);
+         shell.userData.isOutlineShell = true;
+         shell.renderOrder = 1;
+         if (obj.parent) obj.parent.add(shell);
+         else root.add(shell);
+         shells.push(shell);
+       } catch (e) {}
+     });
+     root.userData.enemyOutlineShells = shells;
+   }
+   // Ensure body materials are NOT full-body red emissive
+   root.traverse(obj => {
+     if (!obj.isMesh || !obj.material || obj.material === invisibleHitMaterial) return;
+     if (obj.userData && obj.userData.isOutlineShell) return;
+     if (obj.material.emissive && !obj.userData.invulnActive) {
+       // keep a tiny rim hint only on brighter armor-looking colors
+       const c = obj.material.color ? obj.material.color.getHex() : 0;
+       const isDark = c < 0x222222;
+       if (isDark) {
+         obj.material.emissive.setHex(0x000000);
+         obj.material.emissiveIntensity = 0;
+       } else {
+         obj.material.emissive.setHex(0x3a1018);
+         obj.material.emissiveIntensity = 0.04;
+       }
+     }
+   });
+  } catch(e) {}
+ }
+ function setInvulnGlow(root, on){
+  if (!root) return;
+  try {
+   root.traverse(obj => {
+    if (!obj.isMesh || !obj.material || obj.material === invisibleHitMaterial) return;
+    if (obj.userData && obj.userData.isOutlineShell) {
+      // outline shell: a bit stronger while invuln
+      obj.material.opacity = on ? 0.4 : 0.22;
+      return;
+    }
+    if (!obj.material.emissive) return;
+    if (!obj.userData.invulnBase) {
+      obj.userData.invulnBase = {
+        color: obj.material.emissive.getHex(),
+        intensity: obj.material.emissiveIntensity || 0
+      };
+    }
+    obj.userData.invulnActive = !!on;
+    if (on) {
+      // 無敵中のみ全身をうっすら赤く
+      obj.material.emissive.setHex(0x991828);
+      obj.material.emissiveIntensity = 0.14 + Math.sin(performance.now() * 0.01) * 0.03;
+    } else {
+      obj.material.emissive.setHex(obj.userData.invulnBase.color);
+      obj.material.emissiveIntensity = obj.userData.invulnBase.intensity;
+    }
+   });
+  } catch(e) {}
+ }
+
  function applyRemoteTeamLook(rp){
   if (!rp || !rp.rig || !rp.rig.group) return;
   const ally = rp.side === (typeof RazeNet !== 'undefined' ? RazeNet.mySide : 'WEST');
-  const armorCol = ally ? 0x3a7cff : 0xff3355;
-  const accent = ally ? 0x7eb6ff : 0xff8899;
+  const armorCol = ally ? 0x3a7cff : 0xb84858;
+  const accent = ally ? 0x7eb6ff : 0xc87888;
   try {
    rp.rig.group.traverse(obj => {
     if (!obj.isMesh || !obj.material || obj.material === invisibleHitMaterial) return;
@@ -4776,8 +4886,8 @@ try {
       const name = (obj.material.name || '');
       obj.material.color.setHex(armorCol);
       if (obj.material.emissive) {
-        obj.material.emissive.setHex(ally ? 0x102040 : 0x401010);
-        obj.material.emissiveIntensity = 0.25;
+        obj.material.emissive.setHex(ally ? 0x102040 : 0x000000);
+        obj.material.emissiveIntensity = ally ? 0.12 : 0;
       }
     }
    });
@@ -4788,6 +4898,7 @@ try {
      }
      rp.rig.hpFill.material.color.setHex(ally ? 0x4aa8ff : 0xff4d6d);
    }
+   if (!ally) setEnemyOutlineGlow(rp.rig.group, true);
   } catch(e) {}
  }
 
@@ -4921,11 +5032,16 @@ try {
    grounded: true, vy: 0, sprinting: false,
    slideTime: 0, slideCooldown: 0, slideDX: 0, slideDZ: 0,
    jumpCooldown: 0.4 + Math.random() * 1.2,
-   stepAccum: 0, lastMoveSpeed: 0
+   stepAccum: 0, lastMoveSpeed: 0,
+   invulnTimer: 0
   };
   for(const m of bot.hitMeshes) m.userData.bot = bot;
-  if (team === 'ally') allyBots.push(bot);
-  else bots.push(bot);
+  if (team === 'ally') {
+    allyBots.push(bot);
+  } else {
+    setEnemyOutlineGlow(bot.group, true);
+    bots.push(bot);
+  }
   return bot;
  }
  function clearAllBots() {
@@ -5010,7 +5126,7 @@ try {
    player.posture = 0;
    playerHP = 100;
    dead = false;
-   if (withInvuln) player.invulnTimer = 1.5;
+   if (withInvuln) player.invulnTimer = 4.0;
   },
 
   makeHostPeerId(code) {
@@ -5086,8 +5202,11 @@ try {
       return;
      }
      if (msg && (msg.type === 'state' || msg.type === 'shoot' || msg.type === 'hit' ||
-                 msg.type === 'kill_update' || msg.type === 'player_killed' || msg.type === 'footstep')) {
+                 msg.type === 'kill_update' || msg.type === 'player_killed' || msg.type === 'footstep' ||
+                 msg.type === 'match_end')) {
       this.relayFromGuest(msg, c);
+      // Host also applies match_end locally if from guest
+      if (msg.type === 'match_end') this.handleMessage(msg, true);
       return;
      }
      this.handleMessage(msg);
@@ -5424,6 +5543,7 @@ try {
     yaw: Number(player.yaw.toFixed(3)),
     posture: player.posture,
     hp: playerHP,
+    invuln: player.invulnTimer > 0.05,
     kills,
     weapon: activeWeaponId
    });
@@ -5558,6 +5678,7 @@ try {
     if (typeof msg.yaw === 'number') rp.targetYaw = msg.yaw;
     if (typeof msg.posture === 'number') rp.posture = msg.posture;
     applyRemotePosture(rp);
+    rp.invuln = !!msg.invuln;
     if (typeof msg.hp === 'number') {
      rp.hp = msg.hp;
      const ratio = Math.max(0, Math.min(1, rp.hp / 100));
@@ -5623,6 +5744,10 @@ try {
      opponentKills = Math.max(opponentKills, msg.kills);
      if (typeof updateHUD === 'function') updateHUD();
      if (typeof updateScoreBoard === 'function') updateScoreBoard();
+     const target = (window.__razeOnlineSubMode === 'HARDPOINT') ? 9999 : (window.__razeOnlineScoreTarget || WIN_KILL_TARGET);
+     if (!this.matchFinished && window.__razeOnlineSubMode !== 'HARDPOINT' && opponentKills >= target) {
+       finishMatch('DEFEAT');
+     }
     }
     return;
    }
@@ -5654,10 +5779,18 @@ try {
        victim.rig.group.position.set(oppSp.x, 0, oppSp.z);
        victim.rig.group.visible = true;
        victim.hp = 100;
+       victim.invuln = true;
        if (victim.rig.hpFill) {
         victim.rig.hpFill.scale.x = 1;
         victim.rig.hpFill.position.x = 0;
        }
+       if (typeof setInvulnGlow === 'function') setInvulnGlow(victim.rig.group, true);
+       setTimeout(() => {
+         if (victim) {
+           victim.invuln = false;
+           if (typeof setInvulnGlow === 'function') setInvulnGlow(victim.rig.group, false);
+         }
+       }, 4000);
       }
      }, 1400);
     }
@@ -5666,8 +5799,22 @@ try {
 
    if (msg.type === 'match_end') {
     if (this.matchFinished) return;
-    const iWon = msg.winnerId && this.isSelfId(msg.winnerId);
-    finishMatch(iWon ? 'VICTORY' : 'DEFEAT');
+    // Avoid echo: if we already finished and sent this, skip
+    if (msg.fromId && this.isSelfId(msg.fromId)) return;
+    let outcome = 'DEFEAT';
+    if (msg.winnerId && this.isSelfId(msg.winnerId)) outcome = 'VICTORY';
+    else if (msg.outcome === 'VICTORY' && msg.fromId && !this.isSelfId(msg.fromId)) {
+      // Sender claims victory -> we lose unless we are the winnerId
+      outcome = (msg.winnerId && this.isSelfId(msg.winnerId)) ? 'VICTORY' : 'DEFEAT';
+    } else if (msg.outcome === 'DEFEAT' && msg.fromId && !this.isSelfId(msg.fromId)) {
+      // Sender lost -> if they were enemy we might have won; keep DEFEAT only if unclear
+      outcome = 'VICTORY';
+    }
+    if (msg.winnerId) {
+      outcome = this.isSelfId(msg.winnerId) ? 'VICTORY' : 'DEFEAT';
+    }
+    finishMatch(outcome);
+    return;
    }
   },
 
@@ -5724,6 +5871,7 @@ try {
      rp.rig.hpRoot.visible = true;
      rp.rig.hpRoot.lookAt(camera.position);
     }
+    if (typeof setInvulnGlow === 'function') setInvulnGlow(rp.rig.group, !!rp.invuln);
    }
   }
  };
@@ -5740,6 +5888,19 @@ try {
   firePointer = null;
   reloading = false;
   resetReloadButtonUI();
+  // Notify all online peers so non-host also gets result screen
+  try {
+    if (window.__razeGameMode === 'ONLINE' && RazeNet && RazeNet.connected) {
+      const winnerId = (outcome === 'VICTORY') ? window.__razeAccount.playerId : null;
+      RazeNet.send({
+        type: 'match_end',
+        room: RazeNet.roomCode,
+        winnerId: winnerId,
+        outcome: outcome,
+        fromId: window.__razeAccount.playerId
+      });
+    }
+  } catch (e) {}
 
   const acc = window.__razeAccount;
   const mode = window.__razeGameMode || 'AI';
@@ -5824,7 +5985,7 @@ try {
    const sp = RazeNet.getSpawnBySide(RazeNet.mySide);
    player.x = sp.x; player.z = sp.z; player.yaw = sp.yaw; player.pitch = 0;
    player.jump = 0; player.vy = 0; player.floorY = 0; player.grounded = true; player.posture = 0;
-   player.invulnTimer = 2.0;
+   player.invulnTimer = 4.0;
   } else {
    const spawns = [
     {x: -62.0, z: 0.0, yaw: -Math.PI / 2},
@@ -5836,7 +5997,7 @@ try {
    const safe = findSafeSpawnPoint(sp.x, sp.z);
    player.x = safe.x; player.z = safe.z; player.yaw = sp.yaw; player.pitch = 0;
    player.jump = 0; player.vy = 0; player.floorY = 0; player.grounded = true; player.posture = 0;
-   player.invulnTimer = 2.0;
+   player.invulnTimer = 4.0;
   }
   playerHP = 100; lastDamageAt = 0; dead = false; reloading = false; reloadTimer = 0; reloadSoundStage = 0;
   fireHeld = false; aiming = false; firePointer = null;
@@ -5857,6 +6018,54 @@ try {
   updateHUD();
  }
 
+ function flashDamageDirection(attackerId){
+  let ax = null, az = null;
+  if (attackerId && String(attackerId).startsWith('bot_')) {
+    const idx = parseInt(String(attackerId).split('_')[1], 10);
+    const b = bots.find(x => x.index === idx);
+    if (b && b.group) { ax = b.group.position.x; az = b.group.position.z; }
+  } else if (attackerId && typeof RazeNet !== 'undefined') {
+    const rp = RazeNet.remotePlayers.get(attackerId);
+    if (rp && rp.rig) { ax = rp.rig.group.position.x; az = rp.rig.group.position.z; }
+  }
+  if (ax == null) return;
+  // Direction relative to player facing
+  const dx = ax - player.x;
+  const dz = az - player.z;
+  const localX = dx * Math.cos(player.yaw) - dz * Math.sin(player.yaw);
+  const localZ = dx * Math.sin(player.yaw) + dz * Math.cos(player.yaw);
+  // localZ > 0 is in front in some conventions; with yaw, forward is -sin/cos in this game
+  // Use atan2 relative to look dir
+  const fwdX = -Math.sin(player.yaw);
+  const fwdZ = -Math.cos(player.yaw);
+  const rightX = Math.cos(player.yaw);
+  const rightZ = -Math.sin(player.yaw);
+  const toX = dx, toZ = dz;
+  const len = Math.hypot(toX, toZ) || 1;
+  const nx = toX / len, nz = toZ / len;
+  const front = nx * fwdX + nz * fwdZ;
+  const right = nx * rightX + nz * rightZ;
+  const edges = {
+    left: document.getElementById('dmgDirLeft'),
+    right: document.getElementById('dmgDirRight'),
+    top: document.getElementById('dmgDirTop'),
+    bottom: document.getElementById('dmgDirBottom')
+  };
+  Object.values(edges).forEach(el => { if (el) el.style.opacity = '0'; });
+  // Pick dominant axis
+  if (Math.abs(right) > Math.abs(front)) {
+    if (right < 0 && edges.left) edges.left.style.opacity = '0.95';
+    else if (edges.right) edges.right.style.opacity = '0.95';
+  } else {
+    // front = top of screen? behind = bottom (user asked 後ろなら下側)
+    if (front < 0 && edges.bottom) edges.bottom.style.opacity = '0.95';
+    else if (edges.top) edges.top.style.opacity = '0.95';
+  }
+  setTimeout(() => {
+    Object.values(edges).forEach(el => { if (el) el.style.opacity = '0'; });
+  }, 1000);
+ }
+
  function applyPlayerDamage(dmg, attackerId = null){
   if(dead || !isGameStarted() || RazeNet.matchFinished || matchFrozen || prematchActive) return;
   if(player.invulnTimer > 0) return;
@@ -5867,6 +6076,7 @@ try {
   sfx.hurt();
   cameraShake = Math.max(cameraShake, 0.032);
   damageVignette.style.opacity = playerHP <= 35 ? '0.9' : '0.55';
+  try { flashDamageDirection(attackerId); } catch(e) {}
   setTimeout(() => {
    if(!dead && playerHP > 35) damageVignette.style.opacity = '0';
   }, 160);
@@ -5954,6 +6164,7 @@ try {
 
  function damageBot(bot, dmg, isHeadshot = false){
   if(!bot.alive) return;
+  if (bot.invulnTimer && bot.invulnTimer > 0) return;
   bot.hp -= dmg;
   if(bot.hp <= 0){
    bot.hp = 0;
@@ -6152,8 +6363,14 @@ try {
     bot.group.position.set(safe.x, 0, safe.z);
     bot.hp = 100; bot.alive = true; bot.group.visible = true;
     bot.state = 'patrol'; bot.lastSeen = null; bot.coverTarget = null; bot.flankTarget = null; bot.stuckTimer = 0;
+    bot.invulnTimer = 4.0;
+    if (typeof setInvulnGlow === 'function') setInvulnGlow(bot.group, true);
    }
    return;
+  }
+  if (bot.invulnTimer && bot.invulnTimer > 0) {
+    bot.invulnTimer = Math.max(0, bot.invulnTimer - dt);
+    if (typeof setInvulnGlow === 'function') setInvulnGlow(bot.group, bot.invulnTimer > 0);
   }
   updateBotHealthBar(bot);
   if(window.__razeGameMode === 'ONLINE'){
