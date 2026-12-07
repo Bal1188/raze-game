@@ -1691,21 +1691,21 @@ canvas {
   </div>
 </div>
 
-<div id="roomLobbyOverlay" class="hidden" style="position:fixed;inset:0;z-index:26;background:rgba(8,7,11,0.94);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;pointer-events:auto;">
-  <div style="width:100%;max-width:360px;background:#151019;border:1px solid #e45bcf;padding:18px 16px;box-shadow:0 0 36px rgba(190,50,170,0.25);">
+<div id="roomLobbyOverlay" class="hidden" style="position:fixed;inset:0;z-index:50;background:rgba(8,7,11,0.94);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;pointer-events:auto;">
+  <div style="width:100%;max-width:360px;max-height:90vh;overflow-y:auto;background:#151019;border:1px solid #e45bcf;padding:18px 16px;box-shadow:0 0 36px rgba(190,50,170,0.25);-webkit-overflow-scrolling:touch;">
     <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:#c4a8c5;">ROOM LOBBY</div>
     <div id="lobbyRoomCode" style="font-family:Orbitron,sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;color:#e45bcf;margin:8px 0 4px;">ROOM // ----</div>
-    <div id="lobbyModeLabel" style="font-size:11px;color:#c4a8c5;margin-bottom:12px;">MODE // TEAM DEATHMATCH</div>
-    <div id="lobbyPlayerList" style="background:rgba(0,0,0,0.35);border:1px solid #483045;padding:10px;min-height:120px;margin-bottom:10px;font-size:12px;line-height:1.7;color:#f5eff8;"></div>
+    <div id="lobbyModeLabel" style="font-size:11px;color:#c4a8c5;margin-bottom:10px;">MODE // TEAM DEATHMATCH</div>
+    <button class="close-btn" type="button" id="lobbyStartBtn" style="display:none;margin-top:6px;margin-bottom:10px;background:linear-gradient(90deg,#7a2a72,#c44aaa);border-color:#ff9ad8;" onclick="hostStartOnlineMatch()">START MATCH</button>
+    <div id="lobbyStatus" style="font-size:11px;color:#c4a8c5;margin-bottom:10px;min-height:18px;">メンバーを待っています…</div>
+    <div id="lobbyPlayerList" style="background:rgba(0,0,0,0.35);border:1px solid #483045;padding:10px;min-height:90px;margin-bottom:10px;font-size:12px;line-height:1.7;color:#f5eff8;"></div>
     <div style="font-size:10px;color:#c4a8c5;letter-spacing:1px;margin-bottom:6px;">自分のチームを選択</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
       <button type="button" class="panelBtn" id="lobbyTeamWestBtn" onclick="requestLobbyTeam('WEST')" style="border-color:#3a8ecf;color:#8fd0ff;">BLUE // WEST</button>
       <button type="button" class="panelBtn" id="lobbyTeamEastBtn" onclick="requestLobbyTeam('EAST')" style="border-color:#cf3a5a;color:#ff9aad;">RED // EAST</button>
     </div>
-    <div id="lobbyStatus" style="font-size:11px;color:#c4a8c5;margin-bottom:12px;min-height:18px;">メンバーを待っています…</div>
     <button class="panelBtn" type="button" style="margin-bottom:8px;" onclick="openLoadoutModal()">LOADOUT を変更</button>
-    <button class="close-btn" type="button" id="lobbyStartBtn" style="display:none;" onclick="hostStartOnlineMatch()">START MATCH</button>
-    <button class="sub-close-btn" type="button" style="margin-top:8px;" onclick="leaveOnlineLobby()">LEAVE ROOM</button>
+    <button class="sub-close-btn" type="button" style="margin-top:4px;" onclick="leaveOnlineLobby()">LEAVE ROOM</button>
   </div>
 </div>
 
@@ -2156,6 +2156,12 @@ function showRoomLobby() {
   }
   document.getElementById('onlineModal').classList.add('hidden');
   document.getElementById('waitingOverlay').classList.add('hidden');
+  // Ensure host can always see START
+  const sb = document.getElementById('lobbyStartBtn');
+  if (sb && window.__razeIsRoomHost) {
+    sb.style.display = 'block';
+    sb.disabled = false;
+  }
 }
 
 function hideRoomLobby() {
@@ -2213,11 +2219,11 @@ function updateLobbyUI(players, isHost, mode, roomCode, scoreTarget) {
       : `ホストの試合開始を待っています…（${arr.length}人）`;
   }
   if (startBtn) {
-    const hostNow = !!(isHost || (window.RazeNet && window.RazeNet.isHost));
+    const hostNow = !!(window.__razeIsRoomHost || isHost || (window.RazeNet && window.RazeNet.isHost));
     startBtn.style.display = hostNow ? 'block' : 'none';
     startBtn.disabled = false;
-    startBtn.style.opacity = hostNow ? '1' : '';
-    startBtn.style.pointerEvents = hostNow ? 'auto' : 'none';
+    startBtn.style.opacity = '1';
+    startBtn.style.pointerEvents = 'auto';
   }
 }
 
@@ -2264,6 +2270,7 @@ function createOnlineRoom() {
     : (window.__razeOnlineScoreTarget || 10);
   window.__razeAccount.wsUrl = wsUrl;
   saveAccount(window.__razeAccount);
+  window.__razeIsRoomHost = true;
   deployWithMode('ONLINE', {
     action: 'create',
     roomCode: code,
@@ -2282,22 +2289,34 @@ function joinOnlineRoom() {
   }
   window.__razeAccount.wsUrl = wsUrl;
   saveAccount(window.__razeAccount);
+  window.__razeIsRoomHost = false;
   // Joiners inherit mode from host via lobby sync
   deployWithMode('ONLINE', { action: 'join', roomCode: code, wsUrl, onlineMode: window.__razeOnlineMode || 'TDM' });
 }
 
 function hostStartOnlineMatch() {
-  const net = window.RazeNet;
-  if (!net) {
-    if (typeof showHomeNotice === 'function') showHomeNotice('通信モジュール準備中…もう一度押してください');
-    return;
+  try {
+    const net = window.RazeNet;
+    if (!net) {
+      alert('通信モジュールがまだ準備できていません。数秒待って再度押してください。');
+      return;
+    }
+    // Prefer explicit create-room flag; PeerJS fallback may flip isHost
+    const amHost = !!(window.__razeIsRoomHost || net.isHost);
+    if (!amHost) {
+      alert('ホストのみ試合を開始できます');
+      return;
+    }
+    net.isHost = true; // restore host authority for create-room client
+    if (net.matchStarted) return;
+    if (typeof net.hostStartMatch === 'function') {
+      net.hostStartMatch();
+    } else {
+      alert('開始処理が見つかりません');
+    }
+  } catch (err) {
+    alert('START error: ' + (err && err.message ? err.message : String(err)));
   }
-  if (!net.isHost) {
-    if (typeof showHomeNotice === 'function') showHomeNotice('ホストのみ試合を開始できます');
-    return;
-  }
-  if (net.matchStarted) return;
-  net.hostStartMatch();
 }
 
 function requestLobbyTeam(side) {
@@ -4981,6 +5000,7 @@ try {
   },
 
   connect(wsUrl, roomCode, action, onlineMode, scoreTarget) {
+   window.RazeNet = this;
    this.disconnect();
    this.roomCode = roomCode;
    this.onlineMode = onlineMode === 'HARDPOINT' ? 'HARDPOINT' : 'TDM';
@@ -5049,6 +5069,8 @@ try {
     });
     p.on('error', (err) => {
      if (err && err.type === 'unavailable-id') {
+      // Room id taken — join as guest instead, clear host flag
+      window.__razeIsRoomHost = false;
       startAsGuest();
       return;
      }
@@ -5060,7 +5082,9 @@ try {
   },
 
   hostStartMatch() {
-   if (!this.isHost || this.matchStarted) return;
+   if (this.matchStarted) return;
+   this.isHost = true;
+   window.__razeIsRoomHost = true;
    this.rebuildLobbyFromKnown();
    // Balance sides if needed
    const players = this.lobbyPlayers.map((p, idx) => ({
