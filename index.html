@@ -387,6 +387,50 @@ canvas {
   background: rgba(255,55,55,0.95);
   pointer-events: none;
 }
+#deathLoadout {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: rgba(8, 4, 12, 0.78);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#deathLoadout.show { display: flex; }
+#deathLoadout h2 {
+  font-family: Orbitron, sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: #ff6aa8;
+  margin-bottom: 8px;
+  text-shadow: 0 0 18px rgba(228,91,207,0.5);
+}
+#deathLoadout p {
+  font-size: 11px;
+  color: #c4a8c5;
+  margin-bottom: 18px;
+}
+#deathLoadout .death-btn {
+  width: min(280px, 80vw);
+  margin: 6px 0;
+  padding: 14px 16px;
+  border: 1px solid #e45bcf;
+  background: rgba(30, 12, 28, 0.95);
+  color: #fff;
+  font-family: Orbitron, sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  border-radius: 6px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#deathLoadout .death-btn.primary {
+  background: linear-gradient(90deg, #7a2a72, #c44aaa);
+  border-color: #ff9ad8;
+}
 #hpBar {
   height: 100%;
   width: 100%;
@@ -1193,7 +1237,7 @@ canvas {
 .modal {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 70;
   background: rgba(0,0,0,.84);
   display: flex;
   justify-content: center;
@@ -2079,7 +2123,12 @@ function openLoadoutModal() {
 }
 
 function closeLoadoutModal() {
-  document.getElementById('loadoutModal').classList.add('hidden');
+  const lm = document.getElementById('loadoutModal');
+  if (lm) {
+    lm.classList.add('hidden');
+    lm.style.display = '';
+  }
+  // If opened from death screen, return to death UI (don't auto respawn)
   if (typeof deathLoadoutOpen !== 'undefined' && deathLoadoutOpen) {
     try {
       if (typeof syncWeaponVisual === 'function') {
@@ -2087,6 +2136,12 @@ function closeLoadoutModal() {
       }
       if (typeof updateHUD === 'function') updateHUD();
     } catch (e) {}
+    const dl = document.getElementById('deathLoadout');
+    if (dl) {
+      dl.classList.add('show');
+      dl.style.display = 'flex';
+      dl.style.pointerEvents = 'auto';
+    }
   }
 }
 
@@ -5610,6 +5665,11 @@ try {
   killcamActive = false;
   const kcEl = document.getElementById('killcamOverlay');
   if (kcEl) kcEl.classList.add('hidden');
+  const ui = document.getElementById('ui');
+  if (ui) ui.style.pointerEvents = '';
+  document.querySelectorAll('.btn, #moveZone, #look').forEach(el => {
+    if (el) el.style.pointerEvents = '';
+  });
   updateHUD();
  }
 
@@ -6763,7 +6823,12 @@ try {
  }
  function startKillcam(attackerId){
   const dl = document.getElementById('deathLoadout');
-  if (dl) dl.classList.add('show');
+  if (dl) {
+    dl.classList.add('show');
+    dl.style.display = 'flex';
+    dl.style.pointerEvents = 'auto';
+    dl.style.zIndex = '60';
+  }
   deathLoadoutOpen = false;
 
   killcamActive = false;
@@ -6807,6 +6872,12 @@ try {
 
   const kcEl = document.getElementById('killcamOverlay');
   if (kcEl) kcEl.classList.remove('hidden');
+  // Prevent touch controls from eating death-UI taps
+  const ui = document.getElementById('ui');
+  if (ui) ui.style.pointerEvents = 'none';
+  document.querySelectorAll('.btn, #moveZone, #look').forEach(el => {
+    if (el) el.style.pointerEvents = 'none';
+  });
  }
  function updateKillcam(dt){
   if (!killcamActive) return;
@@ -6831,14 +6902,14 @@ try {
     killcamActive = false;
     const kcEl = document.getElementById('killcamOverlay');
     if (kcEl) kcEl.classList.add('hidden');
-    // If user still has death loadout open choosing weapon, wait for RESPAWN button
-    if (deathLoadoutOpen) return;
+    // Always wait for RESPAWN so loadout can be changed
     const dl = document.getElementById('deathLoadout');
-    if (dl) dl.classList.remove('show');
-    if (typeof syncWeaponVisual === 'function') {
-      syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
+    if (dl) {
+      dl.classList.add('show');
+      dl.style.display = 'flex';
+      dl.style.pointerEvents = 'auto';
     }
-    respawner();
+    // Do not auto-respawn — player taps RESPAWN after optional loadout change
   }
  }
  function updateHardpointMode(dt){
@@ -7146,24 +7217,43 @@ try {
  const dlBtn = document.getElementById('deathLoadoutBtn');
  const drBtn = document.getElementById('deathRespawnBtn');
  let deathLoadoutOpen = false;
+ function openDeathLoadoutPicker(e){
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  deathLoadoutOpen = true;
+  const lm = document.getElementById('loadoutModal');
+  if (lm) {
+    lm.classList.remove('hidden');
+    lm.style.display = 'flex';
+    lm.style.zIndex = '70';
+  }
+ }
+ function doDeathRespawn(e){
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (!dead && !killcamActive) return;
+  deathLoadoutOpen = false;
+  killcamActive = false;
+  const kcEl = document.getElementById('killcamOverlay');
+  if (kcEl) kcEl.classList.add('hidden');
+  const dl = document.getElementById('deathLoadout');
+  if (dl) {
+    dl.classList.remove('show');
+    dl.style.display = 'none';
+  }
+  const lm = document.getElementById('loadoutModal');
+  if (lm) {
+    lm.classList.add('hidden');
+    lm.style.display = '';
+  }
+  syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
+  respawner();
+ }
  if (dlBtn) {
-  dlBtn.addEventListener('click', () => {
-    deathLoadoutOpen = true;
-    const lm = document.getElementById('loadoutModal');
-    if (lm) lm.classList.remove('hidden');
-  });
+  dlBtn.addEventListener('click', openDeathLoadoutPicker);
+  dlBtn.addEventListener('pointerup', openDeathLoadoutPicker);
  }
  if (drBtn) {
-  drBtn.addEventListener('click', () => {
-    deathLoadoutOpen = false;
-    killcamActive = false;
-    const kcEl = document.getElementById('killcamOverlay');
-    if (kcEl) kcEl.classList.add('hidden');
-    const dl = document.getElementById('deathLoadout');
-    if (dl) dl.classList.remove('show');
-    syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
-    respawner();
-  });
+  drBtn.addEventListener('click', doDeathRespawn);
+  drBtn.addEventListener('pointerup', doDeathRespawn);
  }
 
  updateCamera();
