@@ -2201,7 +2201,7 @@ function updateLobbyUI(players, isHost, mode, roomCode, scoreTarget) {
   const westBtn = document.getElementById('lobbyTeamWestBtn');
   const eastBtn = document.getElementById('lobbyTeamEastBtn');
   if (westBtn && eastBtn) {
-    const side = mySide || (typeof RazeNet !== 'undefined' ? RazeNet.mySide : 'WEST');
+    const side = mySide || (window.RazeNet ? window.RazeNet.mySide : 'WEST');
     westBtn.classList.toggle('selected', side === 'WEST');
     eastBtn.classList.toggle('selected', side === 'EAST');
     westBtn.style.boxShadow = side === 'WEST' ? '0 0 12px rgba(80,160,255,0.35)' : 'none';
@@ -2213,8 +2213,11 @@ function updateLobbyUI(players, isHost, mode, roomCode, scoreTarget) {
       : `ホストの試合開始を待っています…（${arr.length}人）`;
   }
   if (startBtn) {
-    startBtn.style.display = isHost ? 'block' : 'none';
-    startBtn.disabled = arr.length < 1;
+    const hostNow = !!(isHost || (window.RazeNet && window.RazeNet.isHost));
+    startBtn.style.display = hostNow ? 'block' : 'none';
+    startBtn.disabled = false;
+    startBtn.style.opacity = hostNow ? '1' : '';
+    startBtn.style.pointerEvents = hostNow ? 'auto' : 'none';
   }
 }
 
@@ -2284,18 +2287,27 @@ function joinOnlineRoom() {
 }
 
 function hostStartOnlineMatch() {
-  if (typeof RazeNet !== 'undefined' && RazeNet.isHost) {
-    RazeNet.hostStartMatch();
+  const net = window.RazeNet;
+  if (!net) {
+    if (typeof showHomeNotice === 'function') showHomeNotice('通信モジュール準備中…もう一度押してください');
+    return;
   }
+  if (!net.isHost) {
+    if (typeof showHomeNotice === 'function') showHomeNotice('ホストのみ試合を開始できます');
+    return;
+  }
+  if (net.matchStarted) return;
+  net.hostStartMatch();
 }
 
 function requestLobbyTeam(side) {
+  const net = window.RazeNet;
   const s = side === 'EAST' ? 'EAST' : 'WEST';
-  if (typeof RazeNet === 'undefined' || !RazeNet.roomCode) return;
-  if (RazeNet.isHost) {
-    RazeNet.setPlayerSide(window.__razeAccount.playerId, s);
+  if (!net || !net.roomCode) return;
+  if (net.isHost) {
+    net.setPlayerSide(window.__razeAccount.playerId, s);
   } else {
-    RazeNet.send({
+    net.send({
       type: 'request_team',
       id: window.__razeAccount.playerId,
       side: s
@@ -2304,7 +2316,7 @@ function requestLobbyTeam(side) {
 }
 
 function leaveOnlineLobby() {
-  if (typeof RazeNet !== 'undefined') RazeNet.disconnect();
+  if (window.RazeNet) window.RazeNet.disconnect();
   hideRoomLobby();
   window.__razeOnlineWaiting = false;
   window.__razeInBattle = false;
@@ -4995,6 +5007,10 @@ try {
     updateLobbyUI(this.lobbyPlayers.map(p => ({id:p.id,name:p.name,side:p.side,isHost:p.isHost})),
       this.isHost, this.onlineMode, this.roomCode, this.scoreTarget);
    }
+   if (this.isHost) {
+     const sb = document.getElementById('lobbyStartBtn');
+     if (sb) { sb.style.display = 'block'; sb.disabled = false; }
+   }
    if (typeof showRoomLobby === 'function') showRoomLobby();
 
    if (typeof Peer === 'undefined') {
@@ -5441,6 +5457,8 @@ try {
    }
   }
  };
+ window.RazeNet = RazeNet;
+
 
 
  function finishMatch(outcome) {
