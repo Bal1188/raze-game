@@ -681,6 +681,22 @@ canvas {
   font-size: 15px;
   box-shadow: 0 0 20px rgba(255, 70, 102, 0.35);
 }
+#aimBtn {
+  right: 118px;
+  bottom: max(25px, env(safe-area-inset-bottom));
+  width: 72px;
+  height: 72px;
+  background: rgba(28, 18, 40, 0.92);
+  border-color: #c46aaa;
+  font-size: 12px;
+  display: none;
+}
+body.fire-split #aimBtn { display: flex; }
+body.fire-split #fire {
+  width: 78px;
+  height: 78px;
+  font-size: 13px;
+}
 
 #jump {
   right: 115px;
@@ -1496,6 +1512,7 @@ canvas {
     <div id="reloadBtnFill"></div>
     <span id="reloadBtnLabel">RELOAD</span>
   </div>
+  <div class="btn movable" id="aimBtn">AIM</div>
   <div class="btn movable" id="fire">FIRE</div>
   <div id="layoutHint">ボタンをドラッグして配置。完了したらSETTINGで保存</div>
   <button id="settingsBtn" type="button" onclick="openSettings()">⚙ SETTING</button>
@@ -1772,8 +1789,12 @@ canvas {
       <button type="button" class="toggle-chip" id="toggleGfxBtn" onclick="toggleGraphics()">HIGH</button>
     </div>
 
-    <div style="margin-top:16px;font-size:11px;color:#c4a8c5;letter-spacing:1px;">
-      射撃操作：AIMホールド方式（固定）
+    <div class="setting-item" style="margin-top:14px;">
+      <span>射撃ボタン</span>
+      <button type="button" class="toggle-chip" id="toggleFireModeBtn" onclick="toggleFireControlMode()">一体型</button>
+    </div>
+    <div style="font-size:10px;color:#85808e;margin-top:4px;line-height:1.4;">
+      一体型：AIM長押しで照準＋射撃 / 分離：AIMとFIREを別ボタン
     </div>
 
     <div style="margin-top:12px;font-size:11px;color:#c4a8c5;letter-spacing:1px;">
@@ -1997,7 +2018,7 @@ function createDefaultAccount() {
       music: true,
       sfx: true,
       graphics: 'HIGH',
-      fireMode: 'B',
+      fireMode: 'COMBINED',
       sensitivity: 50,
       layout: {},
       layoutPortrait: {},
@@ -2115,6 +2136,32 @@ function selectWeapon(weaponId) {
     window.__razeApplySelectedWeapon(weaponId);
   }
   showHomeNotice(WEAPON_DEFS[weaponId].name + ' を装備しました');
+}
+
+function applyFireControlModeUI() {
+  const mode = (window.__razeAccount && window.__razeAccount.settings && window.__razeAccount.settings.fireMode) || 'COMBINED';
+  const split = mode === 'SPLIT';
+  document.body.classList.toggle('fire-split', split);
+  const btn = document.getElementById('toggleFireModeBtn');
+  if (btn) btn.textContent = split ? '分離' : '一体型';
+  const fireBtn = document.getElementById('fire');
+  const aimBtn = document.getElementById('aimBtn');
+  if (split) {
+    if (fireBtn) fireBtn.textContent = 'FIRE';
+    if (aimBtn) aimBtn.style.display = 'flex';
+  } else {
+    if (aimBtn) aimBtn.style.display = 'none';
+    // label refreshed by weapon sync
+  }
+  if (typeof window.__razeRefreshFireLabels === 'function') window.__razeRefreshFireLabels();
+}
+
+function toggleFireControlMode() {
+  if (!window.__razeAccount.settings) window.__razeAccount.settings = {};
+  const cur = window.__razeAccount.settings.fireMode || 'COMBINED';
+  window.__razeAccount.settings.fireMode = (cur === 'SPLIT') ? 'COMBINED' : 'SPLIT';
+  saveAccount(window.__razeAccount);
+  applyFireControlModeUI();
 }
 
 function openLoadoutModal() {
@@ -2452,6 +2499,7 @@ function openSettings() {
     layoutCtrl.style.display = (window.__razeInBattle || window.__razeOnlineWaiting) ? 'block' : 'none';
   }
   if (typeof updateLayoutOrientLabel === 'function') updateLayoutOrientLabel();
+  if (typeof applyFireControlModeUI === 'function') applyFireControlModeUI();
   document.getElementById('settingsModal').classList.remove('hidden');
 }
 
@@ -3729,8 +3777,9 @@ try {
  let cameraShake = 0, landingDip = 0, killFovKick = 0;
  let sprinting = false, slideTime = 0, slideCooldown = 0, slideDX = 0, slideDZ = 0, slideSpeed = 0;
  let stepDistanceAccum = 0;
- let fireMode = 'B';
- window.__razeAccount.settings.fireMode = 'B';
+ let fireMode = (window.__razeAccount.settings && window.__razeAccount.settings.fireMode) || 'COMBINED';
+ if (fireMode === 'B') fireMode = 'COMBINED';
+ window.__razeAccount.settings.fireMode = fireMode;
 
  let currentWeaponDef = WEAPON_DEFS[activeWeaponId] || WEAPON_DEFS.pistol;
  let ammo = currentWeaponDef.magSize, reserveAmmo = currentWeaponDef.reserveAmmo;
@@ -4133,9 +4182,12 @@ try {
   shotgunGroup.visible = activeWeaponId === 'shotgun';
   sniperGroup.visible = activeWeaponId === 'sniper';
   currentAimPosition.copy(aimPositions[activeWeaponId] || aimPositions.pistol);
-  const fireBtnEl = document.getElementById('fire');
-  if (fireBtnEl) {
-    fireBtnEl.textContent = (activeWeaponId === 'sniper' || activeWeaponId === 'shotgun') ? 'SCOPE' : 'AIM';
+  if (typeof window.__razeRefreshFireLabels === 'function') window.__razeRefreshFireLabels();
+  else {
+    const fireBtnEl = document.getElementById('fire');
+    if (fireBtnEl) {
+      fireBtnEl.textContent = (activeWeaponId === 'sniper' || activeWeaponId === 'shotgun') ? 'SCOPE' : 'AIM';
+    }
   }
   const muzzleZ = activeWeaponId === 'pistol' ? -0.48 : (activeWeaponId === 'sniper' ? -1.05 : -0.84);
   flash.position.set(0, 0.082, muzzleZ);
@@ -4177,26 +4229,72 @@ try {
   updateHUD();
  }
 
- function spawnAmmoDrop(x, z, y = 0){
+ const permanentAmmoStations = [];
+ function makeAmmoCrateMesh(){
   const g = new THREE.Group();
   const boxMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.35, 0.22, 0.28),
-    new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.4, roughness: 0.45, emissive: 0x3a2a00, emissiveIntensity: 0.35 })
+    new THREE.BoxGeometry(0.42, 0.26, 0.34),
+    new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.45, roughness: 0.4, emissive: 0x4a3200, emissiveIntensity: 0.4 })
   );
-  boxMesh.position.y = 0.14;
+  boxMesh.position.y = 0.16;
   g.add(boxMesh);
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.28, 0.38, 20),
-    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+    new THREE.RingGeometry(0.32, 0.44, 22),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.6, side: THREE.DoubleSide })
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.03;
   g.add(ring);
+  return g;
+ }
+ function spawnAmmoDrop(x, z, y = 0){
+  const g = makeAmmoCrateMesh();
   g.position.set(x, y, z);
   scene.add(g);
-  ammoDrops.push({ group: g, life: 18, ammo: 14 + Math.floor(Math.random() * 10) });
+  ammoDrops.push({ group: g, life: 18, ammo: 14 + Math.floor(Math.random() * 10), permanent: false });
+ }
+ function clearPermanentAmmoStations(){
+  for (const s of permanentAmmoStations) {
+    try { scene.remove(s.group); } catch(e) {}
+  }
+  permanentAmmoStations.length = 0;
+ }
+ function setupSpawnAmmoStations(){
+  clearPermanentAmmoStations();
+  const pts = [];
+  // Team spawns
+  pts.push([SPAWN_WEST.x, SPAWN_WEST.z]);
+  pts.push([SPAWN_EAST.x, SPAWN_EAST.z]);
+  for (const sp of ALLY_SPAWNS) pts.push([sp[0], sp[1]]);
+  for (const sp of ENEMY_SPAWNS) pts.push([sp[0], sp[1]]);
+  // slight offset so not inside player
+  const seen = new Set();
+  for (const [x,z] of pts) {
+    const key = x.toFixed(1) + ',' + z.toFixed(1);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const g = makeAmmoCrateMesh();
+    const ox = x + (x >= 0 ? -1.6 : 1.6);
+    g.position.set(ox, 0, z);
+    scene.add(g);
+    permanentAmmoStations.push({ group: g, ammo: 18, cooldown: 0 });
+  }
  }
  function updateAmmoDrops(dt){
+  // Permanent spawn crates — infinite pickup with short cooldown
+  for (const s of permanentAmmoStations) {
+    if (s.cooldown > 0) s.cooldown -= dt;
+    s.group.rotation.y += dt * 1.2;
+    s.group.position.y = Math.sin(performance.now() * 0.004) * 0.05;
+    const dist = Math.hypot(s.group.position.x - player.x, s.group.position.z - player.z);
+    if (!dead && isGameStarted() && !prematchActive && s.cooldown <= 0 && dist < 1.45) {
+      reserveAmmo += s.ammo;
+      s.cooldown = 1.25;
+      if (ammo <= 0 && reserveAmmo > 0) startReload();
+      updateHUD();
+      try { sfx.reloadMagIn(); } catch(e) {}
+    }
+  }
   for (let i = ammoDrops.length - 1; i >= 0; i--) {
     const d = ammoDrops[i];
     d.life -= dt;
@@ -4658,17 +4756,81 @@ try {
   return { group, hitMeshes, hpRoot, hpFill, torso: torsoGroup, head: headGroup, armL, armR, enemyGun, legPivotL, legPivotR, legL, legR };
  }
 
- function createRemotePlayerRig(name, side) {
-  const col = side === 'WEST' ? 0x55b8ff : 0xff4d6d;
-  const rig = buildSoldierRig(0, 0, { remotePlayerId: 'pending' });
-  // Tint armor slightly by team
+
+ function applyRemoteTeamLook(rp){
+  if (!rp || !rp.rig || !rp.rig.group) return;
+  const ally = rp.side === (typeof RazeNet !== 'undefined' ? RazeNet.mySide : 'WEST');
+  const armorCol = ally ? 0x3a7cff : 0xff3355;
+  const accent = ally ? 0x7eb6ff : 0xff8899;
   try {
-   rig.group.traverse(obj => {
-    if (obj.isMesh && obj.material && obj.material.color && obj.material !== invisibleHitMaterial) {
-     // leave as-is; team shown via minimap/HP
+   rp.rig.group.traverse(obj => {
+    if (!obj.isMesh || !obj.material || obj.material === invisibleHitMaterial) return;
+    if (obj.userData && obj.userData.isHead) return;
+    // clone material once
+    if (!obj.userData.teamTinted) {
+      obj.material = obj.material.clone();
+      obj.userData.teamTinted = true;
+    }
+    if (obj.material.color) {
+      // armor-ish meshes
+      const name = (obj.material.name || '');
+      obj.material.color.setHex(armorCol);
+      if (obj.material.emissive) {
+        obj.material.emissive.setHex(ally ? 0x102040 : 0x401010);
+        obj.material.emissiveIntensity = 0.25;
+      }
     }
    });
+   if (rp.rig.hpFill && rp.rig.hpFill.material) {
+     if (!rp.rig.hpFill.userData.teamTinted) {
+       rp.rig.hpFill.material = rp.rig.hpFill.material.clone();
+       rp.rig.hpFill.userData.teamTinted = true;
+     }
+     rp.rig.hpFill.material.color.setHex(ally ? 0x4aa8ff : 0xff4d6d);
+   }
   } catch(e) {}
+ }
+
+ function applyRemotePosture(rp){
+  if (!rp || !rp.rig || !rp.rig.group) return;
+  const post = rp.posture || 0;
+  // Visual scale + body hitbox scale
+  // 0 stand, 1 crouch, 2 prone, 3 slide
+  let sy = 1.0, bodyY = 1.12, headY = 1.58, bodySy = 0.78, headSy = 0.24;
+  if (post === 1) { // crouch
+    sy = 0.78; bodyY = 0.88; headY = 1.22; bodySy = 0.58; headSy = 0.2;
+  } else if (post === 2) { // prone
+    sy = 0.42; bodyY = 0.38; headY = 0.55; bodySy = 0.32; headSy = 0.16;
+  } else if (post === 3) { // slide
+    sy = 0.55; bodyY = 0.55; headY = 0.82; bodySy = 0.4; headSy = 0.18;
+  }
+  // Don't squash whole group (looks weird with legs) — adjust hit proxies + torso/head y
+  if (rp.rig.torso) rp.rig.torso.position.y = bodyY;
+  if (rp.rig.head) rp.rig.head.position.y = headY;
+  if (rp.rig.hpRoot) rp.rig.hpRoot.position.y = headY + 0.4;
+  if (rp.rig.hitMeshes) {
+    // hitMeshes[0] body, [1] head typically
+    const body = rp.rig.hitMeshes[0];
+    const head = rp.rig.hitMeshes[1];
+    if (body) {
+      body.position.y = bodyY;
+      body.scale.set(0.56, bodySy, 0.42);
+      if (post === 2 || post === 3) {
+        body.scale.set(0.7, bodySy, 0.9);
+        body.rotation.x = post === 2 ? 1.1 : 0.7;
+      } else {
+        body.rotation.x = 0;
+      }
+    }
+    if (head) {
+      head.position.y = headY;
+      head.scale.set(0.22, headSy, 0.22);
+    }
+  }
+ }
+
+ function createRemotePlayerRig(name, side) {
+  const rig = buildSoldierRig(0, 0, { remotePlayerId: 'pending' });
   rig.group.visible = false;
   return rig;
  }
@@ -5189,6 +5351,7 @@ try {
      rp.rig.group.visible = true;
      rp.side = p.side;
      rp.hp = 100;
+     if (typeof applyRemoteTeamLook === 'function') applyRemoteTeamLook(rp);
     }
    }
 
@@ -5313,7 +5476,6 @@ try {
    let rp = this.remotePlayers.get(id);
    if (!rp) {
     const rig = buildSoldierRig(0, 0, { remotePlayerId: id });
-    // buildSoldierRig already scene.add's — ok
     rp = {
      id,
      side: side === 'EAST' ? 'EAST' : 'WEST',
@@ -5322,17 +5484,19 @@ try {
      targetPos: new THREE.Vector3((pos && pos.x) || 0, (pos && pos.y) || 0, (pos && pos.z) || 0),
      targetYaw: 0,
      hp: 100,
-     walk: 0
+     walk: 0,
+     posture: 0
     };
     if (pos) rig.group.position.set(pos.x, pos.y || 0, pos.z);
     else rig.group.position.set(0, -50, 0);
-    // hit meshes already tagged via opts.remotePlayerId
     for (const m of rig.hitMeshes) m.userData.remotePlayerId = id;
+    applyRemoteTeamLook(rp);
     this.remotePlayers.set(id, rp);
    } else {
     if (side) rp.side = side === 'EAST' ? 'EAST' : 'WEST';
     if (name) rp.name = name;
     for (const m of rp.rig.hitMeshes) m.userData.remotePlayerId = id;
+    applyRemoteTeamLook(rp);
    }
    return rp;
   },
@@ -5392,6 +5556,8 @@ try {
      rp.rig.group.visible = true;
     }
     if (typeof msg.yaw === 'number') rp.targetYaw = msg.yaw;
+    if (typeof msg.posture === 'number') rp.posture = msg.posture;
+    applyRemotePosture(rp);
     if (typeof msg.hp === 'number') {
      rp.hp = msg.hp;
      const ratio = Math.max(0, Math.min(1, rp.hp / 100));
@@ -5532,9 +5698,27 @@ try {
     while (diff < -Math.PI) diff += Math.PI * 2;
     rp.rig.group.rotation.y += diff * Math.min(1, dt * 16);
 
+    applyRemotePosture(rp);
+    const post = rp.posture || 0;
     const w = rp.walk;
-    if (rp.rig.legPivotL) rp.rig.legPivotL.rotation.x = Math.sin(w) * 0.55;
-    if (rp.rig.legPivotR) rp.rig.legPivotR.rotation.x = -Math.sin(w) * 0.55;
+    if (post === 3) {
+      // sliding pose
+      if (rp.rig.legPivotL) rp.rig.legPivotL.rotation.x = 0.85;
+      if (rp.rig.legPivotR) rp.rig.legPivotR.rotation.x = 0.55;
+      if (rp.rig.torso) rp.rig.torso.rotation.x = 0.5;
+    } else if (post === 2) {
+      if (rp.rig.legPivotL) rp.rig.legPivotL.rotation.x = 1.2;
+      if (rp.rig.legPivotR) rp.rig.legPivotR.rotation.x = 1.2;
+      if (rp.rig.torso) rp.rig.torso.rotation.x = 0.15;
+    } else if (post === 1) {
+      if (rp.rig.legPivotL) rp.rig.legPivotL.rotation.x = Math.sin(w) * 0.25 + 0.35;
+      if (rp.rig.legPivotR) rp.rig.legPivotR.rotation.x = -Math.sin(w) * 0.25 + 0.35;
+      if (rp.rig.torso) rp.rig.torso.rotation.x = 0.2;
+    } else {
+      if (rp.rig.legPivotL) rp.rig.legPivotL.rotation.x = Math.sin(w) * 0.55;
+      if (rp.rig.legPivotR) rp.rig.legPivotR.rotation.x = -Math.sin(w) * 0.55;
+      if (rp.rig.torso) rp.rig.torso.rotation.x = 0;
+    }
 
     if (rp.rig.hpRoot) {
      rp.rig.hpRoot.visible = true;
@@ -6231,7 +6415,8 @@ try {
  let layoutEdit = false, dragEl = null, dragOffsetX = 0, dragOffsetY = 0;
 
  function applyFireModeUI(){
-  fireBtn.textContent = 'AIM';
+  if (typeof applyFireControlModeUI === 'function') applyFireControlModeUI();
+  if (typeof window.__razeRefreshFireLabels === 'function') window.__razeRefreshFireLabels();
  }
  applyFireModeUI();
 
@@ -6505,24 +6690,60 @@ try {
   startReload();
  });
 
+ function isFireSplitMode(){
+  const m = (window.__razeAccount && window.__razeAccount.settings && window.__razeAccount.settings.fireMode) || 'COMBINED';
+  return m === 'SPLIT';
+ }
+ function setAimingVisual(on){
+  aiming = !!on;
+  const scopeEl = document.getElementById('scopeOverlay');
+  if (scopeEl) {
+    if (on && activeWeaponId === 'sniper') scopeEl.classList.add('show');
+    else scopeEl.classList.remove('show');
+  }
+ }
+ const aimBtnEl = document.getElementById('aimBtn');
+ let aimPointer = null;
+ if (aimBtnEl) {
+  aimBtnEl.addEventListener('pointerdown', e => {
+   if(layoutEdit || isSettingsOpen() || !isGameStarted() || dead) return;
+   if (!isFireSplitMode()) return;
+   e.preventDefault(); e.stopPropagation();
+   initAudio();
+   aimPointer = e.pointerId;
+   setAimingVisual(true);
+  });
+  function releaseAim(e){
+   if (e && aimPointer != null && e.pointerId !== aimPointer) return;
+   aimPointer = null;
+   if (isFireSplitMode()) setAimingVisual(false);
+  }
+  aimBtnEl.addEventListener('pointerup', releaseAim);
+  aimBtnEl.addEventListener('pointercancel', releaseAim);
+ }
+
  fireBtn.addEventListener('pointerdown', e => {
   if(layoutEdit || isSettingsOpen() || !isGameStarted() || dead) return;
   e.preventDefault(); e.stopPropagation();
   initAudio();
   firePointer = e.pointerId; fireLastX = e.clientX; fireLastY = e.clientY;
   const chargeWeapons = (activeWeaponId === 'sniper' || activeWeaponId === 'shotgun');
-  if (chargeWeapons) {
-    // Press = ADS / scope only. Shot fires on release.
-    aiming = true;
+  const split = isFireSplitMode();
+  if (split) {
+    // Separate FIRE button: shoot (charge weapons still need aim for accuracy but can fire)
+    if (chargeWeapons) {
+      fireHeld = true;
+      tryFireWeapon();
+      fireHeld = false;
+    } else {
+      fireHeld = true;
+    }
+  } else if (chargeWeapons) {
+    setAimingVisual(true);
     fireHeld = false;
-    const scopeEl = document.getElementById('scopeOverlay');
-    if (scopeEl && activeWeaponId === 'sniper') scopeEl.classList.add('show');
   } else {
-    // Pistol / carbine: hold to aim + continuous fire
-    aiming = true;
+    setAimingVisual(true);
     fireHeld = true;
-    const scopeEl = document.getElementById('scopeOverlay');
-    if (scopeEl) scopeEl.classList.remove('show');
   }
  });
  fireBtn.addEventListener('pointermove', e => {
@@ -6530,7 +6751,6 @@ try {
   if(e.pointerId !== firePointer) return;
   e.preventDefault(); e.stopPropagation();
   const s = getLookSensitivity();
-  // Slightly slower look while scoped
   const sensMul = (aiming && activeWeaponId === 'sniper') ? 0.55 : 1.0;
   player.yaw -= (e.clientX - fireLastX) * s * sensMul;
   player.pitch = THREE.MathUtils.clamp(player.pitch - (e.clientY - fireLastY) * s * sensMul, -1.45, 1.45);
@@ -6538,21 +6758,32 @@ try {
  });
  function releaseFire(e){
   if(e && e.pointerId !== firePointer) return;
-  const wasCharge = (activeWeaponId === 'sniper' || activeWeaponId === 'shotgun') && aiming && !dead && isGameStarted();
+  const split = isFireSplitMode();
+  const wasCharge = !split && (activeWeaponId === 'sniper' || activeWeaponId === 'shotgun') && aiming && !dead && isGameStarted();
   firePointer = null;
   fireHeld = false;
   if (wasCharge) {
-    // Fire a single shot on release while still in ADS, then drop aim
     fireHeld = true;
     tryFireWeapon();
     fireHeld = false;
   }
-  aiming = false;
-  const scopeEl = document.getElementById('scopeOverlay');
-  if (scopeEl) scopeEl.classList.remove('show');
+  if (!split) setAimingVisual(false);
  }
  fireBtn.addEventListener('pointerup', releaseFire);
  fireBtn.addEventListener('pointercancel', releaseFire);
+
+ window.__razeRefreshFireLabels = function(){
+  const split = isFireSplitMode();
+  const fireBtnEl = document.getElementById('fire');
+  const aimEl = document.getElementById('aimBtn');
+  if (split) {
+    if (fireBtnEl) fireBtnEl.textContent = 'FIRE';
+    if (aimEl) aimEl.style.display = 'flex';
+  } else {
+    if (aimEl) aimEl.style.display = 'none';
+    if (fireBtnEl) fireBtnEl.textContent = (activeWeaponId === 'sniper' || activeWeaponId === 'shotgun') ? 'SCOPE' : 'AIM';
+  }
+ };
 
  moveZone.addEventListener('pointerdown', e => {
   if(layoutEdit || isSettingsOpen() || !isGameStarted()) return;
@@ -6648,6 +6879,7 @@ try {
   if (speedVignette) speedVignette.style.opacity = '0';
   syncWeaponVisual(window.__razeAccount.selectedWeapon || 'pistol', true);
   spawnTeamBots(mode);
+  if (typeof setupSpawnAmmoStations === 'function') setupSpawnAmmoStations();
   syncHardpointVisual();
 
   if (mode === 'ONLINE' && roomInfo) {
@@ -6689,6 +6921,7 @@ try {
   if (damageVignette) damageVignette.style.opacity = '0';
   if (speedVignette) speedVignette.style.opacity = '0';
   clearAllBots();
+  if (typeof clearPermanentAmmoStations === 'function') clearPermanentAmmoStations();
   hardpointControlling = false;
   syncHardpointVisual();
   for (let i = ammoDrops.length - 1; i >= 0; i--) {
