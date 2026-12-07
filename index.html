@@ -1469,7 +1469,7 @@ canvas {
   </div>
 </div>
 
-<div id="prematchOverlay" class="hidden" style="position:fixed;inset:0;z-index:25;background:rgba(8,7,11,0.94);display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:auto;padding:20px;">
+<div id="prematchOverlay" class="hidden" style="position:fixed;inset:0;z-index:55;background:rgba(8,7,11,0.94);display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:auto;padding:20px;">
   <div style="font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:4px;color:#e45bcf;margin-bottom:8px;" id="prematchModeLabel">TEAM DEATHMATCH</div>
   <div id="prematchBriefBox" style="width:100%;max-width:340px;background:#151019;border:1px solid #9e3a91;padding:14px 16px;margin-bottom:14px;text-align:left;">
     <div id="prematchIconRow" style="text-align:center;font-size:28px;letter-spacing:8px;margin-bottom:8px;">⚔</div>
@@ -5142,7 +5142,7 @@ try {
    window.__razeOnlineWaiting = false;
    window.__razeInBattle = true;
 
-   // Use online sub-mode for scoreboard rules
+   // Reset scores
    kills = 0;
    opponentKills = 0;
    teamKills = 0;
@@ -5161,8 +5161,13 @@ try {
    netBadge.textContent = `ONLINE // ${this.roomCode}`;
    if (typeof updateHUD === 'function') updateHUD();
    if (typeof drawMinimap === 'function') drawMinimap();
-   if (typeof updateScoreBoard === 'function') updateScoreBoard();
    if (typeof syncMusic === 'function') syncMusic();
+
+   // Rules brief + countdown (same as bot modes), then fight
+   if (typeof startPrematch === 'function') {
+     startPrematch('ONLINE');
+   }
+   if (typeof updateScoreBoard === 'function') updateScoreBoard();
    this.sendState(performance.now() / 1000, true);
   },
 
@@ -5396,6 +5401,7 @@ try {
     if (typeof msg.kills === 'number') {
      opponentKills = Math.max(opponentKills, msg.kills);
      if (typeof updateHUD === 'function') updateHUD();
+     if (typeof updateScoreBoard === 'function') updateScoreBoard();
     }
     return;
    }
@@ -5407,6 +5413,7 @@ try {
      if (typeof triggerKillBanner === 'function') triggerKillBanner(Boolean(msg.headshot));
      if (typeof sfx !== 'undefined' && sfx.kill) sfx.kill(Boolean(msg.headshot));
      if (typeof updateHUD === 'function') updateHUD();
+     if (typeof updateScoreBoard === 'function') updateScoreBoard();
      this.sendKillUpdate(kills);
      const target = (window.__razeOnlineSubMode === 'HARDPOINT') ? 9999 : (window.__razeOnlineScoreTarget || WIN_KILL_TARGET);
      if (window.__razeOnlineSubMode !== 'HARDPOINT' && kills >= target) {
@@ -5715,6 +5722,7 @@ try {
      sfx.kill(isHeadshot);
      if(window.__razeGameMode === 'ONLINE'){
       RazeNet.sendKillUpdate(kills);
+      if (typeof updateScoreBoard === 'function') updateScoreBoard();
       const onlineTarget = window.__razeOnlineScoreTarget || WIN_KILL_TARGET;
       if(window.__razeGameMode === 'ONLINE' ? kills >= onlineTarget : kills >= WIN_KILL_TARGET){
        finishMatch('VICTORY');
@@ -6635,7 +6643,7 @@ try {
   const board = document.getElementById('scoreBoard');
   if (!board) return;
   const mode = window.__razeGameMode;
-  if (!window.__razeInBattle || mode === 'TRAINING' || mode === 'ONLINE') {
+  if (!window.__razeInBattle || mode === 'TRAINING') {
     board.style.display = 'none';
     return;
   }
@@ -6643,7 +6651,19 @@ try {
   const mEl = document.getElementById('scoreBoardMode');
   const vEl = document.getElementById('scoreBoardValues');
   const sEl = document.getElementById('scoreBoardSub');
-  if (mode === 'TDM') {
+  if (mode === 'ONLINE') {
+    const sub = window.__razeOnlineSubMode || 'TDM';
+    const target = window.__razeOnlineScoreTarget || WIN_KILL_TARGET;
+    if (sub === 'HARDPOINT') {
+      mEl.textContent = 'ONLINE HARDPOINT';
+      vEl.innerHTML = `<span style="color:#6cf">${Math.floor(hardpointScore)}</span> - <span style="color:#f66">${Math.floor(enemyHardpointScore)}</span>`;
+      sEl.textContent = `FIRST TO ${HARDPOINT_SCORE_TARGET}`;
+    } else {
+      mEl.textContent = 'ONLINE TDM';
+      vEl.innerHTML = `<span style="color:#6cf">${kills}</span> - <span style="color:#f66">${opponentKills}</span>`;
+      sEl.textContent = `FIRST TO ${target}`;
+    }
+  } else if (mode === 'TDM') {
     mEl.textContent = 'TEAM DEATHMATCH';
     vEl.innerHTML = `<span style="color:#6cf">${teamKills}</span> - <span style="color:#f66">${enemyTeamKills}</span>`;
     sEl.textContent = `FIRST TO ${TDM_SCORE_TARGET}`;
@@ -6691,6 +6711,23 @@ try {
     briefText.innerHTML = '• 持ちライフは <b>3ライフ</b>（倒されると1減る）<br>• 倒した敵が落とす弾薬箱を拾って継戦<br>• ライフが尽きるまで戦い抜いてスコアを稼ごう';
     teamsRow.style.display = 'flex';
     sub.textContent = `${SURVIVAL_LIVES} LIVES // STAY ALIVE`;
+  } else if (mode === 'ONLINE') {
+    const subMode = window.__razeOnlineSubMode || 'TDM';
+    const target = window.__razeOnlineScoreTarget || 10;
+    teamsRow.style.display = 'flex';
+    if (subMode === 'HARDPOINT') {
+      label.textContent = 'ONLINE HARDPOINT';
+      iconRow.textContent = '◆ ◎ ◆';
+      briefTitle.textContent = 'RULE // ONLINE ZONE';
+      briefText.innerHTML = '• オンライン対戦ハードポイント<br>• エリアを占領してスコアを稼ぐ<br>• 足音が聞こえた敵だけミニマップに表示';
+      sub.textContent = `CAPTURE // FIRST TO ${HARDPOINT_SCORE_TARGET}`;
+    } else {
+      label.textContent = 'ONLINE TEAM DEATHMATCH';
+      iconRow.textContent = '⚔ ◈ ⚔';
+      briefTitle.textContent = 'RULE // ONLINE TDM';
+      briefText.innerHTML = '• オンラインチームデスマッチ<br>• 個人キル <b>' + target + '</b> 先取で勝利<br>• 足音が聞こえた敵だけミニマップに表示';
+      sub.textContent = 'FIRST TO ' + target + ' KILLS';
+    }
   } else {
     label.textContent = 'TRAINING RANGE';
     iconRow.textContent = '△ ◎ △';
