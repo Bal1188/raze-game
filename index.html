@@ -6472,14 +6472,17 @@ try {
     }
    }
   }else if(bot.state === 'cover'){
-   if(!bot.coverTarget || typeof bot.coverTarget.x !== 'number' || typeof bot.coverTarget.z !== 'number'){
+   const ct = bot.coverTarget;
+   const ctx = ct && typeof ct === 'object' ? ct.x : null;
+   const ctz = ct && typeof ct === 'object' ? ct.z : null;
+   if (ctx == null || ctz == null || typeof ctx !== 'number' || typeof ctz !== 'number') {
     bot.coverTarget = null;
     bot.state = canSeePlayer ? 'engage' : 'search';
-   }else{
-    const dCov = Math.hypot(bot.coverTarget.x - bx, bot.coverTarget.z - bz);
+   } else {
+    const dCov = Math.hypot(ctx - bx, ctz - bz);
     if(dCov > 0.45){
-     moveBotToward(bot, bot.coverTarget.x, bot.coverTarget.z, bot.sprinting ? 5.2 : 3.8, dt); moving = true;
-     bot.group.rotation.y = Math.atan2(-(bot.coverTarget.x - bx), -(bot.coverTarget.z - bz));
+     moveBotToward(bot, ctx, ctz, bot.sprinting ? 5.2 : 3.8, dt); moving = true;
+     bot.group.rotation.y = Math.atan2(-(ctx - bx), -(ctz - bz));
     }else{
      bot.coverHold -= dt;
      if (targetPos) {
@@ -6489,23 +6492,34 @@ try {
     }
    }
   }else if(bot.state === 'flank'){
-   if(!bot.flankTarget || typeof bot.flankTarget.x !== 'number'){
+   const ft = bot.flankTarget;
+   const ftx = ft && typeof ft === 'object' ? ft.x : null;
+   const ftz = ft && typeof ft === 'object' ? ft.z : null;
+   if (ftx == null || ftz == null || typeof ftx !== 'number' || typeof ftz !== 'number') {
     bot.flankTarget = null;
     bot.state = canSeePlayer ? 'engage' : 'search';
-   }else{
+   } else {
     bot.flankTimer -= dt;
-    const dFlk = Math.hypot(bot.flankTarget.x - bx, bot.flankTarget.z - bz);
+    const dFlk = Math.hypot(ftx - bx, ftz - bz);
     if(dFlk > 0.5 && bot.flankTimer > 0){
-     moveBotToward(bot, bot.flankTarget.x, bot.flankTarget.z, bot.sprinting ? 5.4 : 3.7, dt); moving = true;
-     bot.group.rotation.y = Math.atan2(-(bot.flankTarget.x - bx), -(bot.flankTarget.z - bz));
+     moveBotToward(bot, ftx, ftz, bot.sprinting ? 5.4 : 3.7, dt); moving = true;
+     bot.group.rotation.y = Math.atan2(-(ftx - bx), -(ftz - bz));
     }else{ bot.flankTarget = null; bot.state = canSeePlayer ? 'engage' : 'search'; }
    }
-  }else if(bot.state === 'search' && bot.lastSeen){
-   const dSearch = Math.hypot(bot.lastSeen.x - bx, bot.lastSeen.z - bz);
-   if(dSearch > 0.7){
-    moveBotToward(bot, bot.lastSeen.x, bot.lastSeen.z, bot.sprinting ? 4.8 : 3.2, dt); moving = true;
-    bot.group.rotation.y = Math.atan2(-(bot.lastSeen.x - bx), -(bot.lastSeen.z - bz));
-   }else{ bot.group.rotation.y += dt * 2.2; }
+  }else if(bot.state === 'search'){
+   const ls = bot.lastSeen;
+   const lsx = ls && typeof ls === 'object' ? ls.x : null;
+   const lsz = ls && typeof ls === 'object' ? ls.z : null;
+   if (lsx != null && lsz != null && typeof lsx === 'number' && typeof lsz === 'number') {
+    const dSearch = Math.hypot(lsx - bx, lsz - bz);
+    if(dSearch > 0.7){
+     moveBotToward(bot, lsx, lsz, bot.sprinting ? 4.8 : 3.2, dt); moving = true;
+     bot.group.rotation.y = Math.atan2(-(lsx - bx), -(lsz - bz));
+    }else{ bot.group.rotation.y += dt * 2.2; }
+   } else {
+    bot.lastSeen = null;
+    bot.state = 'patrol';
+   }
   }else{
    let wp = botWaypoints[bot.waypoint];
    if (window.__razeGameMode === 'HARDPOINT') {
@@ -6540,7 +6554,9 @@ try {
     }
   }
 
-  animateBotBody(bot, moving || bot.slideTime > 0, dt);
+  try {
+    animateBotBody(bot, moving || bot.slideTime > 0, dt);
+  } catch (e) {}
  }
 
  const minimapCanvas = document.getElementById('minimapCanvas');
